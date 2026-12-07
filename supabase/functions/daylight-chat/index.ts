@@ -157,9 +157,13 @@ Deno.serve(async (req: Request) => {
 
     // Read only this authenticated user's planner row. RLS remains in force; no service-role key is used.
     const plannerUrl = supabaseUrl + "/rest/v1/planner_data?select=data&user_id=eq." + encodeURIComponent(user.id);
-    const plannerResponse = await fetch(plannerUrl, {
-      headers: { apikey: publishableKey, Authorization: "Bearer " + token },
-    });
+    const memoryUrl = supabaseUrl + "/rest/v1/ai_memories?select=content&user_id=eq." +
+      encodeURIComponent(user.id) + "&order=created_at.desc&limit=20";
+    // Fetch planner and approved memories concurrently to reduce wait time.
+    const [plannerResponse, memoriesResponse] = await Promise.all([
+      fetch(plannerUrl, { headers: { apikey: publishableKey, Authorization: "Bearer " + token } }),
+      fetch(memoryUrl, { headers: { apikey: publishableKey, Authorization: "Bearer " + token } }),
+    ]);
     if (!plannerResponse.ok) {
       const plannerError = (await plannerResponse.text().catch(() => "")).slice(0, 300);
       console.error("Planner read failed:", plannerResponse.status, plannerError);
@@ -167,17 +171,13 @@ Deno.serve(async (req: Request) => {
     }
     const rows = await plannerResponse.json();
     const plannerData = rows?.[0]?.data && typeof rows[0].data === "object" ? rows[0].data : {};
-    if (!rows?.length) console.warn("No cloud planner row exists for authenticated user; read tools will return empty results rather than modifying local data.");
-
-    const memoryUrl = supabaseUrl + "/rest/v1/ai_memories?select=content&user_id=eq." +
-      encodeURIComponent(user.id) + "&order=created_at.desc&limit=20";
-    const memoriesResponse = await fetch(memoryUrl, {
-      headers: { apikey: publishableKey, Authorization: "Bearer " + token },
-    });
+    const plannerRowFound = Array.isArray(rows) && rows.length > 0;
+    if (!plannerRowFound) console.warn("No cloud planner row exists for authenticated user.");
     const memories = memoriesResponse.ok ? await memoriesResponse.json() : [];
 
     const today = new Date().toISOString().slice(0, 10);
     const system = [
+      "Cloud planner row available: " + String(plannerRowFound),
       "You are Daylight, the personal assistant inside Daylight Life OS.",
       "Speak with a distinct, warm, capable, JARVIS-like personality: natural, friendly, thoughtful, concise and practical. Do not imitate Gemini or describe yourself as Gemini.",
       "You have read-only tools for this user's Daylight planner. Use them when the user asks about planner data; do not guess or invent data. State when a section is empty or unavailable.",
