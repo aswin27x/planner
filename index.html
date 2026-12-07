@@ -183,7 +183,8 @@ function addMoney(){let type=document.getElementById('moneyType').value,amount=N
 function rulesView(){return `<h2 class="sectiontitle">My rules</h2><p class="sectiondesc">A few reminders to keep your days intentional.</p><div class="grid"><section class="card"><div class="quote">“Consistency over intensity.”</div><div class="listitem">Protect your peace and attention.</div><div class="listitem">Track the money, not just the sales.</div><div class="listitem">Finish the important thing first.</div><div class="listitem">Make time for health and people.</div><div class="listitem">Review, learn, improve, repeat.</div></section><section class="card"><div class="cardhead"><h3>Add your own rule</h3></div><div class="addrow"><input id="ruleNew" placeholder="A rule to live by…"><button class="add" onclick="addRule()">+</button></div><div id="customRules"></div></section></div>`}
 let rules=load('dl_rules',[]);function addRule(){let e=document.getElementById('ruleNew'),v=e.value.trim();if(!v)return;rules.push(v);save('dl_rules',rules);render()}
 function render(){let map={'Today':todayView,'Week':weekView,'Work':workView,'Calendar':calendarView,'Groceries':groceriesView,'Self-care':selfcareView,'Fitness':fitnessView,'Notebook':notebookView,'Money':moneyView,'Rules':rulesView};document.getElementById('view').innerHTML=map[active]();if(active==='Notebook'){document.getElementById('notes').addEventListener('input',e=>{notes=e.target.value;save(store.notes,notes);document.getElementById('noteStatus').textContent='Saved just now'})}if(active==='Rules')document.getElementById('customRules').innerHTML=rules.map(x=>`<div class="listitem">${esc(x)}</div>`).join('')}
-if(!location.hash)history.replaceState({page:active},'','#/'+pageSlug(active));\nnav();render();bootCloudAuth();
+if(!location.hash)history.replaceState({page:active},'','#/'+pageSlug(active));
+nav();render();bootCloudAuth();
 </script>
 <script src="/daylight-ai.js"></script>
 </body></html>
