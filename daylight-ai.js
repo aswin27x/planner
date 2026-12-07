@@ -112,6 +112,12 @@
   .dl-state-thinking .dl-eye{height:15px;border:0;background:#f7f7f5;animation:dl-blob-blink 5.5s infinite}
   .dl-state-thinking{animation:none!important}
   .dl-chat-msg.dl-thinking{display:flex;align-items:center;gap:5px;min-height:36px}
+  .dl-chat-msg-tools{display:flex;gap:5px;margin-top:5px;opacity:.72}.dl-chat-msg-tools button{border:0;background:transparent;color:#777;font-size:10px;padding:2px 5px}
+  .dl-expr-shy .dl-orb-eyes{transform:translate(-50%,-43%) rotate(12deg) scale(.9)}.dl-expr-shy .dl-eye{height:10px!important;transform:rotate(-22deg) scaleY(.8)}
+  .dl-expr-happy .dl-orb-mouth{opacity:1!important;top:62%;width:18%;height:8px;border:0;border-bottom:3px solid #f7f7f5;border-radius:0 0 50% 50%}
+  .dl-expr-annoyed .dl-orb-eyes{transform:translate(-50%,-50%) rotate(-5deg)}.dl-expr-annoyed .dl-eye{height:7px!important;transform:rotate(12deg)}
+  .dl-expr-happy{animation:dl-blob-breathe .35s ease-in-out 2}.dl-expr-shy{animation:dl-blob-breathe .6s ease-in-out 1}
+
   .dl-chat-msg.dl-thinking:after{content:"";width:4px;height:4px;margin-left:1px;border-radius:50%;background:#777;box-shadow:7px 0 #777,14px 0 #777;animation:dl-thinking-dots 1.2s ease-in-out infinite}
   @keyframes dl-thinking-dots{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
 
@@ -172,11 +178,13 @@
     const userId=window.cloudUser&&window.cloudUser.id;
     const items=userId?getHistory(userId):[];
     if(!items.length)addBubble('Hello! I’m Daylight. I can help organise your day, think through decisions and understand your planner. What would you like to work on?','assistant');
-    else items.forEach(m=>addBubble(m.content,m.role==='user'?'user':'assistant'));
+    else items.forEach((m,i)=>{const bubble=addBubble(m.content,m.role==='user'?'user':'assistant');const tools=document.createElement('div');tools.className='dl-chat-msg-tools';if(m.role==='user'){const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.addEventListener('click',()=>editChatMessage(i));tools.appendChild(edit)}const del=document.createElement('button');del.type='button';del.textContent='Delete';del.addEventListener('click',()=>deleteChatMessage(i));tools.appendChild(del);bubble.appendChild(tools)});
   }
+  function editChatMessage(index){const userId=window.cloudUser&&window.cloudUser.id;if(!userId)return;const items=getHistory(userId),item=items[index];if(!item||item.role!=='user')return;const next=prompt('Edit your message (this only updates chat history; it does not resend it):',item.content);if(next===null)return;if(!next.trim()){alert('Message cannot be empty.');return}items[index].content=next.trim();setHistory(userId,items);renderHistory()}
+  function deleteChatMessage(index){const userId=window.cloudUser&&window.cloudUser.id;if(!userId)return;const items=getHistory(userId);if(!items[index]||!confirm('Delete this message from this device’s chat history?'))return;items.splice(index,1);setHistory(userId,items);renderHistory()}
   function setStatus(s){$('dl-chat-status').textContent=s}
   const orbNodes=()=>document.querySelectorAll('#dl-chat-launcher .dl-orb,.dl-chat-head .dl-orb');
-  function setExpression(expression){orbNodes().forEach(el=>{el.classList.remove('dl-expr-sleep','dl-expr-look','dl-expr-smile','dl-expr-laugh','dl-expr-think','dl-expr-surprise');if(expression)el.classList.add('dl-expr-'+expression)})}
+  function setExpression(expression){orbNodes().forEach(el=>{el.classList.remove('dl-expr-sleep','dl-expr-look','dl-expr-smile','dl-expr-laugh','dl-expr-think','dl-expr-surprise','dl-expr-shy','dl-expr-happy','dl-expr-annoyed');if(expression)el.classList.add('dl-expr-'+expression)})}
   function setOrbState(state){
     orbNodes().forEach(el=>{
       el.classList.remove('dl-state-idle','dl-state-listening','dl-state-thinking','dl-state-speaking');
