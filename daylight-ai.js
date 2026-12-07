@@ -94,6 +94,14 @@
   @keyframes dl-blob-blink{0%,44%,48%,100%{transform:rotate(-18deg) scaleY(1)}46%{transform:rotate(-18deg) scaleY(.08)}}
   @keyframes dl-blob-talk{from{transform:scale(1)}to{transform:scale(1.045,.97)}}
   @media(prefers-reduced-motion:reduce){.dl-orb,.dl-orb:before,.dl-eye,.dl-state-speaking{animation:none!important}}
+  /* Keep the thinking state calm: a steady face and a tiny typing indicator. */
+  .dl-state-thinking:before{opacity:0!important;animation:none!important}
+  .dl-state-thinking .dl-orb-eyes{transform:translate(-50%,-50%)}
+  .dl-state-thinking .dl-eye{height:15px;border:0;background:#f7f7f5;animation:dl-blob-blink 5.5s infinite}
+  .dl-state-thinking{animation:none!important}
+  .dl-chat-msg.dl-thinking{display:flex;align-items:center;gap:5px;min-height:36px}
+  .dl-chat-msg.dl-thinking:after{content:"";width:4px;height:4px;margin-left:1px;border-radius:50%;background:#777;box-shadow:7px 0 #777,14px 0 #777;animation:dl-thinking-dots 1.2s ease-in-out infinite}
+  @keyframes dl-thinking-dots{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
   `;
   const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
 
@@ -202,7 +210,7 @@
     const userId=session.user.id,history=getHistory(userId);
     history.push({role:'user',content:message});setHistory(userId,history);
     addBubble(message,'user');input.value='';
-    const pending=addBubble('Thinking…','assistant');$('dl-chat-send').disabled=true;setStatus('Connecting to the free AI service…');setOrbState('thinking');
+    const pending=addBubble('Thinking','assistant','dl-thinking');$('dl-chat-send').disabled=true;setStatus('Connecting to the free AI service…');setOrbState('thinking');
     try{
       const {data:result,error}=await cloudClient.functions.invoke('daylight-chat',{body:{message,history:history.slice(-12),context:plannerContext()}});
       if(error){
