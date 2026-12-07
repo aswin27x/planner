@@ -161,11 +161,13 @@ Deno.serve(async (req: Request) => {
       headers: { apikey: publishableKey, Authorization: "Bearer " + token },
     });
     if (!plannerResponse.ok) {
-      console.error("Planner read failed:", plannerResponse.status);
-      return json(502, { error: "Daylight could not securely read your planner right now. Please try again." });
+      const plannerError = (await plannerResponse.text().catch(() => "")).slice(0, 300);
+      console.error("Planner read failed:", plannerResponse.status, plannerError);
+      return json(502, { error: "Planner data read failed (HTTP " + plannerResponse.status + "): " + (plannerError || "No database detail returned.") });
     }
     const rows = await plannerResponse.json();
     const plannerData = rows?.[0]?.data && typeof rows[0].data === "object" ? rows[0].data : {};
+    if (!rows?.length) console.warn("No cloud planner row exists for authenticated user; read tools will return empty results rather than modifying local data.");
 
     const memoryUrl = supabaseUrl + "/rest/v1/ai_memories?select=content&user_id=eq." +
       encodeURIComponent(user.id) + "&order=created_at.desc&limit=20";
