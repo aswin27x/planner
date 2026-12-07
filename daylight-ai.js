@@ -114,6 +114,24 @@
   .dl-chat-msg.dl-thinking{display:flex;align-items:center;gap:5px;min-height:36px}
   .dl-chat-msg.dl-thinking:after{content:"";width:4px;height:4px;margin-left:1px;border-radius:50%;background:#777;box-shadow:7px 0 #777,14px 0 #777;animation:dl-thinking-dots 1.2s ease-in-out infinite}
   @keyframes dl-thinking-dots{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+
+  /* Little touch reactions: bashful, cheerful, and grumpy Bloub. */
+  .dl-expr-shy .dl-orb-eyes{top:51%;transform:translate(-50%,-50%) rotate(12deg) scale(.88)}
+  .dl-expr-shy .dl-eye{height:9px;transform:rotate(-28deg) scaleY(.7)}
+  .dl-expr-shy .dl-orb-mouth{opacity:1;top:65%;width:5px;height:5px;border:1.5px solid #f7f7f5;border-radius:50%}
+  .dl-expr-happy .dl-orb-eyes{transform:translate(-50%,-50%) scale(1.12)}
+  .dl-expr-happy .dl-eye{height:5px;border-radius:50%;transform:rotate(-18deg) scaleY(.65)}
+  .dl-expr-happy .dl-orb-mouth{opacity:1;top:60%;width:20%;height:11px;border:0;border-bottom:3px solid #f7f7f5;border-radius:0 0 50% 50%}
+  .dl-expr-annoyed .dl-orb-eyes{transform:translate(-50%,-50%) translateY(2px) scale(.96)}
+  .dl-expr-annoyed .dl-eye:first-child{transform:rotate(18deg) scaleY(.7)}
+  .dl-expr-annoyed .dl-eye:last-child{transform:rotate(-35deg) scaleY(.7)}
+  .dl-expr-annoyed .dl-orb-mouth{opacity:1;top:65%;width:12%;height:0;border:0;border-top:2px solid #f7f7f5;border-radius:0}
+  .dl-touch-shy{animation:dl-touch-shy .72s ease!important}
+  .dl-touch-happy{animation:dl-touch-happy .72s cubic-bezier(.2,.8,.3,1.3)!important}
+  .dl-touch-annoyed{animation:dl-touch-annoyed .62s ease!important}
+  @keyframes dl-touch-shy{0%,100%{transform:scale(1)}25%{transform:translateX(-3px) rotate(-5deg) scale(.96)}55%{transform:translateX(2px) rotate(4deg) scale(1.03)}}
+  @keyframes dl-touch-happy{0%,100%{transform:scale(1)}35%{transform:translateY(-7px) scale(1.08)}65%{transform:translateY(1px) scale(.98)}}
+  @keyframes dl-touch-annoyed{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-3px) rotate(-3deg)}40%,80%{transform:translateX(3px) rotate(3deg)}}
   `;
   const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
 
@@ -132,7 +150,15 @@
   const minimize=()=>{minimized=true;panel.classList.remove('open');launcher.setAttribute('aria-expanded','false')};
   const open=()=>{panel.classList.add('open');launcher.setAttribute('aria-expanded','true');if(!minimized)renderHistory();minimized=false};
   launcher.setAttribute('aria-expanded','false');
-  launcher.addEventListener('click',()=>{wakeOrb();panel.classList.contains('open')?close():open()});
+  let touchReactionIndex=0,touchReactionTimer=null;
+  function playTouchReaction(){
+    const reactions=['shy','happy','annoyed'];const reaction=reactions[touchReactionIndex++%reactions.length];
+    orbNodes().forEach(el=>{el.classList.remove('dl-touch-shy','dl-touch-happy','dl-touch-annoyed');el.classList.add('dl-touch-'+reaction)});
+    setExpression(reaction);
+    clearTimeout(touchReactionTimer);
+    touchReactionTimer=setTimeout(()=>{orbNodes().forEach(el=>el.classList.remove('dl-touch-shy','dl-touch-happy','dl-touch-annoyed'));setExpression('neutral')},850);
+  }
+  launcher.addEventListener('click',()=>{wakeOrb();playTouchReaction();panel.classList.contains('open')?close():open()});
   panel.querySelector('.dl-chat-close').addEventListener('click',()=>{wakeOrb();close()});
   panel.querySelector('.dl-chat-minimize').addEventListener('click',()=>minimize());
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))close()});
