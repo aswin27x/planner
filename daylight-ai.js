@@ -16,6 +16,10 @@
   .dl-chat-msg{max-width:88%;padding:10px 12px;border-radius:15px;background:#f0ede7;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
   .dl-chat-msg.user{align-self:flex-end;background:#292923;color:#fff}
   .dl-chat-msg.error{border:1px solid #e8c6bd;background:#fff5f2}
+  .dl-chat-proposal{align-self:flex-start;max-width:92%;padding:12px;border:1px solid #d9c5ae;border-radius:14px;background:#fffaf2;font-size:13px;line-height:1.5}
+  .dl-chat-proposal strong{display:block;margin-bottom:6px}.dl-chat-proposal .dl-proposal-actions{display:flex;gap:8px;margin-top:10px}
+  .dl-chat-proposal button{border:1px solid #292923;border-radius:9px;padding:8px 12px;background:#292923;color:#fff}
+  .dl-chat-proposal button.cancel{background:#fffefa;color:#5f5d56;border-color:#e9e5dc}
   .dl-chat-compose{padding:11px 12px;border-top:1px solid #eeeae2;background:#fffefa}
   .dl-chat-compose textarea{display:block;width:100%;min-height:43px;max-height:110px;resize:vertical;border:1px solid #e9e5dc;border-radius:12px;padding:10px;font:13px/1.4 inherit;color:#292923;background:white}
   .dl-chat-actions{display:flex;align-items:center;gap:8px;margin-top:8px}
@@ -36,6 +40,7 @@
   document.body.append(launcher,panel);
 
   const $=id=>document.getElementById(id);
+  let pendingProposal=null;
   const close=()=>{panel.classList.remove('open');launcher.setAttribute('aria-expanded','false')};
   const open=()=>{panel.classList.add('open');launcher.setAttribute('aria-expanded','true');renderHistory()};
   launcher.setAttribute('aria-expanded','false');
@@ -55,6 +60,44 @@
     else items.forEach(m=>addBubble(m.content,m.role==='user'?'user':'assistant'));
   }
   function setStatus(s){$('dl-chat-status').textContent=s}
+  function proposalDescription(p){
+    if(p.type==='add_note')return 'Notebook note: '+p.text;
+    if(p.type==='create_event')return 'Calendar event: '+p.title+' · '+p.date;
+    if(p.type==='add_task')return 'Task: '+p.title+' · '+p.category;
+    if(p.type==='complete_task')return 'Mark completed: '+p.title;
+    if(p.type==='edit_task')return 'Task: '+p.current_title+' → '+(p.new_title||p.current_title)+(p.category?' · '+p.category:'');
+    return 'Requested planner change';
+  }
+  function showProposal(p){
+    pendingProposal=p;
+    const card=document.createElement('div');card.className='dl-chat-proposal';
+    const heading=document.createElement('strong');heading.textContent=p.label||'Confirm this change';
+    const detail=document.createElement('div');detail.textContent=proposalDescription(p);
+    const actions=document.createElement('div');actions.className='dl-proposal-actions';
+    const yes=document.createElement('button');yes.type='button';yes.textContent='Confirm & save';
+    const no=document.createElement('button');no.type='button';no.className='cancel';no.textContent='Cancel';
+    yes.addEventListener('click',confirmProposal);no.addEventListener('click',()=>{pendingProposal=null;card.remove();addBubble('No changes made.','assistant');setStatus('Ready');});
+    actions.append(yes,no);card.append(heading,detail,actions);$('dl-chat-messages').appendChild(card);$('dl-chat-messages').scrollTop=$('dl-chat-messages').scrollHeight;
+  }
+  async function confirmProposal(){
+    if(!pendingProposal)return;
+    const proposal=pendingProposal;pendingProposal=null;
+    const card=$('dl-chat-messages').querySelector('.dl-chat-proposal');
+    if(card)card.remove();
+    const bubble=addBubble('Saving your confirmed change…','assistant');
+    $('dl-chat-send').disabled=true;setStatus('Saving securely…');
+    try{
+      const {data:{session}}=await cloudClient.auth.getSession();
+      if(!session)throw new Error('Please sign in again.');
+      const {data,error}=await cloudClient.functions.invoke('daylight-chat',{body:{confirmed:true,confirmAction:proposal}});
+      if(error){let detail='';try{const p=await error.context?.json();detail=p?.error||''}catch{}throw new Error(detail||error.message);}
+      if(!data?.saved)throw new Error(data?.error||'The change was not confirmed as saved.');
+      bubble.textContent=data.reply||'Saved to your planner.';
+      const userId=session.user.id,history=getHistory(userId);history.push({role:'assistant',content:bubble.textContent});setHistory(userId,history);
+      setStatus('Saved · syncing planner');
+    }catch(err){bubble.classList.add('error');bubble.textContent=err.message;setStatus('Save failed · no success reported');}
+    finally{$('dl-chat-send').disabled=false}
+  }
   function plannerContext(){
     return {activeSection:typeof active!=='undefined'?active:'Today'};
   }
@@ -75,7 +118,9 @@
         throw new Error(detail||error.message||'The AI service could not respond.');
       }
       pending.textContent=result?.reply||'I could not generate a response.';
-      history.push({role:'assistant',content:pending.textContent});setHistory(userId,history);setStatus('Ready');
+      history.push({role:'assistant',content:pending.textContent});setHistory(userId,history);
+      if(result?.actionProposal)showProposal(result.actionProposal);
+      setStatus(result?.actionProposal?'Awaiting your confirmation':'Ready');
     }catch(error){pending.classList.add('error');pending.textContent=error.message;setStatus('Free service unavailable or quota reached. No paid fallback is enabled.');}
     finally{$('dl-chat-send').disabled=false}
   }
