@@ -32,3 +32,18 @@ Google free-tier availability, rate limits, model availability and data-use term
 The migration `supabase/migrations/202612070001_ai_memories.sql` creates the private, per-user memory table with Row Level Security. It must already be applied to the Supabase project.
 
 Never commit API keys, service-role keys, passwords or database credentials.
+
+
+## Local AI — Ollama preview
+
+The chat panel now includes an engine selector:
+- **Local AI · Ollama** sends chat requests to `http://127.0.0.1:11434/api/chat` using the locally installed `qwen2.5:1.5b` model.
+- **Cloud AI · Gemini** retains the existing authenticated Supabase Edge Function path.
+
+Local mode is read-only in this first integration step. It receives a bounded snapshot of the signed-in browser's planner data (tasks, calendar, habits, groceries, notes, rules, manually recorded expenses and latest weight). It does not send the Supabase session token or any API key to Ollama, and it cannot save planner changes. Existing confirmed write actions remain on the authenticated cloud path.
+
+### Local browser access
+
+Ollama must be running on the same Windows laptop as the browser. The browser origin must be allowed by Ollama's `OLLAMA_ORIGINS` setting. Do not use a wildcard origin and do not expose port 11434 on the network. Configure only the exact Daylight preview/production origins you use, then restart Ollama. Modern browsers may also ask permission for a website to access a local network service.
+
+This is a preview integration; it does not replace the production AI backend or change Supabase schema/functions.
