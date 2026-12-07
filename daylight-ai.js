@@ -37,7 +37,7 @@
 
   const $=id=>document.getElementById(id);
   const close=()=>{panel.classList.remove('open');launcher.setAttribute('aria-expanded','false')};
-  const open=()=>{panel.classList.add('open');launcher.setAttribute('aria-expanded','true');$('dl-chat-input').focus();renderHistory()};
+  const open=()=>{panel.classList.add('open');launcher.setAttribute('aria-expanded','true');renderHistory()};
   launcher.setAttribute('aria-expanded','false');
   launcher.addEventListener('click',()=>panel.classList.contains('open')?close():open());
   panel.querySelector('.dl-chat-close').addEventListener('click',close);
@@ -48,7 +48,7 @@
   function setHistory(userId,items){localStorage.setItem(historyKey(userId),JSON.stringify(items.slice(-30)))}
   function addBubble(text,role,extra=''){const el=document.createElement('div');el.className='dl-chat-msg '+role+' '+extra;el.textContent=text;$('dl-chat-messages').appendChild(el);$('dl-chat-messages').scrollTop=$('dl-chat-messages').scrollHeight;return el}
   function renderHistory(){
-    const box=$('dl-chat-messages');box.innerHTML='';
+    const box=$('dl-chat-messages');box.replaceChildren();
     const userId=window.cloudUser&&window.cloudUser.id;
     const items=userId?getHistory(userId):[];
     if(!items.length)addBubble('Hello! I’m Daylight. I can help organise your day, think through decisions and understand your planner. What would you like to work on?','assistant');
