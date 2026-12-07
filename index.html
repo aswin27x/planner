@@ -96,6 +96,16 @@ function currentPlannerData(){
 function applyPlannerData(data){
   applyingCloud=true;
   for(const k of cloudKeys){if(Object.prototype.hasOwnProperty.call(data||{},k))localStorage.setItem(k,JSON.stringify(data[k]));}
+  // Keep the live in-memory app state in sync without a full-page reload.
+  if(data&&Object.prototype.hasOwnProperty.call(data,'dl_tasks'))tasks=data.dl_tasks;
+  if(data&&Object.prototype.hasOwnProperty.call(data,'dl_notes'))notes=data.dl_notes;
+  if(data&&Object.prototype.hasOwnProperty.call(data,'dl_expenses'))expenses=data.dl_expenses;
+  if(data&&Object.prototype.hasOwnProperty.call(data,'dl_habits'))habits=data.dl_habits;
+  if(data&&Object.prototype.hasOwnProperty.call(data,'dl_weight'))weight=data.dl_weight;
+  if(data&&Object.prototype.hasOwnProperty.call(data,'dl_groceries'))groceries=data.dl_groceries;
+  if(data&&Object.prototype.hasOwnProperty.call(data,'dl_events'))events=data.dl_events;
+  if(data&&Object.prototype.hasOwnProperty.call(data,'dl_rules'))rules=data.dl_rules;
+  if(data&&Object.prototype.hasOwnProperty.call(data,'dl_reflections'))reflections=data.dl_reflections;
   applyingCloud=false;
 }
 function setCloudStatus(message){const el=document.getElementById('cloudStatus');if(el)el.textContent=message;}
@@ -118,7 +128,7 @@ async function startCloudSession(user){
   if(row&&row.data&&Object.keys(row.data).length){
     const remote=JSON.stringify(row.data);
     const local=JSON.stringify(currentPlannerData());
-    if(remote!==local){applyPlannerData(row.data);location.reload();return;}
+    if(remote!==local){applyPlannerData(row.data);lastCloudJson=remote;nav();render();}
     lastCloudJson=remote;
   }else{
     // First login: migrate this browser's existing V1 planner into the user's cloud row.
@@ -128,7 +138,7 @@ async function startCloudSession(user){
   cloudChannel=cloudClient.channel('planner-'+user.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'planner_data',filter:'user_id=eq.'+user.id},payload=>{
     const incoming=payload.new&&payload.new.data;if(!incoming)return;
     const serialized=JSON.stringify(incoming);if(serialized===lastCloudJson)return;
-    applyPlannerData(incoming);lastCloudJson=serialized;location.reload();
+    applyPlannerData(incoming);lastCloudJson=serialized;nav();render();
   }).subscribe();
   setCloudStatus('All changes synced · '+user.email);
 }
