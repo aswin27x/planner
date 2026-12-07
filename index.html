@@ -13,17 +13,111 @@ main{display:grid;gap:15px}.hero{background:var(--paper);border:1px solid var(--
 @media(max-width:800px){.app{padding:14px 13px 32px}.hero{grid-template-columns:1fr;padding:20px}.progressbox{justify-content:flex-start}.grid{grid-template-columns:1fr 1fr}.wide{grid-column:span 2}}
 @media(max-width:520px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.topright .date{display:none}.hero{gap:15px}.progressbox{justify-content:space-between}.card{padding:15px}.calendar .calday{min-height:54px;padding:5px}.calendar .calday small{font-size:8px}}
 </style></head>
-<body><div class="app">
+<body>
+<section id="authPanel" style="display:none;min-height:100vh;place-items:center;padding:22px;background:var(--bg)">
+  <div class="card" style="width:min(420px,100%);padding:26px">
+    <div class="brand" style="margin-bottom:8px"><div class="mark">✳</div>daylight <span style="font-weight:400;color:#a39b8e">/ life OS</span></div>
+    <h2 class="sectiontitle">Your space, everywhere.</h2><p class="sectiondesc">Sign in to sync your planner privately across your devices.</p>
+    <label class="tiny" for="authEmail">Email</label><input id="authEmail" class="field" type="email" autocomplete="email" placeholder="you@example.com" style="margin:6px 0 12px">
+    <label class="tiny" for="authPassword">Password</label><input id="authPassword" class="field" type="password" autocomplete="current-password" placeholder="At least 6 characters" style="margin:6px 0 14px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" onclick="signInOrCreate('signin')">Sign in</button><button class="secondary" onclick="signInOrCreate('signup')">Create account</button></div>
+    <p id="authMessage" class="sub" style="margin-top:14px;min-height:18px"></p>
+    <p class="tiny">Your planner data is private to your account. Use the same login on each device.</p>
+  </div>
+</section>
+<div id="appShell" style="display:none"><div class="app">
 <header class="top"><div class="brand"><div class="mark">✳</div>daylight <span style="font-weight:400;color:#a39b8e">/ life OS</span></div><div class="topright"><span class="date" id="topDate"></span><div class="avatar">A</div></div></header>
-<nav id="nav"></nav><main id="view"></main><div class="foot">A little progress, every day. · Your information stays in this browser.</div>
-</div>
+<nav id="nav"></nav><main id="view"></main><div class="foot">A little progress, every day. · Your planner syncs privately across your devices.<br><span id="cloudStatus">Connecting…</span> · <button class="secondary" onclick="signOutPlanner()" style="padding:4px 8px">Sign out</button></div>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const tabs=['Today','Work','Calendar','Groceries','Self-care','Fitness','Notebook','Money','Rules'];
 let active='Today';
 const today=new Date(); const iso=d=>d.toISOString().slice(0,10); const key=iso(today);
 const store={tasks:'dl_tasks',notes:'dl_notes',expenses:'dl_expenses',habits:'dl_habits',weight:'dl_weight',groceries:'dl_groceries',events:'dl_events'};
 function load(k,def){try{return JSON.parse(localStorage.getItem(k))??def}catch{return def}}
-function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v));scheduleCloudSave()}
+// Daylight Life OS V2: local-first storage with private Supabase cloud sync.
+const SUPABASE_URL='https://ojmybetstbcefmzkxtow.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_NejmBNIKOckfaSyM60xerg_j0roTymV';
+const cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let cloudUser=null, cloudChannel=null, cloudTimer=null, applyingCloud=false, lastCloudJson='';
+const cloudKeys=['dl_tasks','dl_notes','dl_expenses','dl_habits','dl_weight','dl_groceries','dl_events','dl_rules'];
+function currentPlannerData(){
+  const d={};
+  for(const k of cloudKeys){
+    const raw=localStorage.getItem(k);
+    if(raw!==null){try{d[k]=JSON.parse(raw)}catch{d[k]=raw}}
+  }
+  // Include the live in-memory values so a brand-new account gets the default planner too.
+  if(typeof tasks!=='undefined')d.dl_tasks=tasks;
+  if(typeof notes!=='undefined')d.dl_notes=notes;
+  if(typeof expenses!=='undefined')d.dl_expenses=expenses;
+  if(typeof habits!=='undefined')d.dl_habits=habits;
+  if(typeof weight!=='undefined')d.dl_weight=weight;
+  if(typeof groceries!=='undefined')d.dl_groceries=groceries;
+  if(typeof events!=='undefined')d.dl_events=events;
+  if(typeof rules!=='undefined')d.dl_rules=rules;
+  return d;
+}
+function applyPlannerData(data){
+  applyingCloud=true;
+  for(const k of cloudKeys){if(Object.prototype.hasOwnProperty.call(data||{},k))localStorage.setItem(k,JSON.stringify(data[k]));}
+  applyingCloud=false;
+}
+function setCloudStatus(message){const el=document.getElementById('cloudStatus');if(el)el.textContent=message;}
+function scheduleCloudSave(){if(!cloudUser||applyingCloud)return;clearTimeout(cloudTimer);setCloudStatus('Syncing…');cloudTimer=setTimeout(pushCloudData,650);}
+async function pushCloudData(){
+  if(!cloudUser||applyingCloud)return;
+  const data=currentPlannerData(), serialized=JSON.stringify(data);
+  if(serialized===lastCloudJson){setCloudStatus('All changes synced');return;}
+  const {error}=await cloudClient.from('planner_data').upsert({user_id:cloudUser.id,data,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(error){setCloudStatus('Sync paused · '+error.message);return;}
+  lastCloudJson=serialized;setCloudStatus('All changes synced');
+}
+async function startCloudSession(user){
+  cloudUser=user;
+  document.getElementById('authPanel').style.display='none';
+  document.getElementById('appShell').style.display='block';
+  setCloudStatus('Connecting to your private planner…');
+  const {data:row,error}=await cloudClient.from('planner_data').select('data,updated_at').eq('user_id',user.id).maybeSingle();
+  if(error){setCloudStatus('Cloud connection error · '+error.message);return;}
+  if(row&&row.data&&Object.keys(row.data).length){
+    const remote=JSON.stringify(row.data);
+    const local=JSON.stringify(currentPlannerData());
+    if(remote!==local){applyPlannerData(row.data);location.reload();return;}
+    lastCloudJson=remote;
+  }else{
+    // First login: migrate this browser's existing V1 planner into the user's cloud row.
+    await pushCloudData();
+  }
+  if(cloudChannel)await cloudClient.removeChannel(cloudChannel);
+  cloudChannel=cloudClient.channel('planner-'+user.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'planner_data',filter:'user_id=eq.'+user.id},payload=>{
+    const incoming=payload.new&&payload.new.data;if(!incoming)return;
+    const serialized=JSON.stringify(incoming);if(serialized===lastCloudJson)return;
+    applyPlannerData(incoming);lastCloudJson=serialized;location.reload();
+  }).subscribe();
+  setCloudStatus('All changes synced · '+user.email);
+}
+async function signInOrCreate(mode){
+  const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+  const msg=document.getElementById('authMessage');
+  if(!email||!password){msg.textContent='Enter your email and password.';return;}
+  if(password.length<6){msg.textContent='Use a password with at least 6 characters.';return;}
+  msg.textContent=mode==='signup'?'Creating your account…':'Signing in…';
+  const result=mode==='signup'?await cloudClient.auth.signUp({email,password}):await cloudClient.auth.signInWithPassword({email,password});
+  if(result.error){msg.textContent=result.error.message;return;}
+  if(mode==='signup'&&!result.data.session){msg.textContent='Account created. Check your email to confirm, then return here and sign in.';return;}
+  if(result.data.user)await startCloudSession(result.data.user);
+}
+async function signOutPlanner(){await cloudClient.auth.signOut();cloudUser=null;if(cloudChannel)await cloudClient.removeChannel(cloudChannel);document.getElementById('appShell').style.display='none';document.getElementById('authPanel').style.display='grid';setCloudStatus('Signed out');}
+async function bootCloudAuth(){
+  const {data}=await cloudClient.auth.getSession();
+  if(data.session)await startCloudSession(data.session.user);
+  else{document.getElementById('authPanel').style.display='grid';document.getElementById('appShell').style.display='none';}
+  cloudClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session&&!cloudUser)startCloudSession(session.user);});
+}
+
 let tasks=load(store.tasks,[
 {t:'Review today’s priorities',cat:'Personal',done:false},{t:'Check marketplace orders & dispatch',cat:'Business',done:false},{t:'Update product and stock tracker',cat:'Business',done:false},{t:'Move my body for 30 minutes',cat:'Health',done:false},{t:'Plan tomorrow before bed',cat:'Personal',done:false}
 ]);
@@ -61,5 +155,5 @@ function addMoney(){let type=document.getElementById('moneyType').value,amount=N
 function rulesView(){return `<h2 class="sectiontitle">My rules</h2><p class="sectiondesc">A few reminders to keep your days intentional.</p><div class="grid"><section class="card"><div class="quote">“Consistency over intensity.”</div><div class="listitem">Protect your peace and attention.</div><div class="listitem">Track the money, not just the sales.</div><div class="listitem">Finish the important thing first.</div><div class="listitem">Make time for health and people.</div><div class="listitem">Review, learn, improve, repeat.</div></section><section class="card"><div class="cardhead"><h3>Add your own rule</h3></div><div class="addrow"><input id="ruleNew" placeholder="A rule to live by…"><button class="add" onclick="addRule()">+</button></div><div id="customRules"></div></section></div>`}
 let rules=load('dl_rules',[]);function addRule(){let e=document.getElementById('ruleNew'),v=e.value.trim();if(!v)return;rules.push(v);save('dl_rules',rules);render()}
 function render(){let map={'Today':todayView,'Work':workView,'Calendar':calendarView,'Groceries':groceriesView,'Self-care':selfcareView,'Fitness':fitnessView,'Notebook':notebookView,'Money':moneyView,'Rules':rulesView};document.getElementById('view').innerHTML=map[active]();if(active==='Notebook'){document.getElementById('notes').addEventListener('input',e=>{notes=e.target.value;save(store.notes,notes);document.getElementById('noteStatus').textContent='Saved just now'})}if(active==='Rules')document.getElementById('customRules').innerHTML=rules.map(x=>`<div class="listitem">${esc(x)}</div>`).join('')}
-nav();render();
+nav();render();bootCloudAuth();
 </script></body></html>
