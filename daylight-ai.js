@@ -4,12 +4,30 @@
   window.__daylightChatInstalled = true;
 
   const css = `
-  #dl-chat-launcher{position:fixed;right:20px;bottom:22px;z-index:9998;width:62px;height:62px;border:0;border-radius:50%;background:#292923;color:#fff;box-shadow:0 8px 28px #29292335;display:grid;place-items:center;font-size:25px}
-  #dl-chat-launcher img{width:100%;height:100%;object-fit:cover;border-radius:50%}#dl-chat-launcher:focus-visible,#dl-chat-panel button:focus-visible{outline:3px solid #c79b72;outline-offset:3px}
+  #dl-chat-launcher{position:fixed;right:20px;bottom:22px;z-index:9998;width:66px;height:66px;padding:0;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;filter:drop-shadow(0 8px 15px #16152b66)}
+  #dl-chat-launcher:focus-visible,#dl-chat-panel button:focus-visible{outline:3px solid #c79b72;outline-offset:3px}
+
+  .dl-orb{--orb-size:100%;position:relative;width:var(--orb-size);height:var(--orb-size);display:block;flex:none;border-radius:50%;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 33% 24%,#344b70 0%,#14243d 28%,#071326 63%,#030916 100%);box-shadow:inset 0 2px 5px #d9f5ff8c,inset 0 -9px 18px #000b,0 0 0 1px #8edaff88,0 0 18px #4aa9ff55}
+  .dl-orb:before{content:"";position:absolute;inset:-18%;border-radius:50%;z-index:-1;background:conic-gradient(from 15deg,transparent 0 17%,#5edbff55 23%,#8c68ff66 36%,transparent 48% 65%,#42c9ff66 78%,transparent 91%);filter:blur(8px);animation:dl-nebula-turn 18s linear infinite}
+  .dl-orb:after{content:"";position:absolute;inset:2%;border-radius:50%;background:linear-gradient(135deg,#ffffffa8 0%,#ffffff30 9%,transparent 25% 72%,#5b80ff22 100%);box-shadow:inset 0 0 13px #8edbff33;pointer-events:none}
+  .dl-orb-cloud{position:absolute;inset:15%;border-radius:50%;background:radial-gradient(ellipse at 28% 72%,#1b9de655,transparent 42%),radial-gradient(ellipse at 72% 70%,#8e48e766,transparent 42%),radial-gradient(ellipse at 54% 38%,#182c50 0%,transparent 70%);filter:blur(5px);animation:dl-cloud-drift 7s ease-in-out infinite alternate}
+  .dl-orb-eyes{position:absolute;left:50%;top:53%;width:58%;display:flex;justify-content:space-between;align-items:center;transform:translate(-50%,-50%);z-index:2}
+  .dl-eye{display:block;width:34%;height:9px;border-top:4px solid #b9f4ff;border-radius:55% 55% 0 0;filter:drop-shadow(0 0 4px #67dfff);animation:dl-blink 5.8s infinite;transform-origin:center 70%}
+  .dl-eye:last-child{animation-delay:.08s}
+  .dl-orb-listener{position:absolute;inset:-8%;border:1px solid #73dfff88;border-radius:50%;opacity:0;transform:scale(.82);pointer-events:none}
+  .dl-state-listening .dl-orb-listener{opacity:1;animation:dl-listen-pulse 1.25s ease-out infinite}
+  .dl-state-thinking:before{animation-duration:2.2s}.dl-state-thinking .dl-orb-cloud{animation-duration:1.8s;filter:blur(3px) brightness(1.35)}
+  .dl-state-thinking .dl-eye{height:3px;border-top-width:3px;animation:dl-think 1s ease-in-out infinite alternate}
+  .dl-state-speaking{animation:dl-speak-bob .34s ease-in-out infinite alternate}.dl-state-speaking .dl-eye{animation:dl-speak-eye .34s ease-in-out infinite alternate}
+  @keyframes dl-nebula-turn{to{transform:rotate(360deg)}}@keyframes dl-cloud-drift{from{transform:translate(-3%,-2%) scale(.96)}to{transform:translate(4%,3%) scale(1.07)}}
+  @keyframes dl-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.12)}}@keyframes dl-listen-pulse{0%{transform:scale(.82);opacity:.8}100%{transform:scale(1.22);opacity:0}}
+  @keyframes dl-think{from{transform:scaleX(.65) translateY(1px)}to{transform:scaleX(1.05) translateY(-1px)}}@keyframes dl-speak-bob{from{transform:scale(.98)}to{transform:scale(1.035)}}@keyframes dl-speak-eye{from{transform:scaleY(.75)}to{transform:scaleY(1.2)}}
+  @media(prefers-reduced-motion:reduce){.dl-orb:before,.dl-orb-cloud,.dl-eye,.dl-state-listening .dl-orb-listener,.dl-state-speaking{animation:none!important}}
+
   #dl-chat-panel{position:fixed;right:20px;bottom:96px;z-index:9999;width:min(390px,calc(100vw - 24px));height:min(620px,calc(100dvh - 125px));background:#fffefa;border:1px solid #e9e5dc;border-radius:22px;box-shadow:0 18px 65px #29292330;display:none;flex-direction:column;overflow:hidden;color:#292923}
   #dl-chat-panel.open{display:flex}
   .dl-chat-head{display:flex;align-items:center;gap:11px;padding:15px 16px;border-bottom:1px solid #eeeae2}
-  .dl-chat-orb{width:39px;height:39px;flex:none;border-radius:50%;background:#11102c url("/daylight-logo.svg") center/cover no-repeat;box-shadow:0 3px 12px #5945a533}
+  .dl-chat-orb{--orb-size:39px}
   .dl-chat-head strong{font:500 19px Georgia,serif}.dl-chat-head small{display:block;color:#85847b;font-size:11px;margin-top:2px}
   .dl-chat-close{margin-left:auto;border:0;background:transparent;font-size:23px;color:#777;padding:5px 9px}
   .dl-chat-messages{flex:1;overflow:auto;padding:15px;display:flex;flex-direction:column;gap:10px;background:#fcfaf6}
@@ -31,10 +49,10 @@
   const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
 
   const launcher=document.createElement('button');
-  launcher.id='dl-chat-launcher';launcher.type='button';launcher.setAttribute('aria-label','Open Daylight assistant');launcher.innerHTML='<img src="/daylight-logo.svg" alt="">';
+  launcher.id='dl-chat-launcher';launcher.type='button';launcher.setAttribute('aria-label','Open Daylight assistant');launcher.innerHTML='<span class="dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-listener"></span></span>';
   const panel=document.createElement('section');panel.id='dl-chat-panel';panel.setAttribute('aria-label','Daylight assistant chat');
   panel.innerHTML=`
-    <header class="dl-chat-head"><div class="dl-chat-orb"></div><div><strong>Daylight</strong><small>Friendly · thoughtful · here to help</small></div><button class="dl-chat-close" type="button" aria-label="Close chat">×</button></header>
+    <header class="dl-chat-head"><div class="dl-chat-orb dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-listener"></span></div><div><strong>Daylight</strong><small>Friendly · thoughtful · here to help</small></div><button class="dl-chat-close" type="button" aria-label="Close chat">×</button></header>
     <div class="dl-chat-messages" id="dl-chat-messages" aria-live="polite"></div>
     <div class="dl-chat-compose"><textarea id="dl-chat-input" rows="2" placeholder="Message Daylight…"></textarea><div class="dl-chat-actions"><button id="dl-chat-mic" type="button">🎙 Speak</button><button id="dl-chat-clear" type="button">Clear chat</button><button id="dl-chat-send" class="primary" type="button">Send</button></div><div id="dl-chat-status" class="dl-chat-status">Ready when you are</div></div>`;
   document.body.append(launcher,panel);
@@ -60,6 +78,7 @@
     else items.forEach(m=>addBubble(m.content,m.role==='user'?'user':'assistant'));
   }
   function setStatus(s){$('dl-chat-status').textContent=s}
+  function setOrbState(state){document.querySelectorAll('#dl-chat-launcher .dl-orb,.dl-chat-head .dl-orb').forEach(el=>{el.classList.remove('dl-state-idle','dl-state-listening','dl-state-thinking','dl-state-speaking');el.classList.add('dl-state-'+state)});}
   function proposalDescription(p){
     if(p.type==='add_note')return 'Notebook note: '+p.text;
     if(p.type==='create_event')return 'Calendar event: '+p.title+' · '+p.date;
@@ -85,7 +104,7 @@
     const card=$('dl-chat-messages').querySelector('.dl-chat-proposal');
     if(card)card.remove();
     const bubble=addBubble('Saving your confirmed change…','assistant');
-    $('dl-chat-send').disabled=true;setStatus('Saving securely…');
+    $('dl-chat-send').disabled=true;setStatus('Saving securely…');setOrbState('thinking');
     try{
       const {data:{session}}=await cloudClient.auth.getSession();
       if(!session)throw new Error('Please sign in again.');
@@ -94,8 +113,8 @@
       if(!data?.saved)throw new Error(data?.error||'The change was not confirmed as saved.');
       bubble.textContent=data.reply||'Saved to your planner.';
       const userId=session.user.id,history=getHistory(userId);history.push({role:'assistant',content:bubble.textContent});setHistory(userId,history);
-      setStatus('Saved · syncing planner');
-    }catch(err){bubble.classList.add('error');bubble.textContent=err.message;setStatus('Save failed · no success reported');}
+      setStatus('Saved · syncing planner');setOrbState('speaking');setTimeout(()=>setOrbState('idle'),1500);
+    }catch(err){bubble.classList.add('error');bubble.textContent=err.message;setStatus('Save failed · no success reported');setOrbState('idle');}
     finally{$('dl-chat-send').disabled=false}
   }
   function plannerContext(){
@@ -109,7 +128,7 @@
     const userId=session.user.id,history=getHistory(userId);
     history.push({role:'user',content:message});setHistory(userId,history);
     addBubble(message,'user');input.value='';
-    const pending=addBubble('Thinking…','assistant');$('dl-chat-send').disabled=true;setStatus('Connecting to the free AI service…');
+    const pending=addBubble('Thinking…','assistant');$('dl-chat-send').disabled=true;setStatus('Connecting to the free AI service…');setOrbState('thinking');
     try{
       const {data:result,error}=await cloudClient.functions.invoke('daylight-chat',{body:{message,history:history.slice(-12),context:plannerContext()}});
       if(error){
@@ -120,8 +139,8 @@
       pending.textContent=result?.reply||'I could not generate a response.';
       history.push({role:'assistant',content:pending.textContent});setHistory(userId,history);
       if(result?.actionProposal)showProposal(result.actionProposal);
-      setStatus(result?.actionProposal?'Awaiting your confirmation':'Ready');
-    }catch(error){pending.classList.add('error');pending.textContent=error.message;setStatus('Free service unavailable or quota reached. No paid fallback is enabled.');}
+      setStatus(result?.actionProposal?'Awaiting your confirmation':'Ready');setOrbState('speaking');setTimeout(()=>setOrbState('idle'),1600);
+    }catch(error){pending.classList.add('error');pending.textContent=error.message;setStatus('Free service unavailable or quota reached. No paid fallback is enabled.');setOrbState('idle');}
     finally{$('dl-chat-send').disabled=false}
   }
   $('dl-chat-send').addEventListener('click',send);
@@ -133,9 +152,9 @@
   $('dl-chat-mic').addEventListener('click',()=>{
     const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(!Speech){setStatus('Speech recognition is not supported in this browser. Type your message instead.');return}
-    const rec=new Speech();rec.lang='en-IN';rec.interimResults=false;setStatus('Listening…');
-    rec.onresult=e=>{$('dl-chat-input').value=e.results[0][0].transcript;setStatus('Voice captured. Review and tap Send.')};
-    rec.onerror=e=>setStatus('Voice input unavailable: '+e.error);rec.start();
+    const rec=new Speech();rec.lang='en-IN';rec.interimResults=false;setStatus('Listening…');setOrbState('listening');
+    rec.onresult=e=>{$('dl-chat-input').value=e.results[0][0].transcript;setStatus('Voice captured. Review and tap Send.');setOrbState('idle')};
+    rec.onerror=e=>{setStatus('Voice input unavailable: '+e.error);setOrbState('idle')};rec.onend=()=>setOrbState('idle');rec.start();
   });
   window.addEventListener('storage',e=>{if(e.key&&e.key.startsWith('dl_ai_chat_')&&panel.classList.contains('open'))renderHistory()});
   if(typeof cloudClient!=='undefined'){
