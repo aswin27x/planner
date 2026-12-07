@@ -10,6 +10,14 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.app{max-width:1
 nav{display:flex;gap:5px;overflow:auto;padding:7px;background:#eeebe4;border-radius:15px;margin-bottom:20px;scrollbar-width:none}nav button{border:0;background:transparent;color:#77756d;padding:9px 14px;border-radius:10px;white-space:nowrap;font-size:12px}nav button.active{background:#292923;color:#fff}
 main{display:grid;gap:15px}.hero{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:24px 28px;display:grid;grid-template-columns:1.2fr .8fr;gap:20px;align-items:center;box-shadow:var(--shadow)}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.15em;color:var(--muted);font-weight:700}.hero h1{font:500 clamp(28px,4vw,43px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:9px 0}.hero p{margin:0;color:var(--muted);font-size:12px}.progressbox{display:flex;align-items:center;justify-content:flex-end;gap:18px}.ring{width:100px;height:100px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#c79d80 var(--p),#eee9e0 0);position:relative}.ring:before{content:"";position:absolute;inset:8px;background:var(--paper);border-radius:50%}.ring strong{position:relative;font-size:23px}.progressmeta{font-size:11px;color:var(--muted);line-height:1.9}.progressmeta b{color:var(--ink);font-weight:650}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:17px 18px;box-shadow:var(--shadow);min-width:0}.cardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.card h3{font:500 18px Georgia,serif;margin:0}.tiny{font-size:10px;color:var(--muted)}.pill{border-radius:30px;padding:4px 8px;background:#f2eee7;font-size:10px;color:#777}.task{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #f0ede7}.task:last-child{border:0}.task input{accent-color:#a9866e;width:15px;height:15px}.task span{flex:1;font-size:12px}.task.done span{text-decoration:line-through;color:#aaa}.task small{color:#aaa;font-size:10px}.addrow{display:flex;gap:7px;margin-top:11px}.addrow input,.field{min-width:0;width:100%;border:1px solid var(--line);background:#fffefa;border-radius:9px;padding:9px 10px;outline:none;font-size:12px}.addrow input:focus,.field:focus{border-color:#c9a48b}.add{border:0;border-radius:9px;background:#292923;color:white;padding:0 13px;font-size:18px}.metric{font:500 30px Georgia,serif;margin:6px 0}.sub{font-size:11px;color:var(--muted)}.bar{height:6px;border-radius:10px;background:#efede7;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:#c8b79d;border-radius:10px}.minirow{display:flex;justify-content:space-between;font-size:11px;margin:8px 0;color:#777}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{border:1px solid var(--line);border-radius:11px;padding:8px 2px;text-align:center;background:#fffefa}.day b{display:block;font-size:10px;color:var(--muted);font-weight:500}.day strong{display:block;font-size:14px;margin:5px 0}.day.today{background:#292923;color:white}.day.today b{color:#ccc}.day em{display:block;width:5px;height:5px;border-radius:50%;background:#c99e80;margin:auto}.quote{font:italic 17px/1.4 Georgia,serif;color:#6f665b}.sectiontitle{font:500 26px Georgia,serif;margin:8px 0 2px}.sectiondesc{color:var(--muted);font-size:12px;margin:0 0 15px}.wide{grid-column:span 2}.listitem{padding:11px 0;border-bottom:1px solid #f0ede7;display:flex;justify-content:space-between;gap:12px;font-size:12px}.listitem:last-child{border:0}.tag{font-size:10px;color:#837766;background:#f2eee7;border-radius:20px;padding:4px 8px;white-space:nowrap}.moneytotal{display:flex;gap:20px;flex-wrap:wrap}.moneytotal div{min-width:90px}.moneytotal strong{display:block;font:500 23px Georgia,serif}.moneytotal span{font-size:10px;color:var(--muted)}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.calday{min-height:67px;background:#fffefa;border:1px solid var(--line);border-radius:9px;padding:7px;font-size:11px}.calday.muted{color:#bbb;background:#faf8f3}.calday.today{border:1.5px solid #b58d72}.calday small{display:block;color:#a58b78;margin-top:7px;font-size:9px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.formgrid .full{grid-column:1/-1}.primary{border:0;border-radius:9px;background:#292923;color:white;padding:10px 14px;font-size:12px}.secondary{border:1px solid var(--line);border-radius:9px;background:#fffefa;padding:9px 12px;font-size:11px;color:#666}.note{min-height:120px;resize:vertical}.foot{text-align:center;color:#aaa;font-size:10px;margin-top:24px}
+nav button{transition:background .22s ease,color .22s ease,transform .22s ease}nav button:active{transform:scale(.96)}
+#view{animation:pageIn .32s cubic-bezier(.2,.7,.2,1) both}
+#view .card,#view .hero{animation:cardIn .38s cubic-bezier(.2,.7,.2,1) both}
+#view .card:nth-child(2){animation-delay:.035s}#view .card:nth-child(3){animation-delay:.07s}#view .card:nth-child(4){animation-delay:.105s}
+.task input{transition:transform .18s ease}.task input:checked{transform:scale(1.08)}
+@keyframes pageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 @media(max-width:800px){.app{padding:14px 13px 32px}.hero{grid-template-columns:1fr;padding:20px}.progressbox{justify-content:flex-start}.grid{grid-template-columns:1fr 1fr}.wide{grid-column:span 2}}
 @media(max-width:520px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.topright .date{display:none}.hero{gap:15px}.progressbox{justify-content:space-between}.card{padding:15px}.calendar .calday{min-height:54px;padding:5px}.calendar .calday small{font-size:8px}}
 </style></head>
@@ -32,7 +40,10 @@ main{display:grid;gap:15px}.hero{background:var(--paper);border:1px solid var(--
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const tabs=['Today','Work','Calendar','Groceries','Self-care','Fitness','Notebook','Money','Rules'];
-let active='Today';
+const pageNames=['Today','Work','Calendar','Groceries','Self-care','Fitness','Notebook','Money','Rules'];
+const pageSlug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function pageFromHash(){const slug=location.hash.replace(/^#\\/?/,'').toLowerCase();return pageNames.find(t=>pageSlug(t)===slug)||'Today'}
+let active=pageFromHash();
 const today=new Date(); const iso=d=>d.toISOString().slice(0,10); const key=iso(today);
 const store={tasks:'dl_tasks',notes:'dl_notes',expenses:'dl_expenses',habits:'dl_habits',weight:'dl_weight',groceries:'dl_groceries',events:'dl_events'};
 function load(k,def){try{return JSON.parse(localStorage.getItem(k))??def}catch{return def}}
@@ -128,7 +139,15 @@ const fmt=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 function dateLabel(d){return d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})}
 document.getElementById('topDate').textContent=dateLabel(today);
 function nav(){document.getElementById('nav').innerHTML=tabs.map(t=>`<button class="${t===active?'active':''}" onclick="go('${t}')">${t}</button>`).join('')}
-function go(t){active=t;nav();render()}
+function go(t){
+  if(!pageNames.includes(t))return;
+  active=t;
+  const nextHash='#/'+pageSlug(t);
+  if(location.hash!==nextHash)history.pushState({page:t},'',nextHash);
+  nav();render();
+}
+window.addEventListener('hashchange',()=>{const next=pageFromHash();if(next!==active){active=next;nav();render()}});
+window.addEventListener('popstate',()=>{const next=pageFromHash();if(next!==active){active=next;nav();render()}});
 function pct(){let total=tasks.length+habits.length,done=tasks.filter(x=>x.done).length+habits.filter(x=>x.done).length;return total?Math.round(done/total*100):0}
 function taskRows(arr,kind){return arr.map((x,i)=>`<label class="task ${x.done?'done':''}"><input type="checkbox" ${x.done?'checked':''} onchange="${kind}Toggle(${i})"><span>${esc(x.t)}</span><small>${x.cat||''}</small></label>`).join('')}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -155,7 +174,7 @@ function addMoney(){let type=document.getElementById('moneyType').value,amount=N
 function rulesView(){return `<h2 class="sectiontitle">My rules</h2><p class="sectiondesc">A few reminders to keep your days intentional.</p><div class="grid"><section class="card"><div class="quote">“Consistency over intensity.”</div><div class="listitem">Protect your peace and attention.</div><div class="listitem">Track the money, not just the sales.</div><div class="listitem">Finish the important thing first.</div><div class="listitem">Make time for health and people.</div><div class="listitem">Review, learn, improve, repeat.</div></section><section class="card"><div class="cardhead"><h3>Add your own rule</h3></div><div class="addrow"><input id="ruleNew" placeholder="A rule to live by…"><button class="add" onclick="addRule()">+</button></div><div id="customRules"></div></section></div>`}
 let rules=load('dl_rules',[]);function addRule(){let e=document.getElementById('ruleNew'),v=e.value.trim();if(!v)return;rules.push(v);save('dl_rules',rules);render()}
 function render(){let map={'Today':todayView,'Work':workView,'Calendar':calendarView,'Groceries':groceriesView,'Self-care':selfcareView,'Fitness':fitnessView,'Notebook':notebookView,'Money':moneyView,'Rules':rulesView};document.getElementById('view').innerHTML=map[active]();if(active==='Notebook'){document.getElementById('notes').addEventListener('input',e=>{notes=e.target.value;save(store.notes,notes);document.getElementById('noteStatus').textContent='Saved just now'})}if(active==='Rules')document.getElementById('customRules').innerHTML=rules.map(x=>`<div class="listitem">${esc(x)}</div>`).join('')}
-nav();render();bootCloudAuth();
+if(!location.hash)history.replaceState({page:active},'','#/'+pageSlug(active));\nnav();render();bootCloudAuth();
 </script>
 <script src="/daylight-ai.js"></script>
 </body></html>
