@@ -1,89 +1,94 @@
-/* Daylight AI V1 — progressive enhancement for the existing Life OS */
-(function(){
-  const style = document.createElement('style');
-  style.textContent = `
-  .ai-wrap{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px}
-  .ai-chat{min-height:62vh;display:flex;flex-direction:column}
-  .ai-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-  .ai-orb{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0cf,#c79b72 45%,#39352f 78%);box-shadow:0 0 28px #c79b7240}
-  .ai-messages{flex:1;min-height:280px;max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:8px 2px}
-  .ai-msg{max-width:88%;padding:11px 13px;border-radius:14px;background:#f3f0e9;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
-  .ai-msg.user{align-self:flex-end;background:#292923;color:white}
-  .ai-compose{display:flex;gap:8px;margin-top:12px}.ai-compose textarea{flex:1;resize:vertical;min-height:44px;max-height:120px}
-  .ai-side p{font-size:12px;color:var(--muted);line-height:1.6}.ai-status{font-size:11px;color:var(--muted);margin-top:8px}
-  .ai-memory{display:flex;gap:7px;margin-top:8px}.ai-memory input{flex:1;min-width:0}
-  @media(max-width:760px){.ai-wrap{grid-template-columns:1fr}.ai-side{order:2}.ai-chat{min-height:65vh}.ai-messages{max-height:55vh}}
+/* Daylight AI — floating chat assistant, free-cloud provider edition */
+(function () {
+  if (window.__daylightChatInstalled) return;
+  window.__daylightChatInstalled = true;
+
+  const css = `
+  #dl-chat-launcher{position:fixed;right:20px;bottom:22px;z-index:9998;width:62px;height:62px;border:0;border-radius:50%;background:#292923;color:#fff;box-shadow:0 8px 28px #29292335;display:grid;place-items:center;font-size:25px}
+  #dl-chat-launcher:focus-visible,#dl-chat-panel button:focus-visible{outline:3px solid #c79b72;outline-offset:3px}
+  #dl-chat-panel{position:fixed;right:20px;bottom:96px;z-index:9999;width:min(390px,calc(100vw - 24px));height:min(620px,calc(100dvh - 125px));background:#fffefa;border:1px solid #e9e5dc;border-radius:22px;box-shadow:0 18px 65px #29292330;display:none;flex-direction:column;overflow:hidden;color:#292923}
+  #dl-chat-panel.open{display:flex}
+  .dl-chat-head{display:flex;align-items:center;gap:11px;padding:15px 16px;border-bottom:1px solid #eeeae2}
+  .dl-chat-orb{width:39px;height:39px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0cf,#c79b72 45%,#39352f 78%)}
+  .dl-chat-head strong{font:500 19px Georgia,serif}.dl-chat-head small{display:block;color:#85847b;font-size:11px;margin-top:2px}
+  .dl-chat-close{margin-left:auto;border:0;background:transparent;font-size:23px;color:#777;padding:5px 9px}
+  .dl-chat-messages{flex:1;overflow:auto;padding:15px;display:flex;flex-direction:column;gap:10px;background:#fcfaf6}
+  .dl-chat-msg{max-width:88%;padding:10px 12px;border-radius:15px;background:#f0ede7;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+  .dl-chat-msg.user{align-self:flex-end;background:#292923;color:#fff}
+  .dl-chat-msg.error{border:1px solid #e8c6bd;background:#fff5f2}
+  .dl-chat-compose{padding:11px 12px;border-top:1px solid #eeeae2;background:#fffefa}
+  .dl-chat-compose textarea{display:block;width:100%;min-height:43px;max-height:110px;resize:vertical;border:1px solid #e9e5dc;border-radius:12px;padding:10px;font:13px/1.4 inherit;color:#292923;background:white}
+  .dl-chat-actions{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .dl-chat-actions button{border:1px solid #e9e5dc;background:#fffefa;border-radius:10px;padding:8px 11px;color:#5f5d56;font-size:12px}
+  .dl-chat-actions button.primary{background:#292923;color:white;border-color:#292923;margin-left:auto}
+  .dl-chat-status{font-size:10px;color:#85847b;margin-top:7px;min-height:14px}
+  @media(max-width:520px){#dl-chat-launcher{right:15px;bottom:16px;width:56px;height:56px}#dl-chat-panel{right:8px;bottom:82px;width:calc(100vw - 16px);height:calc(100dvh - 105px);border-radius:19px}}
   `;
-  document.head.appendChild(style);
-  const baseRender = window.render;
-  tabs.push('Daylight AI');
-  window.render = function(){
-    if(active !== 'Daylight AI'){ return baseRender(); }
-    document.getElementById('view').innerHTML = `
-      <h2 class="sectiontitle">Daylight AI</h2>
-      <p class="sectiondesc">Your thoughtful personal assistant. Ask, plan, reflect and learn.</p>
-      <div class="ai-wrap">
-        <section class="card ai-chat">
-          <div class="ai-head"><div style="display:flex;align-items:center;gap:11px"><div class="ai-orb"></div><div><h3 style="margin:0;font:500 19px Georgia,serif">Daylight</h3><span class="tiny">Friendly · thoughtful · here to help</span></div></div><span class="pill">AI assistant</span></div>
-          <div id="aiMessages" class="ai-messages"><div class="ai-msg">Hello! I'm Daylight. I can help you think through decisions, organise your day and understand your planner. What would you like to work on?</div></div>
-          <div class="ai-compose"><textarea id="aiInput" class="field" placeholder="Message Daylight…" rows="2"></textarea><button id="aiSend" class="primary">Send</button></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button id="aiMic" class="secondary">🎙 Speak</button><button id="aiStop" class="secondary">Stop voice</button></div>
-          <div id="aiStatus" class="ai-status">Ready · Your messages are sent securely to the configured AI service.</div>
-        </section>
-        <aside class="card ai-side">
-          <h3>Saved memory</h3><p>Daylight only saves a memory when you explicitly ask: “Remember that…”</p>
-          <div class="ai-memory"><input id="aiMemoryInput" class="field" placeholder="Something to remember"><button id="aiRemember" class="primary">Save</button></div>
-          <div id="aiMemoryList" style="margin-top:12px"></div>
-          <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
-          <h3>How I work</h3><p>I suggest first and ask before changing your planner. I won't claim to have completed an action unless it has actually succeeded.</p>
-          <p class="tiny">Voice uses browser speech support when available. Chat requires the server setup described in the project README.</p>
-        </aside>
-      </div>`;
-    setupAI();
-  };
-  function addMessage(text,who){const box=document.getElementById('aiMessages');const el=document.createElement('div');el.className='ai-msg '+who;el.textContent=text;box.appendChild(el);box.scrollTop=box.scrollHeight;return el;}
-  function status(s){const e=document.getElementById('aiStatus');if(e)e.textContent=s;}
-  function plannerContext(){return {tasks:typeof tasks!=='undefined'?tasks:[],habits:typeof habits!=='undefined'?habits:[],events:typeof events!=='undefined'?events:[],weight:typeof weight!=='undefined'?weight:null,activeSection:typeof active!=='undefined'?active:'Today'};}
-  async function setupAI(){
-    const input=document.getElementById('aiInput'),send=document.getElementById('aiSend');
-    send.onclick=sendMessage;input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}};
-    document.getElementById('aiRemember').onclick=saveMemory;
-    document.getElementById('aiMic').onclick=startVoice;
-    document.getElementById('aiStop').onclick=()=>{if(window.speechSynthesis) speechSynthesis.cancel();};
-    await loadMemories();
+  const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
+
+  const launcher=document.createElement('button');
+  launcher.id='dl-chat-launcher';launcher.type='button';launcher.setAttribute('aria-label','Open Daylight assistant');launcher.innerHTML='✳';
+  const panel=document.createElement('section');panel.id='dl-chat-panel';panel.setAttribute('aria-label','Daylight assistant chat');
+  panel.innerHTML=`
+    <header class="dl-chat-head"><div class="dl-chat-orb"></div><div><strong>Daylight</strong><small>Friendly · thoughtful · here to help</small></div><button class="dl-chat-close" type="button" aria-label="Close chat">×</button></header>
+    <div class="dl-chat-messages" id="dl-chat-messages" aria-live="polite"></div>
+    <div class="dl-chat-compose"><textarea id="dl-chat-input" rows="2" placeholder="Message Daylight…"></textarea><div class="dl-chat-actions"><button id="dl-chat-mic" type="button">🎙 Speak</button><button id="dl-chat-clear" type="button">Clear chat</button><button id="dl-chat-send" class="primary" type="button">Send</button></div><div id="dl-chat-status" class="dl-chat-status">Ready when you are</div></div>`;
+  document.body.append(launcher,panel);
+
+  const $=id=>document.getElementById(id);
+  const close=()=>{panel.classList.remove('open');launcher.setAttribute('aria-expanded','false')};
+  const open=()=>{panel.classList.add('open');launcher.setAttribute('aria-expanded','true');$('dl-chat-input').focus();renderHistory()};
+  launcher.setAttribute('aria-expanded','false');
+  launcher.addEventListener('click',()=>panel.classList.contains('open')?close():open());
+  panel.querySelector('.dl-chat-close').addEventListener('click',close);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))close()});
+
+  function historyKey(userId){return 'dl_ai_chat_'+userId}
+  function getHistory(userId){try{return JSON.parse(localStorage.getItem(historyKey(userId))||'[]').slice(-30)}catch{return []}}
+  function setHistory(userId,items){localStorage.setItem(historyKey(userId),JSON.stringify(items.slice(-30)))}
+  function addBubble(text,role,extra=''){const el=document.createElement('div');el.className='dl-chat-msg '+role+' '+extra;el.textContent=text;$('dl-chat-messages').appendChild(el);$('dl-chat-messages').scrollTop=$('dl-chat-messages').scrollHeight;return el}
+  function renderHistory(){
+    const box=$('dl-chat-messages');box.innerHTML='';
+    const userId=window.cloudUser&&window.cloudUser.id;
+    const items=userId?getHistory(userId):[];
+    if(!items.length)addBubble('Hello! I’m Daylight. I can help organise your day, think through decisions and understand your planner. What would you like to work on?','assistant');
+    else items.forEach(m=>addBubble(m.content,m.role==='user'?'user':'assistant'));
   }
-  async function sendMessage(){
-    const input=document.getElementById('aiInput'),text=input.value.trim();if(!text)return;
-    input.value='';addMessage(text,'user');const waiting=addMessage('Thinking…','');status('Contacting Daylight AI…');
+  function setStatus(s){$('dl-chat-status').textContent=s}
+  function plannerContext(){
+    const safe=(v,max)=>JSON.stringify(v??null).slice(0,max);
+    return {tasks:safe(window.tasks,4500),habits:safe(window.habits,2500),events:safe(window.events,2500),weight:window.weight??null,activeSection:window.active??'Today'};
+  }
+  async function send(){
+    const input=$('dl-chat-input'),message=input.value.trim();if(!message)return;
+    if(!window.cloudClient){setStatus('Planner is still connecting. Please wait a moment.');return}
+    const {data:{session}}=await window.cloudClient.auth.getSession();
+    if(!session){setStatus('Please sign in to use Daylight.');return}
+    const userId=session.user.id,history=getHistory(userId);
+    history.push({role:'user',content:message});setHistory(userId,history);
+    addBubble(message,'user');input.value='';
+    const pending=addBubble('Thinking…','assistant');$('dl-chat-send').disabled=true;setStatus('Connecting to the free AI service…');
     try{
-      const {data:{session}}=await cloudClient.auth.getSession();if(!session)throw new Error('Please sign in again.');
-      const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({message:text,context:plannerContext()})});
-      const result=await response.json();if(!response.ok)throw new Error(result.error||'AI request failed');
-      waiting.textContent=result.reply;status('Ready');
-      if(window.speechSynthesis){/* spoken output is user-triggered to respect browser autoplay rules */}
-    }catch(e){waiting.textContent='I could not connect yet: '+e.message;status('Connection issue');}
+      const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({message,history:history.slice(-12),context:plannerContext()})});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||'The AI service could not respond.');
+      pending.textContent=result.reply||'I could not generate a response.';
+      history.push({role:'assistant',content:pending.textContent});setHistory(userId,history);setStatus('Ready');
+    }catch(error){pending.classList.add('error');pending.textContent=error.message;setStatus('Free service unavailable or quota reached. No paid fallback is enabled.');}
+    finally{$('dl-chat-send').disabled=false}
   }
-  async function saveMemory(){
-    const input=document.getElementById('aiMemoryInput'),value=input.value.trim();if(!value)return;
-    try{const {data:{session}}=await cloudClient.auth.getSession();const {error}=await cloudClient.from('ai_memories').insert({user_id:session.user.id,content:value});
-      if(error)throw error;input.value='';status('Memory saved');await loadMemories();
-    }catch(e){status('Could not save memory: '+e.message);}
-  }
-  async function loadMemories(){
-    const list=document.getElementById('aiMemoryList');if(!list)return;
-    try{const {data,error}=await cloudClient.from('ai_memories').select('id,content,created_at').order('created_at',{ascending:false}).limit(30);
-      if(error)throw error;list.innerHTML='';
-      (data||[]).forEach(m=>{const row=document.createElement('div');row.className='listitem';const span=document.createElement('span');span.textContent=m.content;const del=document.createElement('button');del.className='secondary';del.textContent='Delete';del.onclick=async()=>{const {error}=await cloudClient.from('ai_memories').delete().eq('id',m.id);if(error)status(error.message);else loadMemories();};row.append(span,del);list.appendChild(row);});
-      if(!data||!data.length)list.textContent='No saved memories yet.';
-    }catch(e){list.textContent='Memory setup pending. Apply the supplied Supabase SQL migration.';}
-  }
-  function startVoice(){
-    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!SR){status('Speech recognition is not supported in this browser. You can still type.');return;}
-    const rec=new SR();rec.lang='en-IN';rec.interimResults=false;status('Listening…');
-    rec.onresult=e=>{document.getElementById('aiInput').value=e.results[0][0].transcript;status('Speech captured. Tap Send when ready.');};
-    rec.onerror=e=>status('Voice input issue: '+e.error);rec.start();
-  }
-  // Rebuild navigation after adding the new tab; preserve the existing active section.
-  nav();render();
+  $('dl-chat-send').addEventListener('click',send);
+  $('dl-chat-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+  $('dl-chat-clear').addEventListener('click',async()=>{
+    const {data:{session}}=await window.cloudClient.auth.getSession();
+    if(session)localStorage.removeItem(historyKey(session.user.id));renderHistory();setStatus('This device’s chat history was cleared.');
+  });
+  $('dl-chat-mic').addEventListener('click',()=>{
+    const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!Speech){setStatus('Speech recognition is not supported in this browser. Type your message instead.');return}
+    const rec=new Speech();rec.lang='en-IN';rec.interimResults=false;setStatus('Listening…');
+    rec.onresult=e=>{$('dl-chat-input').value=e.results[0][0].transcript;setStatus('Voice captured. Review and tap Send.')};
+    rec.onerror=e=>setStatus('Voice input unavailable: '+e.error);rec.start();
+  });
+  window.addEventListener('storage',e=>{if(e.key&&e.key.startsWith('dl_ai_chat_')&&panel.classList.contains('open'))renderHistory()});
 })();
