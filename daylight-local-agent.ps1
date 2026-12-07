@@ -56,9 +56,18 @@ while ($true) {
       $AuthHeaders.Authorization = "Bearer $Token"
       $LastRefresh = Get-Date
     }
-    $Jobs = @(Invoke-RestMethod -Method Get -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?select=id,prompt,context&user_id=eq.$UserId&status=eq.pending&order=created_at.asc&limit=1" -Headers $AuthHeaders)
-    if ($Jobs.Count -gt 0) {
+    # Parse the REST response explicitly. In Windows PowerShell 5.1, an empty
+    # JSON array can become $null; wrapping that in @() creates one null item.
+    # That previously caused PATCH requests with id=eq. and repeated HTTP 400s.
+    $JobsResponse = Invoke-RestMethod -Method Get -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?select=id,prompt,context&user_id=eq.$UserId&status=eq.pending&order=created_at.asc&limit=1" -Headers $AuthHeaders
+    $Jobs = @()
+    if ($null -ne $JobsResponse) {
+      if ($JobsResponse -is [System.Array]) { $Jobs = $JobsResponse }
+      else { $Jobs = @($JobsResponse) }
+    }
+    if ($Jobs.Count -gt 0 -and $null -ne $Jobs[0] -and -not [string]::IsNullOrWhiteSpace([string]$Jobs[0].id)) {
       $Job = $Jobs[0]
+      try { [void][guid]::Parse([string]$Job.id) } catch { throw "The queued job returned an invalid ID. Skipping it safely." }
       $ClaimHeaders = @{} + $AuthHeaders
       $ClaimHeaders["Prefer"] = "return=representation"
       $Claim = @(Invoke-RestMethod -Method Patch -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?id=eq.$($Job.id)&user_id=eq.$UserId&status=eq.pending" -Headers $ClaimHeaders -Body (@{status="processing";updated_at=(Get-Date).ToUniversalTime().ToString("o")} | ConvertTo-Json))
