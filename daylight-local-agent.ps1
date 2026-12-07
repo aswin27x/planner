@@ -26,6 +26,8 @@ try {
 $Password = $null
 $SecurePassword = $null
 $Token = $Login.access_token
+$RefreshToken = $Login.refresh_token
+$LastRefresh = Get-Date
 $UserId = $Login.user.id
 if (-not $Token -or -not $UserId) { throw "Supabase sign-in did not return a user session." }
 $AuthHeaders = @{ apikey=$PublishableKey; Authorization="Bearer $Token"; "Content-Type"="application/json" }
@@ -47,6 +49,13 @@ Write-Host ""
 
 while ($true) {
   try {
+    if (((Get-Date) - $LastRefresh).TotalMinutes -ge 45 -and $RefreshToken) {
+      $Renewed = Invoke-RestMethod -Method Post -Uri "$SupabaseUrl/auth/v1/token?grant_type=refresh_token" -Headers $Headers -Body (@{refresh_token=$RefreshToken} | ConvertTo-Json)
+      $Token = $Renewed.access_token
+      $RefreshToken = $Renewed.refresh_token
+      $AuthHeaders.Authorization = "Bearer $Token"
+      $LastRefresh = Get-Date
+    }
     $Jobs = Invoke-RestMethod -Method Get -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?select=id,prompt,context&user_id=eq.$UserId&status=eq.pending&order=created_at.asc&limit=1" -Headers $AuthHeaders
     if ($Jobs -and $Jobs.Count -gt 0) {
       $Job = $Jobs[0]
