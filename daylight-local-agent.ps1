@@ -56,13 +56,13 @@ while ($true) {
       $AuthHeaders.Authorization = "Bearer $Token"
       $LastRefresh = Get-Date
     }
-    $Jobs = Invoke-RestMethod -Method Get -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?select=id,prompt,context&user_id=eq.$UserId&status=eq.pending&order=created_at.asc&limit=1" -Headers $AuthHeaders
-    if ($Jobs -and $Jobs.Count -gt 0) {
+    $Jobs = @(Invoke-RestMethod -Method Get -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?select=id,prompt,context&user_id=eq.$UserId&status=eq.pending&order=created_at.asc&limit=1" -Headers $AuthHeaders)
+    if ($Jobs.Count -gt 0) {
       $Job = $Jobs[0]
       $ClaimHeaders = @{} + $AuthHeaders
       $ClaimHeaders["Prefer"] = "return=representation"
-      $Claim = Invoke-RestMethod -Method Patch -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?id=eq.$($Job.id)&user_id=eq.$UserId&status=eq.pending" -Headers $ClaimHeaders -Body (@{status="processing";updated_at=(Get-Date).ToUniversalTime().ToString("o")} | ConvertTo-Json)
-      if ($Claim -and $Claim.Count -gt 0) {
+      $Claim = @(Invoke-RestMethod -Method Patch -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?id=eq.$($Job.id)&user_id=eq.$UserId&status=eq.pending" -Headers $ClaimHeaders -Body (@{status="processing";updated_at=(Get-Date).ToUniversalTime().ToString("o")} | ConvertTo-Json))
+      if ($Claim.Count -gt 0) {
         try {
           $ContextText = $Job.context | ConvertTo-Json -Depth 12 -Compress
           $System = @"
