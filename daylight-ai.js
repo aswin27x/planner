@@ -69,10 +69,13 @@
     addBubble(message,'user');input.value='';
     const pending=addBubble('Thinking…','assistant');$('dl-chat-send').disabled=true;setStatus('Connecting to the free AI service…');
     try{
-      const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({message,history:history.slice(-12),context:plannerContext()})});
-      const result=await response.json();
-      if(!response.ok)throw new Error(result.error||'The AI service could not respond.');
-      pending.textContent=result.reply||'I could not generate a response.';
+      const {data:result,error}=await cloudClient.functions.invoke('daylight-chat',{body:{message,history:history.slice(-12),context:plannerContext()}});
+      if(error){
+        let detail='';
+        try{const payload=await error.context?.json();detail=payload?.error||payload?.message||''}catch{}
+        throw new Error(detail||error.message||'The AI service could not respond.');
+      }
+      pending.textContent=result?.reply||'I could not generate a response.';
       history.push({role:'assistant',content:pending.textContent});setHistory(userId,history);setStatus('Ready');
     }catch(error){pending.classList.add('error');pending.textContent=error.message;setStatus('Free service unavailable or quota reached. No paid fallback is enabled.');}
     finally{$('dl-chat-send').disabled=false}
