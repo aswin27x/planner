@@ -19,6 +19,25 @@ nav button{transition:background .22s ease,color .22s ease,transform .22s ease}n
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 .weekplanner-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.weeknav{display:flex;gap:7px;align-items:center}.weekboard{display:grid;grid-template-columns:repeat(7,minmax(145px,1fr));gap:9px;overflow-x:auto;padding:2px 1px 10px;scroll-snap-type:x proximity}.weekcol{background:#f2efe8;border:1px solid var(--line);border-radius:14px;padding:10px;min-height:210px;scroll-snap-align:start}.weekcol.todaycol{border-color:#c49a7d;background:#f4eee7}.weekcolhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.weekcolhead b{font-size:12px}.weekcolhead small{display:block;color:var(--muted);font-size:10px}.weektask{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px;margin:7px 0;box-shadow:var(--shadow)}.weektasktop{display:flex;align-items:flex-start;gap:7px}.weektasktop input{margin:2px 0 0;accent-color:#a9866e}.weektaskname{font-size:11px;flex:1;overflow-wrap:anywhere}.weektask.done .weektaskname{text-decoration:line-through;color:#aaa}.priority{font-size:9px;border-radius:20px;padding:2px 6px;background:#eee9e0;color:#746b60}.priority.high{background:#f1dfd8;color:#8d594a}.priority.low{background:#e5ecdf;color:#62745d}.weektask select{width:100%;margin-top:7px;border:1px solid var(--line);border-radius:7px;background:#fffefa;padding:5px;font-size:10px;color:#777}.weekadd{display:flex;gap:5px;margin-top:9px}.weekadd input{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px;font-size:10px;background:#fffefa}.weekadd button{border:0;border-radius:8px;background:#292923;color:white;padding:0 10px}.weekinbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}.weekinbox .weektask{margin:0}.weektools{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.weektools select{border:1px solid var(--line);border-radius:8px;background:#fffefa;padding:6px;font-size:10px;max-width:100%}.weekstats{display:flex;gap:18px;flex-wrap:wrap}.weekstats strong{font:500 22px Georgia,serif;display:block}.weekstats span{font-size:10px;color:var(--muted)}
 .calday{font-family:inherit;text-align:left;cursor:pointer;color:var(--ink);width:100%;border:1px solid var(--line);transition:background .18s ease,border-color .18s ease,outline-color .18s ease}.calday.selected{outline:2px solid #c49a7d;outline-offset:-2px;background:#f4eee7}.calday.muted{cursor:default;pointer-events:none}.calday small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Daylight dashboard refresh */
+.today-stack{display:grid;gap:14px}.today-topgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.85fr);gap:14px}
+.brief-card{background:linear-gradient(135deg,#fffefa,#f3eee5);border:1px solid #e9e0d4;border-radius:19px;padding:18px 20px}
+.brief-card h3{font:500 21px Georgia,serif;margin:5px 0 7px}.brief-card p{margin:0;color:#77736a;font-size:12px;line-height:1.6}
+.focus-list{display:grid;gap:8px;margin-top:12px}.focus-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:11px;background:#fffefa;border:1px solid #eee9e0;font-size:12px}
+.focus-num{width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#eee5da;color:#79634f;font-size:10px;font-weight:700;flex:none}
+.focus-item span:nth-child(2){flex:1}.focus-item small{font-size:10px;color:#999}
+.today-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.today-grid .card{min-width:0}
+.today-events .listitem{align-items:center}.event-date{font-size:10px;color:#987a63;white-space:nowrap}
+.quick-capture{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px}
+.quick-capture select,.quick-capture input{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fffefa;padding:10px;font-size:12px;color:var(--ink)}
+.quick-capture .capture-detail{grid-column:1/-1;display:flex;gap:8px}.quick-capture .capture-detail input{flex:1}
+.reflection{width:100%;min-height:86px;resize:vertical;border:1px solid var(--line);border-radius:11px;background:#fffefa;padding:11px;font:13px/1.5 inherit}
+.reflection:focus,.quick-capture input:focus,.quick-capture select:focus{outline:1px solid #c9a48b;border-color:#c9a48b}
+.dash-label{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#91877b;font-weight:700}
+.today-grid .cardhead{margin-bottom:10px}
+@media(max-width:800px){.today-topgrid{grid-template-columns:1fr}.today-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.today-stack{gap:10px}.today-topgrid{gap:10px}.brief-card{padding:15px}.brief-card h3{font-size:19px}.today-grid{gap:9px}.today-grid .card{padding:13px 12px}.quick-capture{grid-template-columns:1fr}.quick-capture .capture-detail{grid-column:auto;flex-direction:column}.focus-item{padding:8px}.focus-item small{display:none}}
 @media(max-width:800px){.app{padding:14px 13px 32px}.hero{grid-template-columns:1fr;padding:20px}.progressbox{justify-content:flex-start}.grid{grid-template-columns:1fr 1fr}.wide{grid-column:span 2}}
 @media(max-width:520px){body{overflow-x:hidden}.app{padding:12px 11px calc(34px + env(safe-area-inset-bottom))}.top{margin-bottom:13px}.brand{font-size:17px}.topright .date{display:none}nav{margin:0 -1px 14px;padding:5px;gap:3px;border-radius:12px}nav button{padding:9px 12px;font-size:12px}.hero{gap:13px;padding:17px;border-radius:18px}.hero h1{font-size:32px}.progressbox{justify-content:flex-start;gap:14px}.ring{width:76px;height:76px}.ring strong{font-size:19px}.progressmeta{font-size:10px}.grid{grid-template-columns:1fr 1fr;gap:9px}.grid>.card{padding:13px 12px}.grid>.card h3{font-size:16px}.grid>.card .metric{font-size:25px}.grid>.card.wide{grid-column:1/-1}.card{padding:14px;border-radius:15px}.calendar{gap:3px}.calendar .calday{min-height:50px;padding:5px 3px;font-size:11px}.calendar .calday small{font-size:7px}.foot{padding-bottom:10px}#view{gap:11px}}
 @media(max-width:370px){.grid{grid-template-columns:1fr}.grid>.card.wide{grid-column:auto}.hero h1{font-size:28px}}
@@ -55,7 +74,7 @@ const SUPABASE_URL='https://ojmybetstbcefmzkxtow.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_NejmBNIKOckfaSyM60xerg_j0roTymV';
 const cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
 let cloudUser=null, cloudChannel=null, cloudTimer=null, applyingCloud=false, lastCloudJson='';
-const cloudKeys=['dl_tasks','dl_notes','dl_expenses','dl_habits','dl_weight','dl_groceries','dl_events','dl_rules'];
+const cloudKeys=['dl_tasks','dl_notes','dl_expenses','dl_habits','dl_weight','dl_groceries','dl_events','dl_rules','dl_reflections'];
 function currentPlannerData(){
   const d={};
   for(const k of cloudKeys){
@@ -71,6 +90,7 @@ function currentPlannerData(){
   if(typeof groceries!=='undefined')d.dl_groceries=groceries;
   if(typeof events!=='undefined')d.dl_events=events;
   if(typeof rules!=='undefined')d.dl_rules=rules;
+  if(typeof reflections!=='undefined')d.dl_reflections=reflections;
   return d;
 }
 function applyPlannerData(data){
@@ -137,6 +157,7 @@ let tasks=load(store.tasks,[
 let habits=load(store.habits,[{t:'Drink enough water',done:false},{t:'Walk / exercise',done:false},{t:'Hair & skin routine',done:false},{t:'Read or learn something',done:false},{t:'No unnecessary spending',done:false}]);
 let groceries=load(store.groceries,[]), expenses=load(store.expenses,[]), events=load(store.events,[]), notes=load(store.notes,'');
 let weight=load(store.weight,'79');
+let reflections=load('dl_reflections',{});
 const fmt=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 function dateLabel(d){return d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})}
 document.getElementById('topDate').textContent=dateLabel(today);
@@ -161,7 +182,42 @@ function habitCard(){return `<section class="card"><div class="cardhead"><h3>Dai
 function addHabit(){let e=document.getElementById('newHabit'),v=e.value.trim();if(!v)return;habits.push({t:v,done:false});save(store.habits,habits);render()}
 function week(){let start=new Date(today);start.setDate(today.getDate()-((today.getDay()+6)%7));return Array.from({length:7},(_,i)=>{let d=new Date(start);d.setDate(start.getDate()+i);return `<div class="day ${iso(d)===key?'today':''}"><b>${d.toLocaleDateString('en',{weekday:'short'})}</b><strong>${d.getDate()}</strong>${iso(d)===key?'<em></em>':''}</div>`}).join('')}
 function hero(){return `<section class="hero"><div><div class="eyebrow">Your personal space · ${today.toLocaleDateString('en',{month:'long',year:'numeric'})}</div><h1>${today.toLocaleDateString('en',{weekday:'long'})}</h1><p>${dateLabel(today)} &nbsp;·&nbsp; Make today count, one small step at a time.</p></div><div class="progressbox"><div class="ring" style="--p:${pct()*3.6}deg"><strong>${pct()}%</strong></div><div class="progressmeta"><b>Daily progress</b><br>${tasks.filter(x=>x.done).length} tasks completed<br>${habits.filter(x=>x.done).length} rituals completed<br><span>Keep your own pace ✳</span></div></div></section>`}
-function todayView(){return `${hero()}<section class="card"><div class="cardhead"><h3>This week</h3><span class="tiny">A fresh start, every day</span></div><div class="week">${week()}</div></section><div class="grid">${taskCard('Personal focus','Personal')}${taskCard('Business focus','Business')}${habitCard()}<section class="card"><div class="cardhead"><h3>Today’s intention</h3><span class="pill">Mindset</span></div><p class="quote">“I don't need to do everything today. I just need to keep moving.”</p></section><section class="card"><div class="cardhead"><h3>Quick snapshot</h3><span class="tiny">Your day at a glance</span></div><div class="minirow"><span>Tasks complete</span><b>${tasks.filter(x=>x.done).length} / ${tasks.length}</b></div><div class="bar"><i style="width:${tasks.length?tasks.filter(x=>x.done).length/tasks.length*100:0}%"></i></div><div class="minirow"><span>Habits complete</span><b>${habits.filter(x=>x.done).length} / ${habits.length}</b></div><div class="bar"><i style="width:${habits.length?habits.filter(x=>x.done).length/habits.length*100:0}%"></i></div></section></div>`}
+function todayFocus(){
+ const pending=tasks.filter(x=>!x.done).slice(0,3);
+ return pending.length?pending.map((x,i)=>\`<div class="focus-item"><span class="focus-num">\${i+1}</span><span>\${esc(x.t)}</span><small>\${esc(x.cat||'Personal')}</small></div>\`).join(''):'<p class="sub">Everything is checked off. Enjoy the breathing room ✳</p>';
+}
+function upcomingEvents(){
+ const upcoming=events.filter(e=>e.date>=key).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
+ return upcoming.length?upcoming.map(e=>\`<div class="listitem"><span>\${esc(e.title)}</span><span class="event-date">\${new Date(e.date+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}</span></div>\`).join(''):'<p class="sub">No upcoming events. Add a meeting or reminder with Quick capture.</p>';
+}
+function quickCapture(){
+ const kind=document.getElementById('captureType').value,value=document.getElementById('captureText').value.trim();if(!value)return;
+ if(kind==='Task'){const cat=document.getElementById('captureCategory').value;tasks.push({t:value,cat,done:false});save(store.tasks,tasks);}
+ else if(kind==='Note'){notes=notes?notes+'\n\n'+value:value;save(store.notes,notes);}
+ else if(kind==='Event'){const date=document.getElementById('captureDate').value||key;events.push({title:value,date});save(store.events,events);}
+ render();
+}
+function saveReflection(value){
+ reflections[key]=value.slice(0,2000);save('dl_reflections',reflections);
+ const status=document.getElementById('reflectionStatus');if(status)status.textContent='Saved privately · '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+function todayView(){const doneTasks=tasks.filter(x=>x.done).length,doneHabits=habits.filter(x=>x.done).length;return \`
+<div class="today-stack">
+ \${hero()}
+ <div class="today-topgrid">
+  <section class="brief-card"><div class="dash-label">Your daily briefing</div><h3>One clear step at a time.</h3><p>You have \${tasks.filter(x=>!x.done).length} open tasks and \${events.filter(e=>e.date===key).length} events today. Start with the most useful next step, then leave room for breaks.</p><div class="focus-list">\${todayFocus()}</div></section>
+  <section class="card today-events"><div class="cardhead"><h3>Coming up</h3><span class="pill">Next 4</span></div>\${upcomingEvents()}<button class="secondary" style="margin-top:10px" onclick="go('Calendar')">Open calendar →</button></section>
+ </div>
+ <section class="card"><div class="cardhead"><h3>This week</h3><span class="tiny">A fresh start, every day</span></div><div class="week">\${week()}</div></section>
+ <div class="today-grid">
+  \${taskCard('Personal focus','Personal')}
+  \${taskCard('Business focus','Business')}
+  \${habitCard()}
+  <section class="card"><div class="cardhead"><h3>Today’s intention</h3><span class="pill">Mindset</span></div><p class="quote">“I don't need to do everything today. I just need to keep moving.”</p><div class="minirow"><span>Tasks completed</span><b>\${doneTasks} / \${tasks.length}</b></div><div class="bar"><i style="width:\${tasks.length?doneTasks/tasks.length*100:0}%"></i></div><div class="minirow"><span>Rituals completed</span><b>\${doneHabits} / \${habits.length}</b></div><div class="bar"><i style="width:\${habits.length?doneHabits/habits.length*100:0}%"></i></div></section>
+ </div>
+ <section class="card"><div class="cardhead"><h3>Quick capture</h3><span class="tiny">Save without changing tabs</span></div><div class="quick-capture"><select id="captureType" onchange="document.getElementById('captureCategory').style.display=this.value==='Task'?'block':'none';document.getElementById('captureDate').style.display=this.value==='Event'?'block':'none'"><option>Task</option><option>Note</option><option>Event</option></select><input id="captureText" placeholder="What do you want to remember?" onkeydown="if(event.key==='Enter')quickCapture()"><div class="capture-detail"><select id="captureCategory"><option>Personal</option><option>Business</option><option>Health</option></select><input id="captureDate" type="date" value="\${key}" style="display:none"><button class="primary" onclick="quickCapture()">Save to Daylight</button></div></div></section>
+ <section class="card"><div class="cardhead"><h3>End-of-day reflection</h3><span class="pill">Private journal</span></div><p class="sub" style="margin:0 0 9px">What went well today? What would make tomorrow easier?</p><textarea class="reflection" placeholder="A small win, something I learned, or one thing to improve…" oninput="saveReflection(this.value)">\${esc(reflections[key]||'')}</textarea><div class="tiny" id="reflectionStatus" style="margin-top:7px">\${reflections[key]?'Saved for today':'Autosaves as you type'}</div></section>
+</div>\`}
 function workView(){return `<h2 class="sectiontitle">Work & business</h2><p class="sectiondesc">Keep operations moving without losing sight of the bigger picture.</p><div class="grid">${taskCard('Business task list','Business')}<section class="card"><div class="cardhead"><h3>Business pulse</h3><span class="pill">Manual snapshot</span></div><div class="metric">${tasks.filter(x=>x.cat==='Business'&&!x.done).length}</div><div class="sub">Open business tasks</div><div class="bar"><i style="width:${tasks.filter(x=>x.cat==='Business').length?tasks.filter(x=>x.cat==='Business'&&x.done).length/tasks.filter(x=>x.cat==='Business').length*100:0}%"></i></div><div class="minirow"><span>Completed business tasks</span><b>${tasks.filter(x=>x.cat==='Business'&&x.done).length}</b></div></section><section class="card"><div class="cardhead"><h3>Business priorities</h3></div><div class="listitem"><span>Marketplace orders & dispatch</span><span class="tag">Operations</span></div><div class="listitem"><span>Inventory & sourcing</span><span class="tag">Stock</span></div><div class="listitem"><span>Listings, creatives & ads</span><span class="tag">Growth</span></div><div class="listitem"><span>Settlements, costs & GST</span><span class="tag">Finance</span></div></section><section class="card"><div class="cardhead"><h3>Projects / brands</h3><span class="tiny">Your workspace</span></div>${['ONS FAST FREIGHT','The Ashly','Fornest','Aquanest','Vistora','Aquashine Pro'].map(x=>`<div class="listitem"><span>${x}</span><span class="tag">Project</span></div>`).join('')}</section></div>`}
 let weekOffset=0;
 function getWeekDates(offset=weekOffset){const start=new Date(today);start.setDate(today.getDate()-((today.getDay()+6)%7)+offset*7);start.setHours(12,0,0,0);return Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);return d})}
