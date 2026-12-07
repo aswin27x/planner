@@ -106,13 +106,20 @@ Deno.serve(async (req: Request) => {
     );
     const result = await aiResponse.json().catch(() => ({}));
     if (!aiResponse.ok) {
+      const providerMessage = typeof result?.error?.message === "string"
+        ? result.error.message.slice(0, 240)
+        : "No additional provider detail was returned.";
+      console.error("Gemini API error:", aiResponse.status, result?.error?.status || "unknown", providerMessage);
       if (aiResponse.status === 429 || result.error?.status === "RESOURCE_EXHAUSTED") {
         return json(429, { error: "The free Gemini quota is currently exhausted. Daylight will not switch to a paid provider. Please try again after the quota resets." });
       }
-      if (aiResponse.status === 403) {
-        return json(403, { error: "Gemini rejected this API key or model access. Check the key and free-tier eligibility in Google AI Studio." });
+      if (aiResponse.status === 401 || aiResponse.status === 403) {
+        return json(aiResponse.status, { error: "Gemini authentication/access error: " + providerMessage + " Check the API key and model access in Google AI Studio." });
       }
-      return json(502, { error: "Gemini could not complete the request. Please try again later." });
+      if (aiResponse.status === 404) {
+        return json(502, { error: "Gemini model not found or unavailable: " + providerMessage });
+      }
+      return json(502, { error: "Gemini API returned HTTP " + aiResponse.status + ": " + providerMessage });
     }
 
     const reply = (result.candidates?.[0]?.content?.parts || [])
