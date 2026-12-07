@@ -94,6 +94,18 @@
   @keyframes dl-blob-blink{0%,44%,48%,100%{transform:rotate(-18deg) scaleY(1)}46%{transform:rotate(-18deg) scaleY(.08)}}
   @keyframes dl-blob-talk{from{transform:scale(1)}to{transform:scale(1.045,.97)}}
   @media(prefers-reduced-motion:reduce){.dl-orb,.dl-orb:before,.dl-eye,.dl-state-speaking{animation:none!important}}
+
+  /* Minimal monochrome character: remove every orbit/rainbow layer in all states. */
+  .dl-orb:before{display:none!important;content:none!important;animation:none!important;background:none!important;filter:none!important}
+  .dl-orb{box-shadow:0 5px 16px #0002,inset 0 1px 2px #ffffff12!important;border-color:#202127!important}
+  .dl-orb:after{border:0!important;background:transparent!important;box-shadow:none!important}
+  .dl-orb-listener{border:1px solid #ffffff24!important;inset:-9%!important}
+  .dl-state-listening .dl-orb-listener{animation:dl-listen-pulse 1.8s ease-out infinite!important;opacity:.55!important}
+  .dl-state-thinking:before,.dl-state-speaking:before{display:none!important;opacity:0!important;animation:none!important}
+  .dl-state-speaking{animation:dl-blob-talk .55s ease-in-out infinite alternate!important}
+  .dl-state-speaking .dl-orb-mouth{border-bottom-color:#f7f7f5!important}
+  @media(prefers-reduced-motion:reduce){.dl-orb,.dl-orb-listener,.dl-state-listening .dl-orb-listener,.dl-state-speaking{animation:none!important}}
+
   /* Keep the thinking state calm: a steady face and a tiny typing indicator. */
   .dl-state-thinking:before{opacity:0!important;animation:none!important}
   .dl-state-thinking .dl-orb-eyes{transform:translate(-50%,-50%)}
