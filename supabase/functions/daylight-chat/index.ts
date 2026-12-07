@@ -80,7 +80,7 @@ Deno.serve(async (req: Request) => {
       "Current planner context: " + context,
     ].join("\n\n");
 
-    const model = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
+    const model = "gemini-3.5-flash-lite";
     const rawHistory = Array.isArray(body.history) ? body.history.slice(-12) : [];
     const contents = rawHistory
       .filter((item: any) => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string")
