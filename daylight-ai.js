@@ -64,8 +64,8 @@
   /* Bloub-inspired character: soft black blob, white expressive eyes, orbit accents */
   #dl-chat-launcher{filter:drop-shadow(0 8px 16px #0003)}
   .dl-orb{background:#08090c!important;border:1px solid #22252c;box-shadow:0 8px 24px #0003,inset 0 1px 2px #ffffff18!important;overflow:visible!important;animation:dl-blob-breathe 4.8s ease-in-out infinite}
-  .dl-orb:before{inset:-13%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 9%,#ff7b9b 12%,#ffd36e 18%,#67d8d0 25%,#9c83ff 33%,transparent 42% 60%,#ff7b9b 68%,#67d8d0 77%,transparent 88%);filter:blur(1.5px);opacity:0;animation:dl-orbit-idle 9s linear infinite}
-  .dl-orb:after{inset:-2%;border:1px solid #ffffff0c;background:transparent;box-shadow:none}
+  .dl-orb:before{z-index:0;inset:-13%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 9%,#ff7b9b 12%,#ffd36e 18%,#67d8d0 25%,#9c83ff 33%,transparent 42% 60%,#ff7b9b 68%,#67d8d0 77%,transparent 88%);filter:blur(1.5px);opacity:0;animation:dl-orbit-idle 9s linear infinite}
+  .dl-orb:after{z-index:1;inset:-2%;border:1px solid #ffffff0c;background:transparent;box-shadow:none}
   .dl-orb-cloud{display:none}
   .dl-orb-eyes{top:47%;width:46%;align-items:center;gap:19%;justify-content:center}
   .dl-eye{width:31%;height:15px;background:#f7f7f5;border:0;border-radius:70% 42% 65% 45%;filter:none;box-shadow:none;animation:dl-blob-blink 5.5s infinite;transform:rotate(-18deg)}
@@ -187,7 +187,7 @@
       if(!data?.saved)throw new Error(data?.error||'The change was not confirmed as saved.');
       bubble.textContent=data.reply||'Saved to your planner.';
       const userId=session.user.id,history=getHistory(userId);history.push({role:'assistant',content:bubble.textContent});setHistory(userId,history);
-      setStatus('Saved · syncing planner');setExpression('surprise');setOrbState('speaking');setTimeout(()=>setOrbState('idle'),1500);
+      setStatus('Saved · syncing planner');setOrbState('speaking');setExpression('surprise');setTimeout(()=>setOrbState('idle'),1500);
     }catch(err){bubble.classList.add('error');bubble.textContent=err.message;setStatus('Save failed · no success reported');setOrbState('idle');}
     finally{$('dl-chat-send').disabled=false}
   }
