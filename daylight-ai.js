@@ -12,11 +12,10 @@
   .dl-orb:after{content:"";position:absolute;inset:2%;border-radius:50%;background:linear-gradient(135deg,#ffffffa8 0%,#ffffff30 9%,transparent 25% 72%,#5b80ff22 100%);box-shadow:inset 0 0 13px #8edbff33;pointer-events:none}
   .dl-orb-cloud{position:absolute;inset:15%;border-radius:50%;background:radial-gradient(ellipse at 28% 72%,#1b9de655,transparent 42%),radial-gradient(ellipse at 72% 70%,#8e48e766,transparent 42%),radial-gradient(ellipse at 54% 38%,#182c50 0%,transparent 70%);filter:blur(5px);animation:dl-cloud-drift 7s ease-in-out infinite alternate}
 
-  .dl-orb-eyes{position:absolute;left:50%;top:47%;width:54%;display:flex;justify-content:space-between;align-items:center;transform:translate(-50%,-50%);z-index:2}
-  .dl-eye{position:relative;display:block;width:25%;height:11px;border:0;border-radius:50%;background:#b9f4ff;box-shadow:0 0 5px #67dfff,0 0 10px #67dfff88;animation:dl-blink 6s infinite;transform-origin:center}
-  .dl-eye:after{content:"";position:absolute;width:4px;height:6px;left:50%;top:2px;transform:translateX(-50%);border-radius:50%;background:#132b4a}
+  .dl-orb-eyes{position:absolute;left:50%;top:53%;width:58%;display:flex;justify-content:space-between;align-items:center;transform:translate(-50%,-50%);z-index:2}
+  .dl-eye{display:block;width:34%;height:9px;border-top:4px solid #b9f4ff;border-radius:55% 55% 0 0;filter:drop-shadow(0 0 4px #67dfff);animation:dl-blink 5.8s infinite;transform-origin:center 70%}
+  .dl-eye:last-child{animation-delay:.08s}
   .dl-orb-mouth{position:absolute;z-index:2;left:50%;top:64%;width:12%;height:5px;transform:translateX(-50%);border-bottom:2px solid #b9f4ff;border-radius:0 0 50% 50%;filter:drop-shadow(0 0 3px #67dfff)}
-  .dl-expr-look .dl-eye:after{left:72%}
   .dl-expr-look .dl-orb-eyes{transform:translate(-46%,-50%) rotate(7deg)}
   .dl-expr-smile .dl-orb-mouth{width:23%;height:8px;border-bottom-width:3px}
   .dl-expr-laugh .dl-orb-mouth{width:18%;height:12px;border:2px solid #b9f4ff;border-top:0;border-radius:0 0 50% 50%;background:#8bdfff55}
