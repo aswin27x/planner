@@ -1,21 +1,36 @@
-# Daylight — Life OS
+# Daylight Life OS
 
-A static, browser-based personal and business planner.
+A personal planner with private Supabase authentication and cloud sync.
 
-## Deploy on Vercel
-1. Push this folder to a GitHub repository.
-2. In Vercel, choose **Add New → Project** and import that repository.
-3. Keep the framework preset as **Other**.
-4. Leave the build command and output directory empty/default.
-5. Deploy.
+## Daylight AI V1 setup
 
-## Deploy with GitHub Pages
-1. Push `index.html` to the root of a GitHub repository.
-2. Open **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**.
-4. Select `main` and `/ (root)`, then Save.
+The AI feature is added as a progressive enhancement; existing planner sections remain in place.
 
-## Data note
-This version stores tasks, habits, notes, and entries in the browser's local storage.
-It does not yet have login, cloud sync, or shared data across devices. Clearing browser
-site data may erase locally stored planner data.
+### 1. Apply the database migration
+
+In the Supabase SQL Editor, run `supabase/migrations/202612070001_ai_memories.sql`. This creates the private, per-user memory table with Row Level Security.
+
+### 2. Configure Vercel environment variables
+
+In Vercel → Project → Settings → Environment Variables, add:
+
+- `OPENAI_API_KEY`: your OpenAI API key (secret; never put it in GitHub).
+- `SUPABASE_URL`: your existing Supabase project URL.
+- `SUPABASE_ANON_KEY`: your existing Supabase publishable/anon key.
+- Optional `OPENAI_MODEL`: defaults to `gpt-4.1-mini`.
+
+Add variables for Preview and Production as appropriate, then redeploy the feature branch preview. AI API usage may incur charges.
+
+### 3. Test the Vercel preview
+
+Sign in, open Daylight AI, send a message, save a memory, refresh, and confirm the memory remains. Test with a second account to verify memories are isolated.
+
+### Current V1 limits
+
+- Chat and explicitly saved memory are implemented.
+- Voice input uses browser speech recognition where supported.
+- Spoken AI replies and planner-changing actions are not implemented yet.
+- The assistant can read a bounded snapshot of planner context but cannot modify planner records.
+- Merge into `main` only after reviewing and testing the preview.
+
+Never commit API secrets, service-role keys, passwords, or database credentials.
