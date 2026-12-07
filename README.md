@@ -2,35 +2,33 @@
 
 A personal planner with private Supabase authentication and cloud sync.
 
-## Daylight AI V1 setup
+## Daylight AI — free-cloud preview
 
-The AI feature is added as a progressive enhancement; existing planner sections remain in place.
+Daylight AI is a floating chat assistant available throughout the planner. The AI backend is configured for the Gemini API only. It does not use OpenAI, does not fall back to a paid provider, and does not perform planner mutations.
 
-### 1. Apply the database migration
+### Required preview environment variables
 
-In the Supabase SQL Editor, run `supabase/migrations/202612070001_ai_memories.sql`. This creates the private, per-user memory table with Row Level Security.
+- `SUPABASE_URL`: existing Supabase project URL.
+- `SUPABASE_ANON_KEY`: existing Supabase publishable/anon key.
+- `GEMINI_API_KEY`: secret API key created in Google AI Studio.
+- Optional `GEMINI_MODEL`: defaults to `gemini-2.5-flash`; set only to a model currently available to the key and free tier.
 
-### 2. Configure Vercel environment variables
+Configure these variables for the development Preview branch only. Do not add an OpenAI API key or configure billing for this feature. A free-tier quota can be exhausted; the app will show a clear quota message and will not automatically switch providers.
 
-In Vercel → Project → Settings → Environment Variables, add:
+Google free-tier availability, rate limits, model availability and data-use terms can change. Check the current terms and quota in Google AI Studio before use. Do not send highly sensitive information to any free-tier AI provider unless its current data handling terms are acceptable to you.
 
-- `OPENAI_API_KEY`: your OpenAI API key (secret; never put it in GitHub).
-- `SUPABASE_URL`: your existing Supabase project URL.
-- `SUPABASE_ANON_KEY`: your existing Supabase publishable/anon key.
-- Optional `OPENAI_MODEL`: defaults to `gpt-4.1-mini`.
+### Chat behaviour
 
-Add variables for Preview and Production as appropriate, then redeploy the feature branch preview. AI API usage may incur charges.
+- Floating chat button; no separate Daylight AI navigation tab.
+- Conversation history is stored locally in the signed-in browser (last 30 messages). It is not yet cross-device.
+- Explicit saved memories remain in the private `ai_memories` table.
+- The backend authenticates the Supabase user before processing.
+- Planner context is bounded and sent only with the chat request.
+- Voice input uses browser speech recognition when supported.
+- The assistant cannot change planner data in this version.
 
-### 3. Test the Vercel preview
+### Existing memory migration
 
-Sign in, open Daylight AI, send a message, save a memory, refresh, and confirm the memory remains. Test with a second account to verify memories are isolated.
+The migration `supabase/migrations/202612070001_ai_memories.sql` creates the private, per-user memory table with Row Level Security. It must already be applied to the Supabase project.
 
-### Current V1 limits
-
-- Chat and explicitly saved memory are implemented.
-- Voice input uses browser speech recognition where supported.
-- Spoken AI replies and planner-changing actions are not implemented yet.
-- The assistant can read a bounded snapshot of planner context but cannot modify planner records.
-- Merge into `main` only after reviewing and testing the preview.
-
-Never commit API secrets, service-role keys, passwords, or database credentials.
+Never commit API keys, service-role keys, passwords or database credentials.
