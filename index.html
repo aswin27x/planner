@@ -43,7 +43,7 @@ nav button{transition:background .22s ease,color .22s ease,transform .22s ease}n
 const tabs=['Today','Week','Work','Calendar','Groceries','Self-care','Fitness','Notebook','Money','Rules'];
 const pageNames=['Today','Work','Calendar','Groceries','Self-care','Fitness','Notebook','Money','Rules'];
 const pageSlug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-function pageFromHash(){const slug=location.hash.replace(/^#\\/?/,'').toLowerCase();return pageNames.find(t=>pageSlug(t)===slug)||'Today'}
+function pageFromHash(){const slug=location.hash.replace(/^#\/?/,'').toLowerCase();return pageNames.find(t=>pageSlug(t)===slug)||'Today'}
 let active=pageFromHash();
 const today=new Date(); const iso=d=>d.toISOString().slice(0,10); const key=iso(today);
 const store={tasks:'dl_tasks',notes:'dl_notes',expenses:'dl_expenses',habits:'dl_habits',weight:'dl_weight',groceries:'dl_groceries',events:'dl_events'};
