@@ -5,11 +5,11 @@
 
   const css = `
   #dl-chat-launcher{position:fixed;right:20px;bottom:22px;z-index:9998;width:62px;height:62px;border:0;border-radius:50%;background:#292923;color:#fff;box-shadow:0 8px 28px #29292335;display:grid;place-items:center;font-size:25px}
-  #dl-chat-launcher:focus-visible,#dl-chat-panel button:focus-visible{outline:3px solid #c79b72;outline-offset:3px}
+  #dl-chat-launcher img{width:100%;height:100%;object-fit:cover;border-radius:50%}#dl-chat-launcher:focus-visible,#dl-chat-panel button:focus-visible{outline:3px solid #c79b72;outline-offset:3px}
   #dl-chat-panel{position:fixed;right:20px;bottom:96px;z-index:9999;width:min(390px,calc(100vw - 24px));height:min(620px,calc(100dvh - 125px));background:#fffefa;border:1px solid #e9e5dc;border-radius:22px;box-shadow:0 18px 65px #29292330;display:none;flex-direction:column;overflow:hidden;color:#292923}
   #dl-chat-panel.open{display:flex}
   .dl-chat-head{display:flex;align-items:center;gap:11px;padding:15px 16px;border-bottom:1px solid #eeeae2}
-  .dl-chat-orb{width:39px;height:39px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0cf,#c79b72 45%,#39352f 78%)}
+  .dl-chat-orb{width:39px;height:39px;flex:none;border-radius:50%;background:#11102c url("/daylight-logo.svg") center/cover no-repeat;box-shadow:0 3px 12px #5945a533}
   .dl-chat-head strong{font:500 19px Georgia,serif}.dl-chat-head small{display:block;color:#85847b;font-size:11px;margin-top:2px}
   .dl-chat-close{margin-left:auto;border:0;background:transparent;font-size:23px;color:#777;padding:5px 9px}
   .dl-chat-messages{flex:1;overflow:auto;padding:15px;display:flex;flex-direction:column;gap:10px;background:#fcfaf6}
@@ -31,7 +31,7 @@
   const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
 
   const launcher=document.createElement('button');
-  launcher.id='dl-chat-launcher';launcher.type='button';launcher.setAttribute('aria-label','Open Daylight assistant');launcher.innerHTML='✳';
+  launcher.id='dl-chat-launcher';launcher.type='button';launcher.setAttribute('aria-label','Open Daylight assistant');launcher.innerHTML='<img src="/daylight-logo.svg" alt="">';
   const panel=document.createElement('section');panel.id='dl-chat-panel';panel.setAttribute('aria-label','Daylight assistant chat');
   panel.innerHTML=`
     <header class="dl-chat-head"><div class="dl-chat-orb"></div><div><strong>Daylight</strong><small>Friendly · thoughtful · here to help</small></div><button class="dl-chat-close" type="button" aria-label="Close chat">×</button></header>
