@@ -156,4 +156,6 @@ function rulesView(){return `<h2 class="sectiontitle">My rules</h2><p class="sec
 let rules=load('dl_rules',[]);function addRule(){let e=document.getElementById('ruleNew'),v=e.value.trim();if(!v)return;rules.push(v);save('dl_rules',rules);render()}
 function render(){let map={'Today':todayView,'Work':workView,'Calendar':calendarView,'Groceries':groceriesView,'Self-care':selfcareView,'Fitness':fitnessView,'Notebook':notebookView,'Money':moneyView,'Rules':rulesView};document.getElementById('view').innerHTML=map[active]();if(active==='Notebook'){document.getElementById('notes').addEventListener('input',e=>{notes=e.target.value;save(store.notes,notes);document.getElementById('noteStatus').textContent='Saved just now'})}if(active==='Rules')document.getElementById('customRules').innerHTML=rules.map(x=>`<div class="listitem">${esc(x)}</div>`).join('')}
 nav();render();bootCloudAuth();
-</script></body></html>
+</script>
+<script src="/daylight-ai.js"></script>
+</body></html>
