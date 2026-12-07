@@ -57,12 +57,12 @@
   function setStatus(s){$('dl-chat-status').textContent=s}
   function plannerContext(){
     const safe=(v,max)=>JSON.stringify(v??null).slice(0,max);
-    return {tasks:safe(window.tasks,4500),habits:safe(window.habits,2500),events:safe(window.events,2500),weight:window.weight??null,activeSection:window.active??'Today'};
+    return {tasks:safe(typeof tasks!=='undefined'?tasks:[],4500),habits:safe(typeof habits!=='undefined'?habits:[],2500),events:safe(typeof events!=='undefined'?events:[],2500),weight:typeof weight!=='undefined'?weight:null,activeSection:typeof active!=='undefined'?active:'Today'};
   }
   async function send(){
     const input=$('dl-chat-input'),message=input.value.trim();if(!message)return;
-    if(!window.cloudClient){setStatus('Planner is still connecting. Please wait a moment.');return}
-    const {data:{session}}=await window.cloudClient.auth.getSession();
+    if(typeof cloudClient==='undefined'){setStatus('Planner is still connecting. Please wait a moment.');return}
+    const {data:{session}}=await cloudClient.auth.getSession();
     if(!session){setStatus('Please sign in to use Daylight.');return}
     const userId=session.user.id,history=getHistory(userId);
     history.push({role:'user',content:message});setHistory(userId,history);
@@ -80,7 +80,7 @@
   $('dl-chat-send').addEventListener('click',send);
   $('dl-chat-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
   $('dl-chat-clear').addEventListener('click',async()=>{
-    const {data:{session}}=await window.cloudClient.auth.getSession();
+    const {data:{session}}=await cloudClient.auth.getSession();
     if(session)localStorage.removeItem(historyKey(session.user.id));renderHistory();setStatus('This device’s chat history was cleared.');
   });
   $('dl-chat-mic').addEventListener('click',()=>{
@@ -91,4 +91,8 @@
     rec.onerror=e=>setStatus('Voice input unavailable: '+e.error);rec.start();
   });
   window.addEventListener('storage',e=>{if(e.key&&e.key.startsWith('dl_ai_chat_')&&panel.classList.contains('open'))renderHistory()});
+  if(typeof cloudClient!=='undefined'){
+    cloudClient.auth.getSession().then(({data})=>{launcher.style.display=data.session?'grid':'none'});
+    cloudClient.auth.onAuthStateChange((_event,session)=>{launcher.style.display=session?'grid':'none';if(!session)close()});
+  } else { launcher.style.display='none'; }
 })();
