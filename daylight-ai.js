@@ -44,7 +44,7 @@
   .dl-chat-head{display:flex;align-items:center;gap:11px;padding:15px 16px;border-bottom:1px solid #eeeae2}
   .dl-chat-orb{--orb-size:39px}
   .dl-chat-head strong{font:500 19px Georgia,serif}.dl-chat-head small{display:block;color:#85847b;font-size:11px;margin-top:2px}
-  .dl-chat-close{margin-left:auto;border:0;background:transparent;font-size:23px;color:#777;padding:5px 9px}
+  .dl-chat-minimize,.dl-chat-close{border:0;background:transparent;font-size:23px;color:#777;padding:5px 8px;line-height:1}.dl-chat-minimize{margin-left:auto;font-size:27px}.dl-chat-close{margin-left:0}
   .dl-chat-messages{flex:1;overflow:auto;padding:15px;display:flex;flex-direction:column;gap:10px;background:#fcfaf6}
   .dl-chat-msg{max-width:88%;padding:10px 12px;border-radius:15px;background:#f0ede7;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
   .dl-chat-msg.user{align-self:flex-end;background:#292923;color:#fff}
@@ -121,18 +121,20 @@
   launcher.id='dl-chat-launcher';launcher.type='button';launcher.setAttribute('aria-label','Open Daylight assistant');launcher.innerHTML='<span class="dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-mouth"></span><span class="dl-orb-listener"></span></span>';
   const panel=document.createElement('section');panel.id='dl-chat-panel';panel.setAttribute('aria-label','Daylight assistant chat');
   panel.innerHTML=`
-    <header class="dl-chat-head"><div class="dl-chat-orb dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-listener"></span></div><div><strong>Daylight</strong><small>Friendly · thoughtful · here to help</small></div><button class="dl-chat-close" type="button" aria-label="Close chat">×</button></header>
+    <header class="dl-chat-head"><div class="dl-chat-orb dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-listener"></span></div><div><strong>Daylight</strong><small>Friendly · thoughtful · here to help</small></div><button class="dl-chat-minimize" type="button" aria-label="Minimize chat" title="Minimize">−</button><button class="dl-chat-close" type="button" aria-label="Close chat">×</button></header>
     <div class="dl-chat-messages" id="dl-chat-messages" aria-live="polite"></div>
     <div class="dl-chat-compose"><textarea id="dl-chat-input" rows="2" placeholder="Message Daylight…"></textarea><div class="dl-chat-actions"><select id="dl-chat-engine" aria-label="AI engine" style="border:1px solid #e9e5dc;border-radius:10px;padding:8px;background:#fffefa;color:#5f5d56;font-size:12px"><option value="local">Local AI · Ollama</option><option value="cloud">Cloud AI · Gemini</option></select><button id="dl-chat-mic" type="button">🎙 Speak</button><button id="dl-chat-clear" type="button">Clear chat</button><button id="dl-chat-send" class="primary" type="button">Send</button></div><div id="dl-chat-status" class="dl-chat-status">Ready when you are</div></div>`;
   document.body.append(launcher,panel);
 
   const $=id=>document.getElementById(id);
-  let pendingProposal=null;
-  const close=()=>{panel.classList.remove('open');launcher.setAttribute('aria-expanded','false')};
-  const open=()=>{panel.classList.add('open');launcher.setAttribute('aria-expanded','true');renderHistory()};
+  let pendingProposal=null, minimized=false;
+  const close=()=>{panel.classList.remove('open');launcher.setAttribute('aria-expanded','false');minimized=false};
+  const minimize=()=>{minimized=true;panel.classList.remove('open');launcher.setAttribute('aria-expanded','false')};
+  const open=()=>{panel.classList.add('open');launcher.setAttribute('aria-expanded','true');if(!minimized)renderHistory();minimized=false};
   launcher.setAttribute('aria-expanded','false');
   launcher.addEventListener('click',()=>{wakeOrb();panel.classList.contains('open')?close():open()});
   panel.querySelector('.dl-chat-close').addEventListener('click',()=>{wakeOrb();close()});
+  panel.querySelector('.dl-chat-minimize').addEventListener('click',()=>minimize());
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))close()});
 
   function historyKey(userId){return 'dl_ai_chat_'+userId}
