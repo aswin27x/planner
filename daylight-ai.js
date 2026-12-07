@@ -56,8 +56,7 @@
   }
   function setStatus(s){$('dl-chat-status').textContent=s}
   function plannerContext(){
-    const safe=(v,max)=>JSON.stringify(v??null).slice(0,max);
-    return {tasks:safe(typeof tasks!=='undefined'?tasks:[],4500),habits:safe(typeof habits!=='undefined'?habits:[],2500),events:safe(typeof events!=='undefined'?events:[],2500),weight:typeof weight!=='undefined'?weight:null,activeSection:typeof active!=='undefined'?active:'Today'};
+    return {activeSection:typeof active!=='undefined'?active:'Today'};
   }
   async function send(){
     const input=$('dl-chat-input'),message=input.value.trim();if(!message)return;
