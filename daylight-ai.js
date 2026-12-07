@@ -11,9 +11,25 @@
   .dl-orb:before{content:"";position:absolute;inset:-18%;border-radius:50%;z-index:-1;background:conic-gradient(from 15deg,transparent 0 17%,#5edbff55 23%,#8c68ff66 36%,transparent 48% 65%,#42c9ff66 78%,transparent 91%);filter:blur(8px);animation:dl-nebula-turn 18s linear infinite}
   .dl-orb:after{content:"";position:absolute;inset:2%;border-radius:50%;background:linear-gradient(135deg,#ffffffa8 0%,#ffffff30 9%,transparent 25% 72%,#5b80ff22 100%);box-shadow:inset 0 0 13px #8edbff33;pointer-events:none}
   .dl-orb-cloud{position:absolute;inset:15%;border-radius:50%;background:radial-gradient(ellipse at 28% 72%,#1b9de655,transparent 42%),radial-gradient(ellipse at 72% 70%,#8e48e766,transparent 42%),radial-gradient(ellipse at 54% 38%,#182c50 0%,transparent 70%);filter:blur(5px);animation:dl-cloud-drift 7s ease-in-out infinite alternate}
-  .dl-orb-eyes{position:absolute;left:50%;top:53%;width:58%;display:flex;justify-content:space-between;align-items:center;transform:translate(-50%,-50%);z-index:2}
-  .dl-eye{display:block;width:34%;height:9px;border-top:4px solid #b9f4ff;border-radius:55% 55% 0 0;filter:drop-shadow(0 0 4px #67dfff);animation:dl-blink 5.8s infinite;transform-origin:center 70%}
-  .dl-eye:last-child{animation-delay:.08s}
+
+  .dl-orb-eyes{position:absolute;left:50%;top:47%;width:54%;display:flex;justify-content:space-between;align-items:center;transform:translate(-50%,-50%);z-index:2}
+  .dl-eye{position:relative;display:block;width:25%;height:11px;border:0;border-radius:50%;background:#b9f4ff;box-shadow:0 0 5px #67dfff,0 0 10px #67dfff88;animation:dl-blink 6s infinite;transform-origin:center}
+  .dl-eye:after{content:"";position:absolute;width:4px;height:6px;left:50%;top:2px;transform:translateX(-50%);border-radius:50%;background:#132b4a}
+  .dl-orb-mouth{position:absolute;z-index:2;left:50%;top:64%;width:12%;height:5px;transform:translateX(-50%);border-bottom:2px solid #b9f4ff;border-radius:0 0 50% 50%;filter:drop-shadow(0 0 3px #67dfff)}
+  .dl-expr-look .dl-eye:after{left:72%}
+  .dl-expr-look .dl-orb-eyes{transform:translate(-46%,-50%) rotate(7deg)}
+  .dl-expr-smile .dl-orb-mouth{width:23%;height:8px;border-bottom-width:3px}
+  .dl-expr-laugh .dl-orb-mouth{width:18%;height:12px;border:2px solid #b9f4ff;border-top:0;border-radius:0 0 50% 50%;background:#8bdfff55}
+  .dl-expr-laugh .dl-eye{height:4px;border-radius:50%;transform:rotate(-12deg)}
+  .dl-expr-sleep .dl-eye{height:2px;background:transparent;border-top:2px solid #b9f4ff;box-shadow:none;animation:none}
+  .dl-expr-sleep .dl-eye:after{display:none}
+  .dl-expr-sleep .dl-orb-mouth{width:8%;height:3px;border:0;border-bottom:1px solid #b9f4ff;opacity:.65}
+  .dl-expr-sleep{animation:dl-sleep-float 3s ease-in-out infinite}
+  .dl-expr-think .dl-orb-eyes{transform:translate(-50%,-50%) rotate(-8deg)}
+  .dl-expr-think .dl-eye:first-child{transform:scaleY(.7)}
+  .dl-expr-think .dl-orb-mouth{width:5%;height:5px;border:1px solid #b9f4ff;border-radius:50%}
+  @keyframes dl-sleep-float{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
+
   .dl-orb-listener{position:absolute;inset:-8%;border:1px solid #73dfff88;border-radius:50%;opacity:0;transform:scale(.82);pointer-events:none}
   .dl-state-listening .dl-orb-listener{opacity:1;animation:dl-listen-pulse 1.25s ease-out infinite}
   .dl-state-thinking:before{animation-duration:2.2s}.dl-state-thinking .dl-orb-cloud{animation-duration:1.8s;filter:blur(3px) brightness(1.35)}
@@ -49,7 +65,7 @@
   const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
 
   const launcher=document.createElement('button');
-  launcher.id='dl-chat-launcher';launcher.type='button';launcher.setAttribute('aria-label','Open Daylight assistant');launcher.innerHTML='<span class="dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-listener"></span></span>';
+  launcher.id='dl-chat-launcher';launcher.type='button';launcher.setAttribute('aria-label','Open Daylight assistant');launcher.innerHTML='<span class="dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-mouth"></span><span class="dl-orb-listener"></span></span>';
   const panel=document.createElement('section');panel.id='dl-chat-panel';panel.setAttribute('aria-label','Daylight assistant chat');
   panel.innerHTML=`
     <header class="dl-chat-head"><div class="dl-chat-orb dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-listener"></span></div><div><strong>Daylight</strong><small>Friendly · thoughtful · here to help</small></div><button class="dl-chat-close" type="button" aria-label="Close chat">×</button></header>
@@ -62,8 +78,8 @@
   const close=()=>{panel.classList.remove('open');launcher.setAttribute('aria-expanded','false')};
   const open=()=>{panel.classList.add('open');launcher.setAttribute('aria-expanded','true');renderHistory()};
   launcher.setAttribute('aria-expanded','false');
-  launcher.addEventListener('click',()=>panel.classList.contains('open')?close():open());
-  panel.querySelector('.dl-chat-close').addEventListener('click',close);
+  launcher.addEventListener('click',()=>{wakeOrb();panel.classList.contains('open')?close():open()});
+  panel.querySelector('.dl-chat-close').addEventListener('click',()=>{wakeOrb();close()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))close()});
 
   function historyKey(userId){return 'dl_ai_chat_'+userId}
@@ -78,7 +94,25 @@
     else items.forEach(m=>addBubble(m.content,m.role==='user'?'user':'assistant'));
   }
   function setStatus(s){$('dl-chat-status').textContent=s}
-  function setOrbState(state){document.querySelectorAll('#dl-chat-launcher .dl-orb,.dl-chat-head .dl-orb').forEach(el=>{el.classList.remove('dl-state-idle','dl-state-listening','dl-state-thinking','dl-state-speaking');el.classList.add('dl-state-'+state)});}
+  const orbNodes=()=>document.querySelectorAll('#dl-chat-launcher .dl-orb,.dl-chat-head .dl-orb');
+  function setOrbState(state){orbNodes().forEach(el=>{el.classList.remove('dl-state-idle','dl-state-listening','dl-state-thinking','dl-state-speaking');el.classList.add('dl-state-'+state);if(state!=='idle')el.classList.remove('dl-expr-sleep','dl-expr-look','dl-expr-smile','dl-expr-laugh','dl-expr-think')});}
+  let idleTimer=null,lastOrbActivity=Date.now();
+  function setExpression(expression){orbNodes().forEach(el=>{el.classList.remove('dl-expr-sleep','dl-expr-look','dl-expr-smile','dl-expr-laugh','dl-expr-think');if(expression)el.classList.add('dl-expr-'+expression)})}
+  function scheduleIdleMood(){
+    clearTimeout(idleTimer);
+    idleTimer=setTimeout(()=>{
+      if(document.hidden||Date.now()-lastOrbActivity>40000){setExpression('sleep');return}
+      const moods=['look','smile','look','laugh','think','smile'];
+      setExpression(moods[Math.floor(Math.random()*moods.length)]);
+      scheduleIdleMood();
+    },6500+Math.random()*6500);
+  }
+  function wakeOrb(){
+    lastOrbActivity=Date.now();setExpression('smile');setOrbState('idle');scheduleIdleMood();
+  }
+  ['pointerdown','keydown','touchstart'].forEach(evt=>document.addEventListener(evt,()=>{lastOrbActivity=Date.now();if(document.querySelector('#dl-chat-launcher .dl-expr-sleep'))wakeOrb()},{passive:true}));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeOrb()});
+  scheduleIdleMood();
   function proposalDescription(p){
     if(p.type==='add_note')return 'Notebook note: '+p.text;
     if(p.type==='create_event')return 'Calendar event: '+p.title+' · '+p.date;
