@@ -1,11 +1,12 @@
-/* Daylight upgrades v1. Loaded from index.html after the main script. */
+/* Daylight upgrades v3. Loaded from index.html after the main script. */
 (()=>{
 const $=id=>document.getElementById(id),O=a=>a.map(v=>[v,v]);
 const REP=[['','No repeat'],['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']];
-cloudKeys.push('dl_hist','dl_day');
-let hist=load('dl_hist',{}),lastDay=load('dl_day',''),prevActive=null;
+cloudKeys.push('dl_task_day');
+let lastDay=load('dl_task_day',''),prevActive=null;
 const evOn=d=>events.filter(e=>e.date===d).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
 const vis=x=>(!x.dueDate||x.dueDate<=key)&&(!x.done||x.doneOn===key);
+
 const evLine=e=>`<div class="listitem"><span><b>${esc(e.time||'All day')}</b> · ${esc(e.title)}</span><button type="button" class="secondary row-action" onclick="editEvent(${events.indexOf(e)})">Edit</button></div>`;
 
 const st=document.createElement('style');st.textContent=`
@@ -47,8 +48,6 @@ const taskApply=(t,r)=>{if(!r.t.trim())return false;if(r.r&&!r.d)r.d=key;Object.
 
 function rollover(){
  if(lastDay===key)return;
- if(lastDay)hist[lastDay]={h:habits.filter(x=>x.done).map(x=>x.t),n:tasks.filter(x=>x.doneOn===lastDay).length};
- habits.forEach(h=>h.done=false);
  tasks.forEach(t=>{
   if(t.repeat==='daily'&&!t.done)t.dueDate=key;
   if(!t.repeat||!t.done)return;
@@ -56,17 +55,11 @@ function rollover(){
   do{const x=new Date(d+'T12:00:00');t.repeat==='daily'?x.setDate(x.getDate()+1):t.repeat==='weekly'?x.setDate(x.getDate()+7):x.setMonth(x.getMonth()+1);d=iso(x)}while(d<key);
   t.dueDate=d;
  });
- lastDay=key;save('dl_hist',hist);save('dl_day',lastDay);save(store.tasks,tasks);save(store.habits,habits);
+ lastDay=key;save('dl_task_day',lastDay);save(store.tasks,tasks);
 }
-const streak=t=>{const h=habits.find(x=>x.t===t);let n=0,d=new Date();if(!(h&&h.done))d.setDate(d.getDate()-1);
- while(iso(d)===key?(h&&h.done):(hist[iso(d)]?.h||[]).includes(t)){n++;d.setDate(d.getDate()-1)}return n};
 
 const agenda=()=>{const ev=evOn(key),tm=new Date();tm.setDate(tm.getDate()+1);const nx=evOn(iso(tm)),od=tasks.filter(t=>!t.done&&t.dueDate&&t.dueDate<key).length;
  return `<section class="card"><div class="cardhead"><h3>Today’s schedule</h3><button type="button" class="secondary" onclick="evModal(-1,'${key}')">+ Event</button></div>${ev.map(evLine).join('')||'<p class="sub">No events today.</p>'}${od?`<p class="sub over" style="margin:10px 0 0">${od} overdue task${od>1?'s':''}. Finish or reschedule ${od>1?'them':'it'}.</p>`:''}<p class="tiny" style="margin:10px 0 0">Tomorrow: ${nx.length?nx.map(e=>esc((e.time?e.time+' ':'')+e.title)).join(', '):'nothing planned yet'}</p></section>`};
-
-const dayPanel=()=>{const dt=selectedCalendarDate,ev=evOn(dt),tk=tasks.map((t,i)=>({t,i})).filter(x=>x.t.dueDate===dt);
- return `<div class="cardhead"><h3>${new Date(dt+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</h3><span><button type="button" class="secondary" onclick="evModal(-1,selectedCalendarDate)">+ Event</button> <button type="button" class="secondary" onclick="newTask(selectedCalendarDate)">+ Task</button></span></div>`+
- (ev.map(evLine).join('')+tk.map(x=>`<div class="task ${x.t.done?'done':''}"><input type="checkbox" ${x.t.done?'checked':''} onchange="taskToggle(${x.i})"><span>${esc(x.t.t)}${x.t.repeat?' ↻':''}</span><small>${esc(x.t.cat||'')}</small><button type="button" class="secondary row-action" onclick="editTask(${x.i})">Edit</button></div>`).join('')||'<p class="sub">Nothing planned. Add an event or a task.</p>')};
 
 const _ap=window.applyPlannerData,_today=window.todayView;
 Object.assign(window,{
@@ -74,7 +67,7 @@ Object.assign(window,{
   modal(i>=0?'Edit event':'New event',[{k:'title',l:'Title',v:e.title},{k:'date',l:'Date',t:'date',v:e.date},{k:'time',l:'Time (optional)',t:'time',v:e.time||''}],
   r=>{if(!r.title.trim()||!r.date)return false;const n={title:r.title.trim(),date:r.date,time:r.time,rem:undefined};if(i>=0)Object.assign(e,n);else events.push(n);save(store.events,events);render()},
   i>=0?()=>{events.splice(i,1);save(store.events,events);render()}:null)},
- editEvent(i){evModal(i)},addEvent(){evModal(-1,selectedCalendarDate)},
+ editEvent(i){evModal(i)},
  editTask(i){const t=tasks[i];if(t)modal('Edit task',taskFields(t),r=>{if(taskApply(t,r)===false)return false;save(store.tasks,tasks);render()})},
  newTask(date){const t={t:'',done:false,dueDate:date||''};modal('New task',taskFields(t),r=>{if(taskApply(t,r)===false)return false;tasks.push(t);save(store.tasks,tasks);render()})},
  taskToggle(i){const t=tasks[i];if(!t)return;t.done=!t.done;t.doneOn=t.done?key:undefined;save(store.tasks,tasks);render()},
@@ -83,16 +76,9 @@ Object.assign(window,{
  taskCard(title,cat='Personal'){const arr=tasks.filter(x=>(cat==='All'||x.cat===cat)&&(active!=='Today'||vis(x)));
   return `<section class="card"><div class="cardhead"><h3>${title}</h3><span class="pill">${arr.filter(x=>x.done).length}/${arr.length} done</span></div>${taskRows(arr)}<div class="addrow"><input id="new${cat}" placeholder="Add a task…" onkeydown="if(event.key==='Enter')addTask('new${cat}','${cat}')"><button type="button" class="add" onclick="addTask('new${cat}','${cat}')">+</button></div></section>`},
  pct(){const a=tasks.filter(vis),h=habits;const total=a.length+h.length;return total?Math.round((a.filter(x=>x.done).length+h.filter(x=>x.done).length)/total*100):0},
- habitCard(){return `<section class="card"><div class="cardhead"><h3>Daily rituals</h3><span class="pill">${habits.filter(x=>x.done).length}/${habits.length}</span></div>${habits.map((h,i)=>{const s=streak(h.t);return `<div class="task ${h.done?'done':''}"><input type="checkbox" ${h.done?'checked':''} onchange="habitToggle(${i})"><span>${esc(h.t)}${s?` <small>🔥 ${s}</small>`:''}</span><button type="button" class="secondary row-action" onclick="editHabit(${i})">Edit</button><button type="button" class="secondary row-action" onclick="deleteHabit(${i})">×</button></div>`}).join('')}<div class="addrow"><input id="newHabit" placeholder="Add a daily ritual…" onkeydown="if(event.key==='Enter')addHabit()"><button type="button" class="add" onclick="addHabit()">+</button></div></section>`},
  todayView(){return _today().replace('<div class="today-topgrid">',agenda()+'<div class="today-topgrid">')},
  upcomingEvents(){const u=events.filter(e=>e.date>=key).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,4);
   return u.map(e=>`<div class="listitem"><span>${esc(e.title)}</span><span class="event-date">${new Date(e.date+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}${e.time?' · '+e.time:''}</span></div>`).join('')||'<p class="sub">No upcoming events.</p>'},
- calendarView(){const first=calendarMonth(),y=first.getFullYear(),m=first.getMonth(),off=(first.getDay()+6)%7,n=new Date(y,m+1,0).getDate();let c='';
-  for(let k=0;k<off;k++)c+='<div class="calday muted"></div>';
-  for(let d=1;d<=n;d++){const date=iso(new Date(y,m,d)),ev=evOn(date),tk=tasks.filter(t=>t.dueDate===date&&!t.done);
-   c+=`<button type="button" data-date="${date}" class="calday ${date===key?'today':''} ${date===selectedCalendarDate?'selected':''}" onclick="selectCalendarDate('${date}')">${d}${ev.slice(0,2).map(e=>`<span class="chip">${esc((e.time?e.time+' ':'')+e.title)}</span>`).join('')}${tk.length?`<span class="chip t">${tk.length} task${tk.length>1?'s':''}</span>`:''}${ev.length>2?`<small>+${ev.length-2}</small>`:''}</button>`}
-  return `<h2 class="sectiontitle">Calendar</h2><section class="card"><div class="cardhead"><h3>${first.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</h3><span><button type="button" class="secondary" onclick="changeCalendarMonth(-1)">‹</button> <button type="button" class="secondary" onclick="calendarOffset=0;selectedCalendarDate='${key}';render()">Today</button> <button type="button" class="secondary" onclick="changeCalendarMonth(1)">›</button></span></div><div class="calgrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<small class="tiny">${x}</small>`).join('')}${c}</div></section><section class="card" id="dayPanel" style="margin-top:14px">${dayPanel()}</section>`},
- selectCalendarDate(d){selectedCalendarDate=d;document.querySelectorAll('.calday.selected').forEach(e=>e.classList.remove('selected'));const b=document.querySelector(`.calday[data-date="${d}"]`);b&&b.classList.add('selected');$('dayPanel').innerHTML=dayPanel()},
  notebookView(){return `<h2 class="sectiontitle">Notebook</h2><p class="sectiondesc">Quick thoughts first, longer ideas below.</p><section class="card"><div class="cardhead"><h3>Quick notes</h3><span class="pill">Auto-saves</span></div><textarea class="field note" id="notes" placeholder="Quick thoughts, reminders…">${esc(notes)}</textarea><div class="tiny" id="noteStatus" style="margin-top:8px">Saved</div></section><div style="margin-top:16px">${notesView()}</div>`},
  moneyEditTransaction(i){const x=expenses[i];if(!x)return;
   modal('Edit transaction',[{k:'type',l:'Type',v:x.type,o:O(['Expense','Income'])},{k:'amount',l:'Amount (₹)',t:'number',v:x.amount},{k:'desc',l:'Description',v:x.desc||''},{k:'category',l:'Category',v:x.category||'',o:[['','Uncategorised'],...moneyCategories.map(c=>[c.name,c.name])]},{k:'date',l:'Date',t:'date',v:x.date||key},{k:'acc',l:'Account',v:x.accountId||'',o:[['','None'],...moneyAccounts.map(a=>[a.id,a.name])]}],
@@ -101,8 +87,8 @@ Object.assign(window,{
   if(h&&ev.length)h.insertAdjacentHTML('afterend',ev.map(e=>`<span class="chip" style="cursor:pointer" onclick="editEvent(${events.indexOf(e)})">${esc((e.time?e.time+' ':'')+e.title)}</span>`).join(''))})},
  exportData(){const b=new Blob([JSON.stringify(currentPlannerData(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='daylight-backup-'+key+'.json';a.click()},
  importData(){const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());if(!confirm('Replace everything with this backup?'))return;applyPlannerData(d);scheduleCloudSave();nav();render()}catch(e){alert('That is not a valid backup file.')}};i.click()},
- applyPlannerData(d){_ap(d);hist=load('dl_hist',{});lastDay=load('dl_day','')},
- render(){rollover();
+ applyPlannerData(d){_ap(d);lastDay=load('dl_task_day','')},
+ render(){if(typeof refreshDayContext==='function')refreshDayContext();rollover();
   const map={Today:todayView,Week:weekView,Work:workView,Calendar:calendarView,Groceries:groceriesView,'Self-care':selfcareView,Fitness:fitnessView,Notebook:notebookView,Money:moneyView,Rules:rulesView};
   const vw=$('view'),changed=active!==prevActive;prevActive=active;
   vw.innerHTML=(map[active]||todayView)();
