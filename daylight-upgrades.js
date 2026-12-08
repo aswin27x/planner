@@ -1,4 +1,4 @@
-/* Daylight upgrades v3. Loaded from index.html after the main script. */
+/* Daylight upgrades v4. Loaded from index.html after the main script. */
 (()=>{
 const $=id=>document.getElementById(id),O=a=>a.map(v=>[v,v]);
 const REP=[['','No repeat'],['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']];
@@ -6,7 +6,6 @@ cloudKeys.push('dl_task_day');
 let lastDay=load('dl_task_day',''),prevActive=null;
 const evOn=d=>events.filter(e=>e.date===d).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
 const vis=x=>(!x.dueDate||x.dueDate<=key)&&(!x.done||x.doneOn===key);
-
 const evLine=e=>`<div class="listitem"><span><b>${esc(e.time||'All day')}</b> · ${esc(e.title)}</span><button type="button" class="secondary row-action" onclick="editEvent(${events.indexOf(e)})">Edit</button></div>`;
 
 const st=document.createElement('style');st.textContent=`
@@ -145,4 +144,90 @@ Object.assign(window,{
 const _ap2=window.applyPlannerData;window.applyPlannerData=d=>{_ap2(d);biz=load('dl_biz',{});wlog=load('dl_wlog',[])};
 
 moneyMonth=key.slice(0,7);active=pageFromHash();nav();render();
+})();
+
+/* ===== Daylight AI upgrade: Jarvis-style assistant (HUD look, voice, hands-free, quick actions) ===== */
+(()=>{
+const $=id=>document.getElementById(id);
+if(!$('dl-chat-panel')||typeof cloudClient==='undefined')return;
+const box=$('dl-chat-messages'),orbs=()=>document.querySelectorAll('#dl-chat-launcher .dl-orb,.dl-chat-head .dl-orb');
+
+/* 1. Use the upgraded backend (new tools, memory, correct local date) */
+const FP=Object.getPrototypeOf(cloudClient.functions),inv=FP.invoke;
+FP.invoke=function(name,opts){
+ if(name!=='daylight-chat')return inv.call(this,name,opts);
+ const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'Asia/Kolkata';
+ return inv.call(this,'daylight-jarvis',{...opts,body:{...(opts&&opts.body),tz,today:typeof key!=='undefined'?key:undefined}});
+};
+
+/* 2. HUD look + chips */
+const st=document.createElement('style');st.textContent=`
+#dl-chat-panel{background:#0a0f1a!important;border-color:#1f3a52!important;color:#d9ecf7!important;box-shadow:0 18px 65px #000a,0 0 0 1px #3fd0ff22,0 0 40px #3fd0ff1c!important}
+.dl-chat-head{border-color:#16283a!important}.dl-chat-head strong{font:600 14px ui-sans-serif,system-ui!important;letter-spacing:.18em;text-transform:uppercase;color:#e8f7ff}.dl-chat-head small{color:#6fb8d6!important}
+.dl-chat-minimize,.dl-chat-close{color:#6fb8d6!important}
+.dl-chat-messages{background:#0a0f1a!important}
+.dl-chat-msg{background:#101b2b!important;color:#d9ecf7;border:1px solid #17304a;animation:dlUp .3s ease both}
+.dl-chat-msg.user{background:#123a52!important;border-color:#1d6f94;color:#fff}.dl-chat-msg.error{background:#2a1414!important;border-color:#6b2a2a}
+.dl-chat-compose{background:#0a0f1a!important;border-color:#16283a!important}
+.dl-chat-compose textarea,#dl-chat-engine{background:#0f1a2a!important;color:#d9ecf7!important;border-color:#1f3a52!important}
+.dl-chat-actions{flex-wrap:wrap}.dl-chat-actions button{background:#0f1a2a!important;color:#9fd8ef!important;border-color:#1f3a52!important}
+.dl-chat-actions button.primary,.dl-chat-actions button.on{background:#19b5e8!important;color:#04121c!important;border-color:#19b5e8!important}
+.dl-chat-proposal{background:#0f1a2a!important;border-color:#1d6f94!important;color:#d9ecf7}.dl-chat-proposal strong+div{display:none}
+.dl-chat-proposal button{background:#19b5e8!important;color:#04121c!important;border-color:#19b5e8!important}.dl-chat-proposal button.cancel{background:transparent!important;color:#9fd8ef!important;border-color:#1f3a52!important}
+.dl-chat-status{color:#6fb8d6!important}.dl-chat-msg-tools button{color:#6fb8d6!important}
+.dl-orb{box-shadow:0 0 0 1px #19b5e877,0 0 22px #19b5e866!important}.dl-state-listening .dl-orb-listener{border-color:#19b5e8!important}
+#dl-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;background:#0a0f1a}
+#dl-chips button{flex:none;border:1px solid #1f3a52;background:#0f1a2a;color:#9fd8ef;border-radius:999px;padding:6px 11px;font-size:11px}`;
+document.head.appendChild(st);
+document.querySelector('.dl-chat-head small').textContent='Online · at your service';
+const chips=[['☀️ Briefing','Give me my daily briefing.'],['📋 Plan my day','Plan my day with time blocks based on my tasks and events.'],['⚠️ Overdue','What is overdue or at risk, and what should I do first?'],['📈 My numbers','How did my business numbers look this week? Give me one insight and one action.'],['💬 Just chat','I want to chat for a bit. Ask me about my day.']];
+const row=document.createElement('div');row.id='dl-chips';
+chips.forEach(([l,p])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>{$('dl-chat-input').value=p;$('dl-chat-send').click()};row.appendChild(b)});
+document.querySelector('.dl-chat-compose').before(row);
+
+/* 3. Default to cloud AI (the laptop agent is not always on) */
+const eng=$('dl-chat-engine');eng.value=localStorage.getItem('dl_engine')||'cloud';eng.onchange=()=>localStorage.setItem('dl_engine',eng.value);
+
+/* 4. Voice replies + hands-free conversation */
+const synth=window.speechSynthesis,SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let voiceOn=localStorage.getItem('dl_voice')==='1',hf=false,awaiting=false,rec=null;
+const status=t=>{$('dl-chat-status').textContent=t};
+const mk=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;$('dl-chat-send').before(b);return b};
+const vb=mk('🔊 Voice',()=>{voiceOn=!voiceOn;localStorage.setItem('dl_voice',voiceOn?'1':'0');vb.classList.toggle('on',voiceOn);if(!voiceOn&&synth)synth.cancel()});
+vb.classList.toggle('on',voiceOn);
+const hb=mk('🎧 Hands-free',()=>{
+ if(!SR){status('Voice input is not supported in this browser.');return}
+ hf=!hf;hb.classList.toggle('on',hf);
+ if(hf){voiceOn=true;vb.classList.add('on');localStorage.setItem('dl_voice','1');awaiting=false;listen()}else{if(rec)try{rec.stop()}catch(e){}if(synth)synth.cancel();status('Hands-free off')}
+});
+function listen(){
+ if(!hf||awaiting||(synth&&synth.speaking))return;
+ rec=new SR();rec.lang='en-IN';rec.interimResults=false;
+ rec.onstart=()=>{status('🎧 Listening…');orbs().forEach(o=>o.classList.add('dl-state-listening'))};
+ rec.onresult=e=>{const t=e.results[0][0].transcript.trim();if(!t)return;
+  const yes=/^(yes|yeah|confirm|do it|save it|go ahead|haan|ok save)\b/i.test(t),no=/^(no|cancel|never mind|leave it|nahi)\b/i.test(t);
+  const c=document.querySelector('.dl-chat-proposal');
+  if(c&&(yes||no)){const b=c.querySelector(yes?'button:not(.cancel)':'button.cancel');if(b){b.click();return}}
+  awaiting=true;$('dl-chat-input').value=t;$('dl-chat-send').click()};
+ rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){hf=false;hb.classList.remove('on');status('Microphone is blocked in your browser settings.')}};
+ rec.onend=()=>{orbs().forEach(o=>o.classList.remove('dl-state-listening'));setTimeout(listen,500)};
+ try{rec.start()}catch(e){}
+}
+const after=()=>{awaiting=false;listen()};
+function speak(text){
+ if(!synth||!voiceOn)return false;
+ const t=text.replace(/[*#_`>~]/g,'').replace(/\s+/g,' ').trim();if(!t)return false;
+ synth.cancel();const u=new SpeechSynthesisUtterance(t.slice(0,900)),vs=synth.getVoices(),v=vs.find(x=>/en[-_]IN/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));
+ if(v){u.voice=v;u.lang=v.lang}else u.lang='en-IN';u.rate=1.03;
+ u.onstart=()=>orbs().forEach(o=>o.classList.add('dl-state-speaking'));
+ const done=()=>{orbs().forEach(o=>o.classList.remove('dl-state-speaking'));after()};u.onend=done;u.onerror=done;synth.speak(u);return true;
+}
+
+/* 5. Finish "thinking" bubbles (stops the stuck dots) and speak the reply */
+new MutationObserver(()=>{box.querySelectorAll('.dl-chat-msg.dl-thinking').forEach(b=>{
+ const t=b.textContent.trim();if(!t||t==='Thinking')return;
+ b.classList.remove('dl-thinking');
+ if(b.classList.contains('error')){after();return}
+ if(!speak(t))after();
+})}).observe(box,{childList:true,subtree:true,characterData:true});
 })();
