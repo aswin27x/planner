@@ -1,4 +1,4 @@
-/* Daylight upgrades v5. Loaded from index.html after the main script. */
+/* Daylight upgrades v6. Loaded from index.html after the main script. */
 (()=>{
 const $=id=>document.getElementById(id),O=a=>a.map(v=>[v,v]);
 const REP=[['','No repeat'],['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']];
@@ -202,7 +202,7 @@ document.querySelector('.dl-chat-minimize').before(fb);
 const setFull=on=>{panel.classList.toggle('dl-full',on);fb.textContent=on?'⤡':'⤢';fb.title=on?'Exit full screen':'Full screen';box.scrollTop=box.scrollHeight};
 fb.onclick=()=>setFull(!panel.classList.contains('dl-full'));
 new MutationObserver(()=>{if(!panel.classList.contains('open'))setFull(false)}).observe(panel,{attributes:true,attributeFilter:['class']});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('dl-full')){e.stopPropagation();setFull(false)}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('dl-full')&&(!$('dl-menu')||$('dl-menu').hidden)){e.stopPropagation();setFull(false)}},true);
 
 /* 3. Default to cloud AI (the laptop agent is not always on) */
 const eng=$('dl-chat-engine');eng.value=localStorage.getItem('dl_engine')||'cloud';eng.onchange=()=>localStorage.setItem('dl_engine',eng.value);
@@ -249,4 +249,44 @@ new MutationObserver(()=>{box.querySelectorAll('.dl-chat-msg.dl-thinking').forEa
  if(b.classList.contains('error')){after();return}
  if(!speak(t))after();
 })}).observe(box,{childList:true,subtree:true,characterData:true});
+/* ===== Compact composer: [+] [message] [mic] [send]. Everything else lives in the + menu. ===== */
+const cs=document.createElement('style');cs.textContent=`
+.dl-chat-compose{position:relative}
+.dl-bar{display:flex;align-items:flex-end;gap:6px}
+.dl-bar textarea{flex:1;min-width:0;resize:none!important;min-height:42px!important;max-height:140px;margin:0;border-radius:21px!important;padding:11px 14px!important}
+.dl-bar button{flex:none;width:42px;height:42px;border-radius:50%!important;padding:0!important;font-size:17px;line-height:1;border:1px solid rgba(60,62,70,.14);background:rgba(255,255,255,.82);color:#4a4d55}
+#dl-plus{font-size:25px;transition:transform .2s ease}
+.dl-bar #dl-chat-send{background:#34373d!important;color:#fff!important;border-color:#34373d!important;margin-left:0!important}
+.dl-chat-status{margin-top:5px!important;min-height:12px}
+#dl-menu{position:absolute;left:10px;right:10px;bottom:100%;margin-bottom:4px;background:rgba(250,250,251,.97);border:1px solid rgba(60,62,70,.12);border-radius:18px;padding:12px;box-shadow:0 12px 40px rgba(40,42,50,.2);max-height:60vh;overflow:auto;animation:dlPop .2s ease both;z-index:5}
+#dl-menu[hidden]{display:none}
+.dl-menu-label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#7b7e86;margin:2px 2px 8px}.dl-menu-label:not(:first-child){margin-top:14px}
+#dl-menu #dl-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0;background:transparent;overflow:visible}
+.dl-menu-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#dl-menu button{flex:none;border:1px solid rgba(60,62,70,.13);background:rgba(255,255,255,.92);color:#4a4d55;border-radius:999px;padding:8px 12px;font-size:12px}
+#dl-menu button.on{background:#34373d;color:#fff;border-color:#34373d}
+#dl-menu select{width:100%}
+.dl-full #dl-menu{left:max(16px,calc((100% - 860px)/2));right:max(16px,calc((100% - 860px)/2))}`;
+document.head.appendChild(cs);
+const comp=document.querySelector('.dl-chat-compose'),inp=$('dl-chat-input'),sendB=$('dl-chat-send'),micB=$('dl-chat-mic'),clearB=$('dl-chat-clear');
+const menu=document.createElement('div');menu.id='dl-menu';menu.hidden=true;
+const lab=t=>{const d=document.createElement('div');d.className='dl-menu-label';d.textContent=t;return d};
+const tools=document.createElement('div');tools.className='dl-menu-tools';tools.append(vb,hb,clearB);
+menu.append(lab('Quick actions'),row,lab('Controls'),tools,eng);
+const plus=document.createElement('button');plus.type='button';plus.id='dl-plus';plus.textContent='+';
+plus.setAttribute('aria-label','Quick actions and controls');plus.setAttribute('aria-expanded','false');
+micB.textContent='🎙';micB.title='Speak';sendB.textContent='↑';sendB.title='Send';sendB.setAttribute('aria-label','Send');
+inp.rows=1;
+const bar=document.createElement('div');bar.className='dl-bar';bar.append(plus,inp,micB,sendB);
+comp.replaceChildren(menu,bar,$('dl-chat-status'));
+const setMenu=on=>{menu.hidden=!on;plus.textContent=on?'×':'+';plus.setAttribute('aria-expanded',String(on))};
+plus.onclick=()=>setMenu(menu.hidden);
+menu.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>setMenu(false),150)});
+document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!plus.contains(e.target))setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){e.stopPropagation();setMenu(false)}},true);
+new MutationObserver(()=>{if(!panel.classList.contains('open'))setMenu(false)}).observe(panel,{attributes:true,attributeFilter:['class']});
+const fit=()=>{inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,140)+'px'};
+inp.addEventListener('input',fit);sendB.addEventListener('click',()=>setTimeout(fit,50));
+setInterval(()=>{if(panel.classList.contains('open'))fit()},500);
+
 })();
