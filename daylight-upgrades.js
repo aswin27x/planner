@@ -1,0 +1,148 @@
+/* Daylight upgrades v1. Loaded from index.html after the main script. */
+(()=>{
+const $=id=>document.getElementById(id),O=a=>a.map(v=>[v,v]);
+const REP=[['','No repeat'],['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']];
+cloudKeys.push('dl_hist','dl_day');
+let hist=load('dl_hist',{}),lastDay=load('dl_day','');
+const evOn=d=>events.filter(e=>e.date===d).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+const vis=x=>(!x.dueDate||x.dueDate<=key)&&(!x.done||x.doneOn===key);
+const evLine=e=>`<div class="listitem"><span><b>${esc(e.time||'All day')}</b> · ${esc(e.title)}</span><button type="button" class="secondary row-action" onclick="editEvent(${events.indexOf(e)})">Edit</button></div>`;
+
+const st=document.createElement('style');st.textContent=`
+.dlm{position:fixed;inset:0;background:#0007;display:grid;place-items:center;z-index:99;padding:14px}
+.dlm>div{background:#fffdf9;color:#2b2622;border-radius:18px;padding:18px;width:min(420px,100%);max-height:90vh;overflow:auto}
+.dlm label{display:block;font-size:11px;opacity:.65;margin:10px 0 4px}.dlm .field{width:100%}
+.dlm .row{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
+.chip{display:block;font-size:10px;background:#f1ebe2;border-radius:7px;padding:3px 5px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.chip.t{background:#e3eadc}.over{color:#a4503f}
+.money-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.money-tx-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:700px){nav{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:50;margin:0;box-shadow:0 6px 24px #0004}.app{padding-bottom:100px}}`;
+document.head.appendChild(st);
+
+function modal(title,fields,onSave,onDel){
+ const o=document.createElement('div');o.className='dlm';
+ const f=fields.map(x=>`<label>${x.l}</label>`+(x.o?`<select class="field" id="m_${x.k}">${x.o.map(v=>`<option value="${esc(String(v[0]))}" ${v[0]==x.v?'selected':''}>${esc(String(v[1]))}</option>`).join('')}</select>`:`<input class="field" id="m_${x.k}" type="${x.t||'text'}" value="${esc(String(x.v??''))}">`)).join('');
+ o.innerHTML=`<div><h3 style="font:500 20px Georgia,serif;margin:0">${title}</h3>${f}<div class="row">${onDel?'<button type="button" class="secondary" id="m_del">Delete</button>':''}<button type="button" class="secondary" id="m_x">Cancel</button><button type="button" class="primary" id="m_ok">Save</button></div></div>`;
+ document.body.appendChild(o);const close=()=>o.remove();
+ o.querySelector('#m_x').onclick=close;o.onclick=e=>{if(e.target===o)close()};
+ o.querySelector('#m_ok').onclick=()=>{const r={};fields.forEach(x=>r[x.k]=o.querySelector('#m_'+x.k).value);if(onSave(r)!==false)close()};
+ if(onDel)o.querySelector('#m_del').onclick=()=>{if(confirm('Delete this?')){onDel();close()}};
+ const first=o.querySelector('input,select');first&&first.focus();
+}
+const taskFields=t=>[{k:'t',l:'Task',v:t.t},{k:'d',l:'Due date',t:'date',v:t.dueDate||''},{k:'c',l:'Category',v:t.cat||'Personal',o:O(['Personal','Business','Health'])},{k:'p',l:'Priority',v:t.priority||'normal',o:[['normal','Normal'],['high','High'],['low','Low']]},{k:'r',l:'Repeat',v:t.repeat||'',o:REP}];
+const taskApply=(t,r)=>{if(!r.t.trim())return false;if(r.r&&!r.d)r.d=key;Object.assign(t,{t:r.t.trim(),dueDate:r.d,cat:r.c,priority:r.p,repeat:r.r})};
+
+function rollover(){
+ if(lastDay===key)return;
+ if(lastDay)hist[lastDay]={h:habits.filter(x=>x.done).map(x=>x.t),n:tasks.filter(x=>x.doneOn===lastDay).length};
+ habits.forEach(h=>h.done=false);
+ tasks.forEach(t=>{
+  if(t.repeat==='daily'&&!t.done)t.dueDate=key;
+  if(!t.repeat||!t.done)return;
+  t.done=false;t.doneOn=undefined;let d=t.dueDate||key;
+  do{const x=new Date(d+'T12:00:00');t.repeat==='daily'?x.setDate(x.getDate()+1):t.repeat==='weekly'?x.setDate(x.getDate()+7):x.setMonth(x.getMonth()+1);d=iso(x)}while(d<key);
+  t.dueDate=d;
+ });
+ lastDay=key;save('dl_hist',hist);save('dl_day',lastDay);save(store.tasks,tasks);save(store.habits,habits);
+}
+const streak=t=>{const h=habits.find(x=>x.t===t);let n=0,d=new Date();if(!(h&&h.done))d.setDate(d.getDate()-1);
+ while(iso(d)===key?(h&&h.done):(hist[iso(d)]?.h||[]).includes(t)){n++;d.setDate(d.getDate()-1)}return n};
+
+const agenda=()=>{const ev=evOn(key),tm=new Date();tm.setDate(tm.getDate()+1);const nx=evOn(iso(tm)),od=tasks.filter(t=>!t.done&&t.dueDate&&t.dueDate<key).length;
+ return `<section class="card"><div class="cardhead"><h3>Today’s schedule</h3><button type="button" class="secondary" onclick="evModal(-1,'${key}')">+ Event</button></div>${ev.map(evLine).join('')||'<p class="sub">No events today.</p>'}${od?`<p class="sub over" style="margin:10px 0 0">${od} overdue task${od>1?'s':''}. Finish or reschedule ${od>1?'them':'it'}.</p>`:''}<p class="tiny" style="margin:10px 0 0">Tomorrow: ${nx.length?nx.map(e=>esc((e.time?e.time+' ':'')+e.title)).join(', '):'nothing planned yet'}</p></section>`};
+
+const dayPanel=()=>{const dt=selectedCalendarDate,ev=evOn(dt),tk=tasks.map((t,i)=>({t,i})).filter(x=>x.t.dueDate===dt);
+ return `<div class="cardhead"><h3>${new Date(dt+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</h3><span><button type="button" class="secondary" onclick="evModal(-1,selectedCalendarDate)">+ Event</button> <button type="button" class="secondary" onclick="newTask(selectedCalendarDate)">+ Task</button></span></div>`+
+ (ev.map(evLine).join('')+tk.map(x=>`<div class="task ${x.t.done?'done':''}"><input type="checkbox" ${x.t.done?'checked':''} onchange="taskToggle(${x.i})"><span>${esc(x.t.t)}${x.t.repeat?' ↻':''}</span><small>${esc(x.t.cat||'')}</small><button type="button" class="secondary row-action" onclick="editTask(${x.i})">Edit</button></div>`).join('')||'<p class="sub">Nothing planned. Add an event or a task.</p>')};
+
+const _ap=window.applyPlannerData,_today=window.todayView;
+Object.assign(window,{
+ modal,evModal(i,date){const e=i>=0?events[i]:{title:'',date,time:''};
+  modal(i>=0?'Edit event':'New event',[{k:'title',l:'Title',v:e.title},{k:'date',l:'Date',t:'date',v:e.date},{k:'time',l:'Time (optional)',t:'time',v:e.time||''}],
+  r=>{if(!r.title.trim()||!r.date)return false;const n={title:r.title.trim(),date:r.date,time:r.time,rem:undefined};if(i>=0)Object.assign(e,n);else events.push(n);save(store.events,events);render()},
+  i>=0?()=>{events.splice(i,1);save(store.events,events);render()}:null)},
+ editEvent(i){evModal(i)},addEvent(){evModal(-1,selectedCalendarDate)},
+ editTask(i){const t=tasks[i];if(t)modal('Edit task',taskFields(t),r=>{if(taskApply(t,r)===false)return false;save(store.tasks,tasks);render()})},
+ newTask(date){const t={t:'',done:false,dueDate:date||''};modal('New task',taskFields(t),r=>{if(taskApply(t,r)===false)return false;tasks.push(t);save(store.tasks,tasks);render()})},
+ taskToggle(i){const t=tasks[i];if(!t)return;t.done=!t.done;t.doneOn=t.done?key:undefined;save(store.tasks,tasks);render()},
+ taskRows(arr){return arr.map(x=>{const i=tasks.indexOf(x),ov=x.dueDate&&x.dueDate<key&&!x.done;
+  return `<div class="task ${x.done?'done':''}"><input type="checkbox" ${x.done?'checked':''} onchange="taskToggle(${i})"><span>${x.priority==='high'?'● ':''}${esc(x.t)}${x.repeat?' ↻':''}</span><small class="${ov?'over':''}">${x.dueDate?(ov?'Overdue · ':'')+x.dueDate.slice(5):esc(x.cat||'')}</small><button type="button" class="secondary row-action" onclick="editTask(${i})">Edit</button><button type="button" class="secondary row-action" onclick="deleteTask(${i})">×</button></div>`}).join('')},
+ taskCard(title,cat='Personal'){const arr=tasks.filter(x=>(cat==='All'||x.cat===cat)&&(active!=='Today'||vis(x)));
+  return `<section class="card"><div class="cardhead"><h3>${title}</h3><span class="pill">${arr.filter(x=>x.done).length}/${arr.length} done</span></div>${taskRows(arr)}<div class="addrow"><input id="new${cat}" placeholder="Add a task…" onkeydown="if(event.key==='Enter')addTask('new${cat}','${cat}')"><button type="button" class="add" onclick="addTask('new${cat}','${cat}')">+</button></div></section>`},
+ pct(){const a=tasks.filter(vis),h=habits;const total=a.length+h.length;return total?Math.round((a.filter(x=>x.done).length+h.filter(x=>x.done).length)/total*100):0},
+ habitCard(){return `<section class="card"><div class="cardhead"><h3>Daily rituals</h3><span class="pill">${habits.filter(x=>x.done).length}/${habits.length}</span></div>${habits.map((h,i)=>{const s=streak(h.t);return `<div class="task ${h.done?'done':''}"><input type="checkbox" ${h.done?'checked':''} onchange="habitToggle(${i})"><span>${esc(h.t)}${s?` <small>🔥 ${s}</small>`:''}</span><button type="button" class="secondary row-action" onclick="editHabit(${i})">Edit</button><button type="button" class="secondary row-action" onclick="deleteHabit(${i})">×</button></div>`}).join('')}<div class="addrow"><input id="newHabit" placeholder="Add a daily ritual…" onkeydown="if(event.key==='Enter')addHabit()"><button type="button" class="add" onclick="addHabit()">+</button></div></section>`},
+ todayView(){return _today().replace('<div class="today-topgrid">',agenda()+'<div class="today-topgrid">')},
+ upcomingEvents(){const u=events.filter(e=>e.date>=key).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,4);
+  return u.map(e=>`<div class="listitem"><span>${esc(e.title)}</span><span class="event-date">${new Date(e.date+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}${e.time?' · '+e.time:''}</span></div>`).join('')||'<p class="sub">No upcoming events.</p>'},
+ calendarView(){const first=calendarMonth(),y=first.getFullYear(),m=first.getMonth(),off=(first.getDay()+6)%7,n=new Date(y,m+1,0).getDate();let c='';
+  for(let k=0;k<off;k++)c+='<div class="calday muted"></div>';
+  for(let d=1;d<=n;d++){const date=iso(new Date(y,m,d)),ev=evOn(date),tk=tasks.filter(t=>t.dueDate===date&&!t.done);
+   c+=`<button type="button" data-date="${date}" class="calday ${date===key?'today':''} ${date===selectedCalendarDate?'selected':''}" onclick="selectCalendarDate('${date}')">${d}${ev.slice(0,2).map(e=>`<span class="chip">${esc((e.time?e.time+' ':'')+e.title)}</span>`).join('')}${tk.length?`<span class="chip t">${tk.length} task${tk.length>1?'s':''}</span>`:''}${ev.length>2?`<small>+${ev.length-2}</small>`:''}</button>`}
+  return `<h2 class="sectiontitle">Calendar</h2><section class="card"><div class="cardhead"><h3>${first.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</h3><span><button type="button" class="secondary" onclick="changeCalendarMonth(-1)">‹</button> <button type="button" class="secondary" onclick="calendarOffset=0;selectedCalendarDate='${key}';render()">Today</button> <button type="button" class="secondary" onclick="changeCalendarMonth(1)">›</button></span></div><div class="calgrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<small class="tiny">${x}</small>`).join('')}${c}</div></section><section class="card" id="dayPanel" style="margin-top:14px">${dayPanel()}</section>`},
+ selectCalendarDate(d){selectedCalendarDate=d;document.querySelectorAll('.calday.selected').forEach(e=>e.classList.remove('selected'));const b=document.querySelector(`.calday[data-date="${d}"]`);b&&b.classList.add('selected');$('dayPanel').innerHTML=dayPanel()},
+ notebookView(){return `<h2 class="sectiontitle">Notebook</h2><p class="sectiondesc">Quick thoughts first, longer ideas below.</p><section class="card"><div class="cardhead"><h3>Quick notes</h3><span class="pill">Auto-saves</span></div><textarea class="field note" id="notes" placeholder="Quick thoughts, reminders…">${esc(notes)}</textarea><div class="tiny" id="noteStatus" style="margin-top:8px">Saved</div></section><div style="margin-top:16px">${notesView()}</div>`},
+ moneyEditTransaction(i){const x=expenses[i];if(!x)return;
+  modal('Edit transaction',[{k:'type',l:'Type',v:x.type,o:O(['Expense','Income'])},{k:'amount',l:'Amount (₹)',t:'number',v:x.amount},{k:'desc',l:'Description',v:x.desc||''},{k:'category',l:'Category',v:x.category||'',o:[['','Uncategorised'],...moneyCategories.map(c=>[c.name,c.name])]},{k:'date',l:'Date',t:'date',v:x.date||key},{k:'acc',l:'Account',v:x.accountId||'',o:[['','None'],...moneyAccounts.map(a=>[a.id,a.name])]}],
+  r=>{const a=Number(r.amount);if(!(a>0)||!r.date)return false;const ac=moneyAccounts.find(z=>z.id===r.acc);Object.assign(x,{type:r.type,amount:a,desc:r.desc.trim(),category:r.category,date:r.date,accountId:r.acc||null,accountName:ac?ac.name:null});save(store.expenses,expenses);render()})},
+ weekEvents(){getWeekDates().forEach((d,i)=>{const col=document.querySelectorAll('.weekcol')[i],h=col&&col.querySelector('.weekcolhead'),ev=evOn(iso(d));
+  if(h&&ev.length)h.insertAdjacentHTML('afterend',ev.map(e=>`<span class="chip" style="cursor:pointer" onclick="editEvent(${events.indexOf(e)})">${esc((e.time?e.time+' ':'')+e.title)}</span>`).join(''))})},
+ exportData(){const b=new Blob([JSON.stringify(currentPlannerData(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='daylight-backup-'+key+'.json';a.click()},
+ importData(){const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());if(!confirm('Replace everything with this backup?'))return;applyPlannerData(d);scheduleCloudSave();nav();render()}catch(e){alert('That is not a valid backup file.')}};i.click()},
+ applyPlannerData(d){_ap(d);hist=load('dl_hist',{});lastDay=load('dl_day','')},
+ render(){rollover();
+  const map={Today:todayView,Week:weekView,Work:workView,Calendar:calendarView,Groceries:groceriesView,'Self-care':selfcareView,Fitness:fitnessView,Notebook:notebookView,Money:moneyView,Rules:rulesView};
+  $('view').innerHTML=(map[active]||todayView)();
+  if(active==='Money'){const b=$('moneySaveButton');b&&b.addEventListener('click',addMoney);showSubscriptionReminders()}
+  if(active==='Notebook'){$('notes').addEventListener('input',e=>{notes=e.target.value;save(store.notes,notes);$('noteStatus').textContent='Saved just now'});
+   const ti=$('ideaTitle'),co=$('ideaContent');ti&&ti.addEventListener('input',e=>updateIdeaNote('title',e.target.value));co&&co.addEventListener('input',e=>updateIdeaNote('content',e.target.value))}
+  if(active==='Rules')$('customRules').innerHTML=rules.map(x=>`<div class="listitem">${esc(x)}</div>`).join('');
+  if(active==='Week')weekEvents()}
+});
+
+/* Reminders for timed events (works while the app is open) */
+setInterval(()=>{if(!('Notification' in window)||Notification.permission!=='granted')return;const n=new Date();
+ evOn(key).forEach(e=>{if(!e.time||e.rem===key)return;const m=(new Date(key+'T'+e.time)-n)/6e4;if(m>0&&m<=10){e.rem=key;save(store.events,events);new Notification('Daylight: '+e.title,{body:'Starts at '+e.time})}})},3e4);
+
+/* Pull latest data when you come back to the tab; reload at a new day */
+document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;
+ if(iso(new Date())!==key){location.reload();return}
+ const s=$('cloudStatus');if(!cloudUser||!s||!/synced/i.test(s.textContent))return;
+ const{data:r}=await cloudClient.from('planner_data').select('data').eq('user_id',cloudUser.id).maybeSingle();
+ if(r&&r.data&&JSON.stringify(r.data)!==lastCloudJson){applyPlannerData(r.data);lastCloudJson=JSON.stringify(r.data);nav();render()}});
+
+/* Extra buttons: reminders, backup */
+const foot=document.querySelector('.foot')||document.body;
+foot.insertAdjacentHTML('beforeend','<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="secondary" onclick="Notification.requestPermission().then(p=>alert(p===\'granted\'?\'Reminders on. They show while the app is open.\':\'Reminders are blocked in your browser settings.\'))">🔔 Enable reminders</button><button type="button" class="secondary" onclick="exportData()">Export backup</button><button type="button" class="secondary" onclick="importData()">Import backup</button></div>');
+
+/* Forgot password */
+const am=$('authMessage');
+if(am){am.insertAdjacentHTML('beforebegin','<button type="button" class="secondary" id="forgot" style="margin-top:10px">Forgot password?</button>');
+ $('forgot').onclick=async()=>{const e=($('authEmail')||{}).value;if(!e||!e.trim()){am.textContent='Type your email first.';return}
+  const{error}=await cloudClient.auth.resetPasswordForEmail(e.trim(),{redirectTo:location.origin+location.pathname});am.textContent=error?error.message:'Reset link sent. Check your email.'}}
+cloudClient.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')modal('Set a new password',[{k:'p',l:'New password (at least 6 characters)',t:'password',v:''}],r=>{if(r.p.length<6)return false;cloudClient.auth.updateUser({password:r.p}).then(x=>alert(x.error?x.error.message:'Password updated.'))})});
+
+/* Work tab: daily business numbers. Fitness tab: weight history. Both sync with the same cloud row. */
+cloudKeys.push('dl_biz','dl_wlog');
+let biz=load('dl_biz',{}),wlog=load('dl_wlog',[]),bizDate=key;
+const CH=['Flipkart','Amazon','Meesho','Website'],inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const wk0=new Date();wk0.setDate(wk0.getDate()-((wk0.getDay()+6)%7));
+const sumBiz=from=>{let o=0,s=0,a=0,ig=0;Object.entries(biz).forEach(([d,v])=>{if(d<from||d>key)return;CH.forEach(c=>{o+=+((v[c]||{}).o||0);s+=+((v[c]||{}).s||0)});a+=+(v.ads||0);if(v.ig)ig++});return{o,s,a,ig}};
+const igStreak=()=>{let n=0,d=new Date();if(!(biz[key]||{}).ig)d.setDate(d.getDate()-1);while((biz[iso(d)]||{}).ig){n++;d.setDate(d.getDate()-1)}return n};
+const _work=window.workView,_fit=window.fitnessView;
+Object.assign(window,{
+ workView(){const v=biz[bizDate]||{},line=(l,x)=>`<div class="listitem"><span>${l}</span><span>${x.o} orders · ${inr(x.s)} sales · ${inr(x.a)} ads${x.a?` · ${(x.s/x.a).toFixed(1)}× return`:''} · ${x.ig} posts</span></div>`;
+  return _work()+`<section class="card" style="margin-top:14px"><div class="cardhead"><h3>Daily numbers</h3><input class="field" type="date" value="${bizDate}" max="${key}" onchange="setBizDate(this.value)" style="width:auto"></div>${CH.map(c=>`<div class="listitem"><b>${c}</b><span><input class="field" style="width:76px" type="number" min="0" id="b_${c}_o" placeholder="Orders" value="${(v[c]||{}).o??''}"> <input class="field" style="width:96px" type="number" min="0" id="b_${c}_s" placeholder="₹ sales" value="${(v[c]||{}).s??''}"></span></div>`).join('')}<div class="listitem"><b>Ad spend</b><input class="field" style="width:96px" type="number" min="0" id="b_ads" placeholder="₹" value="${v.ads??''}"></div><div class="task"><input type="checkbox" id="b_ig" ${v.ig?'checked':''}><span>Posted on Instagram${igStreak()?` <small>🔥 ${igStreak()} days</small>`:''}</span></div><button type="button" class="primary" style="margin-top:10px" onclick="bizSave()">Save numbers</button><div style="margin-top:14px">${line('This week',sumBiz(iso(wk0)))}${line('This month',sumBiz(key.slice(0,8)+'01'))}</div></section>`},
+ setBizDate(v){bizDate=v||key;render()},
+ bizSave(){const g=id=>Number($(id).value)||0,r={ads:g('b_ads'),ig:$('b_ig').checked};CH.forEach(c=>r[c]={o:g(`b_${c}_o`),s:g(`b_${c}_s`)});biz[bizDate]=r;save('dl_biz',biz);render()},
+ fitnessView(){const l=[...wlog].sort((a,b)=>a.d.localeCompare(b.d)).slice(-30);let svg='';
+  if(l.length>1){const ws=l.map(x=>x.w),mn=Math.min(...ws)-.5,mx=Math.max(...ws)+.5;svg=`<svg viewBox="0 0 300 80" style="width:100%;height:80px"><polyline points="${l.map((x,i)=>`${(i/(l.length-1)*280+10).toFixed(1)},${(70-(x.w-mn)/(mx-mn)*60).toFixed(1)}`).join(' ')}" fill="none" stroke="#7a5b3f" stroke-width="2"/></svg>`}
+  const ch=l.length>1?l[l.length-1].w-l[0].w:0;
+  return _fit()+`<section class="card" style="margin-top:14px"><div class="cardhead"><h3>Weight history</h3>${l.length>1?`<span class="pill">${ch>0?'+':''}${ch.toFixed(1)} kg</span>`:''}</div>${svg}<div class="addrow"><input id="wlogIn" type="number" step="0.1" min="1" placeholder="Today’s weight (kg)" onkeydown="if(event.key==='Enter')wlogAdd()"><button type="button" class="add" onclick="wlogAdd()">+</button></div>${[...l].reverse().slice(0,5).map(x=>`<div class="listitem"><span>${x.d}</span><span>${x.w} kg <button type="button" class="secondary row-action" onclick="wlogDel('${x.d}')">×</button></span></div>`).join('')||'<p class="sub">Log your weight to see the trend.</p>'}</section>`},
+ wlogAdd(){const w=Number($('wlogIn').value);if(!(w>0))return;wlog=wlog.filter(x=>x.d!==key);wlog.push({d:key,w});save('dl_wlog',wlog);render()},
+ wlogDel(d){wlog=wlog.filter(x=>x.d!==d);save('dl_wlog',wlog);render()}
+});
+const _ap2=window.applyPlannerData;window.applyPlannerData=d=>{_ap2(d);biz=load('dl_biz',{});wlog=load('dl_wlog',[])};
+
+moneyMonth=key.slice(0,7);active=pageFromHash();nav();render();
+})();

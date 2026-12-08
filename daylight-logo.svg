@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs>
+ <radialGradient id="base" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#30206f"/><stop offset=".48" stop-color="#11143e"/><stop offset="1" stop-color="#050b20"/></radialGradient>
+ <linearGradient id="nebulaA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff62d2"/><stop offset=".48" stop-color="#9855ff"/><stop offset="1" stop-color="#36d9ff"/></linearGradient>
+ <linearGradient id="nebulaB" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#36e9f0"/><stop offset=".5" stop-color="#586cff"/><stop offset="1" stop-color="#ed5be4"/></linearGradient>
+ <radialGradient id="core"><stop stop-color="#fff9e8"/><stop offset=".28" stop-color="#ffe7b0"/><stop offset="1" stop-color="#ffb4e6" stop-opacity="0"/></radialGradient>
+ <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <clipPath id="clip"><circle cx="64" cy="64" r="59"/></clipPath>
+</defs>
+<circle cx="64" cy="64" r="62" fill="#11102c"/>
+<g clip-path="url(#clip)">
+ <circle cx="64" cy="64" r="59" fill="url(#base)"/>
+ <path d="M-5 66C15 12 51 18 75 43s34 19 62-10M-8 91c26-44 45-43 67-18s43 34 78-3" fill="none" stroke="url(#nebulaA)" stroke-width="13" opacity=".65" filter="url(#glow)"/>
+ <path d="M-8 45C23 80 37 100 66 87s41-36 75-12M8 120c18-34 39-48 58-36s32 27 60-4" fill="none" stroke="url(#nebulaB)" stroke-width="8" opacity=".72" filter="url(#glow)"/>
+ <path d="M6 72c23-30 41-35 58-19s33 23 58-7" fill="none" stroke="#c4a4ff" stroke-width="2.5" opacity=".7"/>
+ <circle cx="64" cy="64" r="21" fill="url(#core)" filter="url(#glow)"/>
+ <path d="M64 43c2 15 6 19 21 21-15 2-19 6-21 21-2-15-6-19-21-21 15-2 19-6 21-21Z" fill="#fff8e8" filter="url(#glow)"/>
+ <g fill="#fff"><circle cx="28" cy="32" r="1.5"/><circle cx="93" cy="28" r="1.2"/><circle cx="103" cy="77" r="1.4"/><circle cx="34" cy="91" r="1.1"/><circle cx="78" cy="105" r="1.3"/><circle cx="19" cy="66" r=".9"/><circle cx="82" cy="49" r=".8"/></g>
+</g>
+<circle cx="64" cy="64" r="59" fill="none" stroke="#a9a5ff" stroke-opacity=".55" stroke-width="1.5"/>
+</svg>
