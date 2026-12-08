@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id),O=a=>a.map(v=>[v,v]);
 const REP=[['','No repeat'],['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']];
 cloudKeys.push('dl_hist','dl_day');
-let hist=load('dl_hist',{}),lastDay=load('dl_day','');
+let hist=load('dl_hist',{}),lastDay=load('dl_day',''),prevActive=null;
 const evOn=d=>events.filter(e=>e.date===d).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
 const vis=x=>(!x.dueDate||x.dueDate<=key)&&(!x.done||x.doneOn===key);
 const evLine=e=>`<div class="listitem"><span><b>${esc(e.time||'All day')}</b> · ${esc(e.title)}</span><button type="button" class="secondary row-action" onclick="editEvent(${events.indexOf(e)})">Edit</button></div>`;
@@ -17,7 +17,19 @@ const st=document.createElement('style');st.textContent=`
 .chip.t{background:#e3eadc}.over{color:#a4503f}
 .money-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .money-tx-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-@media(max-width:700px){nav{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:50;margin:0;box-shadow:0 6px 24px #0004}.app{padding-bottom:100px}}`;
+nav{position:sticky;top:0;z-index:50;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px;background:rgba(250,246,240,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.app{padding-bottom:96px}
+@keyframes dlUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes dlPop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes dlFade{from{opacity:0}to{opacity:1}}
+#view.dl-enter>*{animation:dlUp .4s cubic-bezier(.2,.8,.2,1) both}
+#view.dl-enter>*:nth-child(2){animation-delay:.06s}#view.dl-enter>*:nth-child(3){animation-delay:.12s}#view.dl-enter>*:nth-child(4){animation-delay:.18s}#view.dl-enter>*:nth-child(n+5){animation-delay:.24s}
+.dlm{animation:dlFade .18s ease}.dlm>div{animation:dlPop .24s cubic-bezier(.2,.9,.3,1.1)}
+.card{transition:transform .2s ease,box-shadow .2s ease}.card:hover{transform:translateY(-2px)}
+button{transition:transform .12s ease,background-color .2s ease,opacity .2s ease}button:active{transform:scale(.96)}
+.task{transition:opacity .3s ease}.task.done{opacity:.6}
+.calday{transition:background-color .2s ease,transform .15s ease}.calday:active{transform:scale(.95)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}`;
 document.head.appendChild(st);
 
 function modal(title,fields,onSave,onDel){
@@ -92,7 +104,9 @@ Object.assign(window,{
  applyPlannerData(d){_ap(d);hist=load('dl_hist',{});lastDay=load('dl_day','')},
  render(){rollover();
   const map={Today:todayView,Week:weekView,Work:workView,Calendar:calendarView,Groceries:groceriesView,'Self-care':selfcareView,Fitness:fitnessView,Notebook:notebookView,Money:moneyView,Rules:rulesView};
-  $('view').innerHTML=(map[active]||todayView)();
+  const vw=$('view'),changed=active!==prevActive;prevActive=active;
+  vw.innerHTML=(map[active]||todayView)();
+  vw.classList.remove('dl-enter');if(changed){void vw.offsetWidth;vw.classList.add('dl-enter')}
   if(active==='Money'){const b=$('moneySaveButton');b&&b.addEventListener('click',addMoney);showSubscriptionReminders()}
   if(active==='Notebook'){$('notes').addEventListener('input',e=>{notes=e.target.value;save(store.notes,notes);$('noteStatus').textContent='Saved just now'});
    const ti=$('ideaTitle'),co=$('ideaContent');ti&&ti.addEventListener('input',e=>updateIdeaNote('title',e.target.value));co&&co.addEventListener('input',e=>updateIdeaNote('content',e.target.value))}
