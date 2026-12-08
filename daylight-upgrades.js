@@ -1,4 +1,4 @@
-/* Daylight upgrades v4. Loaded from index.html after the main script. */
+/* Daylight upgrades v5. Loaded from index.html after the main script. */
 (()=>{
 const $=id=>document.getElementById(id),O=a=>a.map(v=>[v,v]);
 const REP=[['','No repeat'],['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']];
@@ -162,28 +162,47 @@ FP.invoke=function(name,opts){
 
 /* 2. HUD look + chips */
 const st=document.createElement('style');st.textContent=`
-#dl-chat-panel{background:#0a0f1a!important;border-color:#1f3a52!important;color:#d9ecf7!important;box-shadow:0 18px 65px #000a,0 0 0 1px #3fd0ff22,0 0 40px #3fd0ff1c!important}
-.dl-chat-head{border-color:#16283a!important}.dl-chat-head strong{font:600 14px ui-sans-serif,system-ui!important;letter-spacing:.18em;text-transform:uppercase;color:#e8f7ff}.dl-chat-head small{color:#6fb8d6!important}
-.dl-chat-minimize,.dl-chat-close{color:#6fb8d6!important}
-.dl-chat-messages{background:#0a0f1a!important}
-.dl-chat-msg{background:#101b2b!important;color:#d9ecf7;border:1px solid #17304a;animation:dlUp .3s ease both}
-.dl-chat-msg.user{background:#123a52!important;border-color:#1d6f94;color:#fff}.dl-chat-msg.error{background:#2a1414!important;border-color:#6b2a2a}
-.dl-chat-compose{background:#0a0f1a!important;border-color:#16283a!important}
-.dl-chat-compose textarea,#dl-chat-engine{background:#0f1a2a!important;color:#d9ecf7!important;border-color:#1f3a52!important}
-.dl-chat-actions{flex-wrap:wrap}.dl-chat-actions button{background:#0f1a2a!important;color:#9fd8ef!important;border-color:#1f3a52!important}
-.dl-chat-actions button.primary,.dl-chat-actions button.on{background:#19b5e8!important;color:#04121c!important;border-color:#19b5e8!important}
-.dl-chat-proposal{background:#0f1a2a!important;border-color:#1d6f94!important;color:#d9ecf7}.dl-chat-proposal strong+div{display:none}
-.dl-chat-proposal button{background:#19b5e8!important;color:#04121c!important;border-color:#19b5e8!important}.dl-chat-proposal button.cancel{background:transparent!important;color:#9fd8ef!important;border-color:#1f3a52!important}
-.dl-chat-status{color:#6fb8d6!important}.dl-chat-msg-tools button{color:#6fb8d6!important}
-.dl-orb{box-shadow:0 0 0 1px #19b5e877,0 0 22px #19b5e866!important}.dl-state-listening .dl-orb-listener{border-color:#19b5e8!important}
-#dl-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;background:#0a0f1a}
-#dl-chips button{flex:none;border:1px solid #1f3a52;background:#0f1a2a;color:#9fd8ef;border-radius:999px;padding:6px 11px;font-size:11px}`;
+#dl-chat-panel{background:rgba(243,243,245,.84)!important;-webkit-backdrop-filter:blur(22px) saturate(1.1);backdrop-filter:blur(22px) saturate(1.1);border:1px solid rgba(255,255,255,.75)!important;color:#2a2c31!important;box-shadow:0 18px 60px rgba(40,42,50,.18)!important}
+.dl-chat-head{border-color:rgba(60,62,70,.08)!important}
+.dl-chat-head strong{font:500 18px Georgia,serif!important;color:#2a2c31}.dl-chat-head small{color:#7b7e86!important}
+.dl-chat-minimize,.dl-chat-close,.dl-chat-full{color:#6b6e76!important}
+.dl-chat-full{border:0;background:transparent;font-size:19px;padding:5px 8px;line-height:1;margin-left:auto}.dl-chat-full+.dl-chat-minimize{margin-left:0}
+.dl-chat-messages{background:transparent!important}
+.dl-chat-msg{background:rgba(255,255,255,.74)!important;color:#2a2c31;border:1px solid rgba(60,62,70,.07);animation:dlUp .3s ease both}
+.dl-chat-msg.user{background:#34373d!important;border-color:#34373d;color:#f6f6f7}.dl-chat-msg.error{background:#fbeeee!important;border-color:#ebcaca}
+.dl-chat-compose{background:rgba(255,255,255,.45)!important;border-color:rgba(60,62,70,.08)!important}
+.dl-chat-compose textarea,#dl-chat-engine{background:rgba(255,255,255,.82)!important;color:#2a2c31!important;border-color:rgba(60,62,70,.12)!important}
+.dl-chat-actions{flex-wrap:wrap}.dl-chat-actions button{background:rgba(255,255,255,.72)!important;color:#4a4d55!important;border-color:rgba(60,62,70,.12)!important}
+.dl-chat-actions button.primary,.dl-chat-actions button.on{background:#34373d!important;color:#fff!important;border-color:#34373d!important}
+.dl-chat-proposal{background:rgba(255,255,255,.85)!important;border-color:rgba(60,62,70,.14)!important;color:#2a2c31}.dl-chat-proposal strong+div{display:none}
+.dl-chat-proposal button{background:#34373d!important;color:#fff!important;border-color:#34373d!important}.dl-chat-proposal button.cancel{background:transparent!important;color:#4a4d55!important;border-color:rgba(60,62,70,.2)!important}
+.dl-chat-status{color:#7b7e86!important}.dl-chat-msg-tools button{color:#7b7e86!important}
+.dl-orb{box-shadow:0 6px 18px rgba(40,42,50,.25),inset 0 1px 2px #ffffff18!important}.dl-state-listening .dl-orb-listener{border-color:rgba(255,255,255,.6)!important}
+#dl-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;background:rgba(255,255,255,.45)}
+#dl-chips button{flex:none;border:1px solid rgba(60,62,70,.12);background:rgba(255,255,255,.75);color:#4a4d55;border-radius:999px;padding:6px 11px;font-size:11px}
+#dl-chat-panel.dl-full{inset:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;border-radius:0!important;padding-top:env(safe-area-inset-top)}
+.dl-full .dl-chat-head{padding:16px max(18px,calc((100% - 860px)/2))}
+.dl-full .dl-chat-messages{padding:22px max(16px,calc((100% - 860px)/2));gap:14px}
+.dl-full .dl-chat-msg{max-width:80%;font-size:15px;line-height:1.6;padding:12px 15px}
+.dl-full #dl-chips{padding:10px max(16px,calc((100% - 860px)/2)) 0}
+.dl-full .dl-chat-compose{padding:12px max(16px,calc((100% - 860px)/2)) calc(14px + env(safe-area-inset-bottom))}
+.dl-full .dl-chat-compose textarea{font-size:15px;min-height:64px;max-height:200px}
+.dl-full .dl-chat-proposal{max-width:80%}`;
 document.head.appendChild(st);
 document.querySelector('.dl-chat-head small').textContent='Online · at your service';
 const chips=[['☀️ Briefing','Give me my daily briefing.'],['📋 Plan my day','Plan my day with time blocks based on my tasks and events.'],['⚠️ Overdue','What is overdue or at risk, and what should I do first?'],['📈 My numbers','How did my business numbers look this week? Give me one insight and one action.'],['💬 Just chat','I want to chat for a bit. Ask me about my day.']];
 const row=document.createElement('div');row.id='dl-chips';
 chips.forEach(([l,p])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>{$('dl-chat-input').value=p;$('dl-chat-send').click()};row.appendChild(b)});
 document.querySelector('.dl-chat-compose').before(row);
+
+/* Full screen: only when you choose it; resets when the chat closes */
+const panel=$('dl-chat-panel'),fb=document.createElement('button');
+fb.type='button';fb.className='dl-chat-full';fb.textContent='⤢';fb.title='Full screen';fb.setAttribute('aria-label','Full screen');
+document.querySelector('.dl-chat-minimize').before(fb);
+const setFull=on=>{panel.classList.toggle('dl-full',on);fb.textContent=on?'⤡':'⤢';fb.title=on?'Exit full screen':'Full screen';box.scrollTop=box.scrollHeight};
+fb.onclick=()=>setFull(!panel.classList.contains('dl-full'));
+new MutationObserver(()=>{if(!panel.classList.contains('open'))setFull(false)}).observe(panel,{attributes:true,attributeFilter:['class']});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('dl-full')){e.stopPropagation();setFull(false)}},true);
 
 /* 3. Default to cloud AI (the laptop agent is not always on) */
 const eng=$('dl-chat-engine');eng.value=localStorage.getItem('dl_engine')||'cloud';eng.onchange=()=>localStorage.setItem('dl_engine',eng.value);
