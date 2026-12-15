@@ -2,11 +2,6 @@ name: Daylight QA
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [main, qa/full-app-integration]
-concurrency:
-  group: daylight-qa-${{ github.event.pull_request.head.ref || github.ref_name }}
-  cancel-in-progress: true
 jobs:
   qa:
     timeout-minutes: 12
