@@ -85,6 +85,7 @@ test('Money keypad entry, income-only categories, category management and 390px 
  await page.getByRole('button',{name:'0',exact:true}).tap();
  await page.getByRole('button',{name:'0',exact:true}).tap();
  await expect(page.locator('.money-amount-display strong')).toHaveText('100');
+ expect(await page.evaluate(()=>window.visualViewport?window.visualViewport.scale:1)).toBe(1);
  await page.getByRole('button',{name:/Food/}).click();
  await page.getByRole('button',{name:'Save',exact:true}).click();
  await expect(page.locator('#view')).toContainText('₹100');
@@ -113,8 +114,22 @@ test('Money keypad entry, income-only categories, category management and 390px 
  await page.getByRole('button',{name:'Add',exact:true}).click();
  const category=page.locator('.money-manage-category').filter({hasText:'QA temporary'});
  await expect(category).toBeVisible();
- await category.getByRole('button',{name:'Delete',exact:true}).click();
- await expect(page.locator('.money-manage-category').filter({hasText:'QA temporary'})).toHaveCount(0);
+ page.once('dialog',dialog=>dialog.accept('QA renamed'));
+ await category.getByRole('button',{name:'Rename',exact:true}).click();
+ const renamed=page.locator('.money-manage-category').filter({hasText:'QA renamed'});
+ await expect(renamed).toBeVisible();
+ page.once('dialog',dialog=>dialog.accept('QA subcategory'));
+ await renamed.getByRole('button',{name:/Add subcategory/}).click();
+ const sub=renamed.locator('.money-manage-sub').filter({hasText:'QA subcategory'});
+ await expect(sub).toBeVisible();
+ page.once('dialog',dialog=>dialog.accept('QA subcategory renamed'));
+ await sub.getByRole('button',{name:'Rename',exact:true}).click();
+ const renamedSub=renamed.locator('.money-manage-sub').filter({hasText:'QA subcategory renamed'});
+ await expect(renamedSub).toBeVisible();
+ await renamedSub.getByRole('button',{name:'Delete',exact:true}).click();
+ await expect(renamed.locator('.money-manage-sub').filter({hasText:'QA subcategory renamed'})).toHaveCount(0);
+ await renamed.getByRole('button',{name:'Delete',exact:true}).click();
+ await expect(page.locator('.money-manage-category').filter({hasText:'QA renamed'})).toHaveCount(0);
 
  await page.getByRole('button',{name:'Back to Money'}).click();
  await page.locator('.money-fab').click();
