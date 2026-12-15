@@ -112,9 +112,10 @@ test('Money keypad entry, income-only categories, category management and 390px 
 
  await page.getByRole('button',{name:'Back to Money'}).click();
  await page.locator('.money-fab').click();
- const fab=await page.locator('.money-fab').boundingBox();
  const fontSizes=await page.locator('#view input, #view textarea').evaluateAll(els=>els.map(el=>Number.parseFloat(getComputedStyle(el).fontSize)));
  expect(fontSizes.every(size=>size>=16)).toBe(true);
+ await page.locator('.money-sheet-head button').click();
+ const fab=await page.locator('.money-fab').boundingBox();
  const chat=await page.locator('#dl-chat-launcher').boundingBox();
  expect(fab).not.toBeNull();expect(chat).not.toBeNull();
  expect(Math.abs(fab.x-16)).toBeLessThanOrEqual(2);
@@ -143,7 +144,6 @@ test('local AI reports an offline Windows worker instead of waiting indefinitely
  await page.clock.install({time:new Date('2026-12-15T12:00:00.000Z')});
  const errors=await boot(page);
  await page.locator('#dl-chat-launcher').click();
- await page.locator('#dl-plus').click();
  await page.locator('#dl-chat-engine').selectOption('local');
  await page.locator('#dl-chat-input').fill('Hello local worker');
  await page.locator('#dl-chat-send').click();
