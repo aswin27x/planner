@@ -47,9 +47,11 @@ test('all planner tabs render and their primary buttons respond without browser 
    for(const subtab of ['Daily','Calendar','Stats','Accounts','Subscriptions']){
     await page.locator('.money-tabs').getByRole('button',{name:subtab,exact:true}).click();
     await expect(page.locator('#view')).toBeVisible();
+    if(subtab==='Accounts'){
+     await expect(page.locator('#view')).toContainText('Cash');
+     await expect(page.locator('#view')).toContainText('UPI');
+    }
    }
-   await expect(page.locator('#view')).toContainText('Cash');
-   await expect(page.locator('#view')).toContainText('UPI');
   }
   const primary=page.locator('#view button:visible').first();
   if(await primary.count())await primary.click();
