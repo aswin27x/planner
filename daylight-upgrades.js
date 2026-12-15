@@ -87,7 +87,7 @@ Object.assign(window,{
  todayView(){return _today().replace('<div class="today-topgrid">',agenda()+'<div class="today-topgrid">')},
  upcomingEvents(){const u=events.filter(e=>e.date>=key).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,4);
   return u.map(e=>`<div class="listitem"><span>${esc(e.title)}</span><span class="event-date">${new Date(e.date+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}${e.time?' · '+e.time:''}</span></div>`).join('')||'<p class="sub">No upcoming events.</p>'},
- notebookView(){return `<h2 class="sectiontitle">Notebook</h2><p class="sectiondesc">Quick thoughts first, longer ideas below.</p><section class="card"><div class="cardhead"><h3>Quick notes</h3><span class="pill">Auto-saves</span></div><textarea class="field note" id="notes" placeholder="Quick thoughts, reminders…">${esc(notes)}</textarea><div class="tiny" id="noteStatus" style="margin-top:8px">Saved</div></section><div style="margin-top:16px">${notesView()}</div>`},
+ notebookView(){return `<h2 class="sectiontitle">Notebook</h2><p class="sectiondesc">Quick thoughts and reminders. Use Notes for your saved ideas.</p><section class="card"><div class="cardhead"><h3>Quick notes</h3><span class="pill">Auto-saves</span></div><textarea class="field note" id="notes" placeholder="Quick thoughts, reminders…">${esc(notes)}</textarea><div class="tiny" id="noteStatus" style="margin-top:8px">Saved</div></section>`},
  moneyEditTransaction(i){const x=expenses[i];if(!x)return;
   modal('Edit transaction',[{k:'type',l:'Type',v:x.type,o:O(['Expense','Income'])},{k:'amount',l:'Amount (₹)',t:'number',v:x.amount},{k:'desc',l:'Description',v:x.desc||''},{k:'category',l:'Category',v:x.category||'',o:[['','Uncategorised'],...moneyCategories.map(c=>[c.name,c.name])]},{k:'date',l:'Date',t:'date',v:x.date||key},{k:'acc',l:'Account',v:x.accountId||'',o:[['','None'],...moneyAccounts.map(a=>[a.id,a.name])]}],
   r=>{const a=Number(r.amount);if(!(a>0)||!r.date)return false;const ac=moneyAccounts.find(z=>z.id===r.acc);Object.assign(x,{type:r.type,amount:a,desc:r.desc.trim(),category:r.category,date:r.date,accountId:r.acc||null,accountName:ac?ac.name:null});save(store.expenses,expenses);render()})},
@@ -97,13 +97,16 @@ Object.assign(window,{
  importData(){const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());if(!confirm('Replace everything with this backup?'))return;applyPlannerData(d);scheduleCloudSave();nav();render()}catch(e){alert('That is not a valid backup file.')}};i.click()},
  applyPlannerData(d){_ap(d);lastDay=load('dl_task_day','')},
  render(){if(typeof refreshDayContext==='function')refreshDayContext();rollover();
-  const map={Today:todayView,Week:weekView,Work:workView,Calendar:calendarView,Groceries:groceriesView,'Self-care':selfcareView,Fitness:fitnessView,Notebook:notebookView,Money:moneyView,Rules:rulesView};
+  const map={Today:todayView,Week:weekView,Work:workView,Calendar:calendarView,Groceries:groceriesView,'Self-care':selfcareView,Fitness:fitnessView,Notebook:notebookView,Notes:notesView,Money:moneyView,Rules:rulesView};
   const vw=$('view'),changed=active!==prevActive;prevActive=active;
   vw.innerHTML=(map[active]||todayView)();
   vw.classList.remove('dl-enter');if(changed){void vw.offsetWidth;vw.classList.add('dl-enter')}
   if(active==='Money'){const b=$('moneySaveButton');b&&b.addEventListener('click',addMoney);showSubscriptionReminders()}
-  if(active==='Notebook'){$('notes').addEventListener('input',e=>{notes=e.target.value;save(store.notes,notes);$('noteStatus').textContent='Saved just now'});
-   const ti=$('ideaTitle'),co=$('ideaContent');ti&&ti.addEventListener('input',e=>updateIdeaNote('title',e.target.value));co&&co.addEventListener('input',e=>updateIdeaNote('content',e.target.value))}
+  if(active==='Notebook')$('notes').addEventListener('input',e=>{notes=e.target.value;save(store.notes,notes);$('noteStatus').textContent='Saved just now'});
+  if(active==='Notes'){
+   vw.onclick=e=>{const button=e.target.closest('[data-note-action]');if(!button)return;const id=button.dataset.noteId;switch(button.dataset.noteAction){case 'new':createIdeaNote();break;case 'open':openIdeaNote(id);break;case 'back':selectedIdeaNoteId=null;render();break;case 'pin':toggleIdeaNotePin(id);break;case 'delete':if(confirm('Delete this note? This cannot be undone.')){ideaNotes=ideaNotes.filter(n=>n.id!==id);selectedIdeaNoteId=null;save('dl_idea_notes',ideaNotes);render()}break;}};
+   const ti=$('ideaTitle'),co=$('ideaContent');ti&&ti.addEventListener('input',e=>updateIdeaNote('title',e.target.value));co&&co.addEventListener('input',e=>updateIdeaNote('content',e.target.value));
+  }
   if(active==='Rules')$('customRules').innerHTML=rules.map(x=>`<div class="listitem">${esc(x)}</div>`).join('');
   if(active==='Week')weekEvents()}
 });
