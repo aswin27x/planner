@@ -155,6 +155,7 @@ test('local AI reports an offline Windows worker instead of waiting indefinitely
  await page.locator('#dl-chat-launcher').click();
  await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
  await expect(page.locator('#dl-chat-panel')).toBeVisible();
+ await page.locator('#dl-plus').click();
  await page.locator('#dl-chat-engine').selectOption('local');
  await page.locator('#dl-chat-input').fill('Hello local worker');
  await page.locator('#dl-chat-send').click();
