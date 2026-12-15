@@ -23,5 +23,5 @@ function monthTotals(transactions=[]){return transactions.reduce((a,x)=>{if(x.ty
 function categoryTotals(transactions=[],type='Expense'){const map=new Map();transactions.filter(x=>x.type===type).forEach(x=>map.set(x.category||'Uncategorised',(map.get(x.category||'Uncategorised')||0)+Number(x.amount||0)));return [...map].map(([name,total])=>({name,total})).sort((a,b)=>b.total-a.total)}
 function monthKey(date){const d=date instanceof Date?date:new Date(date);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 function addDays(date,delta){const [y,m,d]=date.split('-').map(Number),v=new Date(Date.UTC(y,m-1,d+delta,6));return v.toISOString().slice(0,10)}
-root.DaylightMoneyCore={evaluate,accountBalances,monthTotals,categoryTotals,monthKey,addDays};
+root.DaylightMoneyCore={evaluate,accountBalances,monthTotals,categoryTotals,monthKey,addDays};if(typeof module!=='undefined'&&module.exports)module.exports=root.DaylightMoneyCore;
 })(typeof window!=='undefined'?window:globalThis);
