@@ -100,6 +100,15 @@ test('Money keypad entry, income-only categories, category management and 390px 
  await page.locator('.money-fab').click();
  const keypad=page.locator('.money-keypad');
  await expect(keypad).toBeVisible();
+ await expect(keypad.locator('button')).toHaveCount(12);
+ for(const label of ['+','-','×','÷','=']) await expect(keypad.getByRole('button',{name:label,exact:true})).toHaveCount(0);
+ await page.locator('.money-sheet').evaluate(el=>{el.scrollTop=el.scrollHeight});
+ await expect(page.locator('.money-sheet-head')).toBeInViewport();
+ await page.locator('.money-sheet-head button').click();
+ await expect(page.locator('.money-sheet')).toHaveCount(0);
+ await page.locator('.money-fab').click();
+ const reopenedKeypad=page.locator('.money-keypad');
+ await expect(reopenedKeypad).toBeVisible();
  expect(await keypad.evaluate(el=>getComputedStyle(el).touchAction)).toBe('manipulation');
  expect(await keypad.locator('button').first().evaluate(el=>getComputedStyle(el).touchAction)).toBe('manipulation');
  expect(await keypad.evaluate(el=>getComputedStyle(el).userSelect)).toBe('none');
