@@ -1,0 +1,147 @@
+const {test,expect}=require('@playwright/test');
+
+const SUPABASE_MOCK=[
+"window.supabase={createClient:function(){",
+" const session={user:{id:'qa-user',email:'qa@example.test'},access_token:'qa-token'};",
+" return {",
+"  auth:{getSession:async()=>({data:{session},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null})},",
+"  from:function(table){",
+"   return {select(){return this},eq(){return this},maybeSingle:async()=>({data:null,error:null}),upsert:async()=>({error:null}),insert(){return {select(){return {single:async()=>({data:{id:'qa-job'},error:null})}}}},single:async()=>({data:{status:'pending',response:null,error:null,updated_at:new Date().toISOString()},error:null})};",
+"  },",
+"  channel:()=>({on(){return this},subscribe(){return this}}),removeChannel:async()=>{},",
+"  functions:{invoke:async()=>({data:{reply:'QA response',saved:true},error:null})}",
+" };",
+"}};"
+].join('\n');
+
+const baseSeed={
+ dl_tasks:[],dl_notes:'',dl_expenses:[],
+ dl_habits:Array.from({length:5},(_,i)=>({id:'ritual_'+i,t:'Ritual '+(i+1),done:false})),
+ dl_habit_history:{},dl_habit_day:'2026-12-15',dl_task_day:'2026-12-15',
+ dl_completion_by_date:{'2026-12-15':{tasks:[],habits:[]}},
+ dl_groceries:[],dl_events:[],dl_rules:[],dl_reflections:{},dl_weight:'79',
+ dl_money_accounts:[{id:'cash',name:'Cash',kind:'Cash',opening:0},{id:'upi',name:'UPI',kind:'UPI',opening:0}],
+ dl_money_categories:[{name:'Food',subs:['Groceries','Restaurants']},{name:'Transport',subs:['Petrol']}],
+ dl_subscriptions:[],dl_idea_notes:[]
+};
+
+async function boot(page,seed=baseSeed){
+ await page.route('**/@supabase/supabase-js@2*',route=>route.fulfill({status:200,contentType:'application/javascript',body:SUPABASE_MOCK}));
+ await page.addInitScript(data=>{for(const [key,value] of Object.entries(data))localStorage.setItem(key,JSON.stringify(value));},seed);
+ const errors=[];
+ page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())});
+ page.on('pageerror',error=>errors.push(error.message));
+ await page.goto('/');
+ await expect(page.locator('#appShell')).toBeVisible();
+ await expect(page.locator('#nav')).toBeVisible();
+ return errors;
+}
+
+test('all planner tabs render and their primary buttons respond without browser errors',async({page})=>{
+ const errors=await boot(page);
+ const tabs=['Today','Week','Work','Calendar','Groceries','Self-care','Fitness','Notebook','Notes','Money','Rules'];
+ for(const name of tabs){
+  await page.getByRole('button',{name,exact:true}).first().click();
+  await expect(page.locator('#view')).toBeVisible();
+  const primary=page.locator('#view button:visible').first();
+  if(await primary.count())await primary.click();
+  await page.keyboard.press('Escape');
+ }
+ expect(errors).toEqual([]);
+});
+
+test('Notes can be created, edited, pinned, unpinned and deleted',async({page})=>{
+ const errors=await boot(page);
+ await page.getByRole('button',{name:'Notes',exact:true}).click();
+ await page.getByRole('button',{name:/New idea/}).click();
+ await page.locator('#ideaTitle').fill('QA note');
+ await page.locator('#ideaContent').fill('First draft');
+ await page.getByRole('button',{name:'Pin note'}).click();
+ await expect(page.getByRole('button',{name:'Unpin note'})).toBeVisible();
+ await page.getByRole('button',{name:'← All notes'}).click();
+ await expect(page.getByText(/Pinned/)).toBeVisible();
+ await page.locator('[data-note-action="open"]').click();
+ await page.locator('#ideaContent').fill('Edited note content');
+ await expect(page.locator('#ideaSaveStatus')).toContainText('Saved just now');
+ await page.getByRole('button',{name:'Unpin note'}).click();
+ await expect(page.getByRole('button',{name:'Pin note'})).toBeVisible();
+ page.once('dialog',dialog=>dialog.accept());
+ await page.getByRole('button',{name:'Delete note'}).click();
+ await expect(page.getByText('Your ideas start here.')).toBeVisible();
+ expect(errors).toEqual([]);
+});
+
+test('Money keypad entry, income-only categories, category management and 390px layout',async({page})=>{
+ const errors=await boot(page);
+ await page.getByRole('button',{name:'Money',exact:true}).click();
+ await page.locator('.money-fab').click();
+ const keypad=page.locator('.money-keypad');
+ await expect(keypad).toBeVisible();
+ expect(await keypad.evaluate(el=>getComputedStyle(el).touchAction)).toBe('manipulation');
+ expect(await keypad.locator('button').first().evaluate(el=>getComputedStyle(el).touchAction)).toBe('manipulation');
+ await page.getByRole('button',{name:'1',exact:true}).tap();
+ await page.getByRole('button',{name:'0',exact:true}).tap();
+ await page.getByRole('button',{name:'0',exact:true}).tap();
+ await expect(page.locator('.money-amount-display strong')).toHaveText('100');
+ await page.getByRole('button',{name:/Food/}).click();
+ await page.getByRole('button',{name:'Save',exact:true}).click();
+ await expect(page.locator('#view')).toContainText('₹100');
+
+ await page.locator('.money-fab').click();
+ await page.getByRole('button',{name:'Income',exact:true}).click();
+ await expect(page.getByRole('button',{name:/Salary/})).toBeVisible();
+ await expect(page.getByRole('button',{name:/Food/})).toHaveCount(0);
+ await page.getByRole('button',{name:'5',exact:true}).tap();
+ await page.getByRole('button',{name:/Salary/}).click();
+ await page.getByRole('button',{name:'Save',exact:true}).click();
+
+ await page.getByRole('button',{name:'Stats',exact:true}).click();
+ await page.getByRole('button',{name:'Income',exact:true}).click();
+ await expect(page.locator('.money-legend')).toContainText('Salary');
+ await expect(page.locator('.money-legend')).not.toContainText('Food');
+
+ await page.getByRole('button',{name:'Manage categories'}).click();
+ await page.locator('#moneyNewCategoryName').fill('QA temporary');
+ await page.getByRole('button',{name:'Add',exact:true}).click();
+ const category=page.locator('.money-manage-category').filter({hasText:'QA temporary'});
+ await expect(category).toBeVisible();
+ await category.getByRole('button',{name:'Delete',exact:true}).click();
+ await expect(page.locator('.money-manage-category').filter({hasText:'QA temporary'})).toHaveCount(0);
+
+ await page.getByRole('button',{name:'Back to Money'}).click();
+ await page.locator('.money-fab').click();
+ const fab=await page.locator('.money-fab').boundingBox();
+ const chat=await page.locator('#dl-chat-launcher').boundingBox();
+ expect(fab).not.toBeNull();expect(chat).not.toBeNull();
+ expect(Math.abs(fab.x-16)).toBeLessThanOrEqual(2);
+ expect(fab.x+fab.width).toBeLessThan(chat.x);
+ expect(await page.evaluate(()=>window.visualViewport?window.visualViewport.scale:1)).toBe(1);
+ expect(errors).toEqual([]);
+});
+
+test('Today ritual progress rolls to zero at midnight IST',async({page})=>{
+ await page.clock.install({time:new Date('2026-12-14T18:29:59.000Z')});
+ const seed={...baseSeed,dl_habit_day:'2026-12-14',dl_task_day:'2026-12-14',
+  dl_habits:Array.from({length:5},(_,i)=>({id:'ritual_'+i,t:'Ritual '+(i+1),done:true})),
+  dl_completion_by_date:{'2026-12-14':{tasks:[],habits:Array.from({length:5},(_,i)=>'ritual_'+i)}}
+ };
+ const errors=await boot(page,seed);
+ await page.getByRole('button',{name:'Today',exact:true}).click();
+ await expect(page.locator('.ring strong')).toHaveText('100%');
+ await page.clock.fastForward(2000);
+ await expect(page.locator('.ring strong')).toHaveText('0%');
+ await expect(page.locator('.progressmeta')).toContainText('0 of 5');
+ expect(errors).toEqual([]);
+});
+
+test('local AI reports an offline Windows worker instead of waiting indefinitely',async({page})=>{
+ await page.clock.install({time:new Date('2026-12-15T12:00:00.000Z')});
+ const errors=await boot(page);
+ await page.locator('#dl-chat-launcher').click();
+ await page.locator('#dl-chat-engine').selectOption('local');
+ await page.locator('#dl-chat-input').fill('Hello local worker');
+ await page.locator('#dl-chat-send').click();
+ await page.clock.fastForward(32000);
+ await expect(page.locator('#dl-chat-messages')).toContainText('worker appears to be offline',{timeout:10000});
+ expect(errors).toEqual([]);
+});
