@@ -151,7 +151,7 @@ test('Money keypad entry, income-only categories, category management and 390px 
  await category.getByRole('button',{name:'Rename',exact:true}).click();
  const renamed=page.locator('.money-manage-category').filter({hasText:'QA renamed'});
  await expect(renamed).toBeVisible();
- await renamed.scrollIntoViewIfNeeded();
+ await renamed.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest'}));
  page.once('dialog',dialog=>dialog.accept('QA subcategory'));
  await renamed.getByRole('button',{name:/Add subcategory/}).click();
  const sub=renamed.locator('.money-manage-sub').filter({hasText:'QA subcategory'});
@@ -160,7 +160,7 @@ test('Money keypad entry, income-only categories, category management and 390px 
  await sub.getByRole('button',{name:'Rename',exact:true}).click();
  const renamedSub=renamed.locator('.money-manage-sub').filter({hasText:'QA subcategory renamed'});
  await expect(renamedSub).toBeVisible();
- await renamedSub.scrollIntoViewIfNeeded();
+ await renamedSub.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest'}));
  await renamedSub.getByRole('button',{name:'Delete',exact:true}).click();
  await expect(renamed.locator('.money-manage-sub').filter({hasText:'QA subcategory renamed'})).toHaveCount(0);
  await renamed.getByRole('button',{name:'Delete',exact:true}).click();
