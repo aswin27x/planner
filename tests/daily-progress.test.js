@@ -28,3 +28,16 @@ test('empty day is 0 percent and past-date tasks are excluded',()=>{
   assert.equal(empty.total,0);
   assert.equal(empty.percent,0);
 });
+
+test('five completed rituals are archived on day 1 and day 2 starts at zero percent',()=>{
+  const habits=Array.from({length:5},(_,i)=>({id:'ritual_'+i,done:true}));
+  const completionByDate={'2026-12-14':{tasks:[],habits:habits.map(h=>h.id)}};
+  const changed=require('../daily-progress').rolloverDay(habits,completionByDate,'2026-12-14','2026-12-15');
+  assert.equal(changed,true);
+  assert.deepEqual(completionByDate['2026-12-14'].habits,habits.map(h=>h.id));
+  assert.deepEqual(completionByDate['2026-12-15'],{tasks:[],habits:[]});
+  assert.ok(habits.every(h=>h.done===false));
+  const result=progress([],habits,completionByDate,'2026-12-15');
+  assert.equal(result.doneHabits,0);
+  assert.equal(result.percent,0);
+});
