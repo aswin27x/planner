@@ -94,10 +94,15 @@ test('Money keypad entry, income-only categories, category management and 390px 
  const errors=await boot(page);
  await page.getByRole('button',{name:'Money',exact:true}).click();
  await page.locator('.money-fab').click();
+ await page.locator('.money-sheet').getByRole('button',{name:'Manage categories'}).click();
+ await expect(page.locator('.money-manage')).toBeVisible();
+ await page.getByRole('button',{name:'Back to Money'}).click();
+ await page.locator('.money-fab').click();
  const keypad=page.locator('.money-keypad');
  await expect(keypad).toBeVisible();
  expect(await keypad.evaluate(el=>getComputedStyle(el).touchAction)).toBe('manipulation');
  expect(await keypad.locator('button').first().evaluate(el=>getComputedStyle(el).touchAction)).toBe('manipulation');
+ expect(await keypad.evaluate(el=>getComputedStyle(el).userSelect)).toBe('none');
  await page.getByRole('button',{name:'1',exact:true}).tap();
  await page.getByRole('button',{name:'0',exact:true}).tap();
  await page.getByRole('button',{name:'0',exact:true}).tap();
@@ -119,6 +124,7 @@ test('Money keypad entry, income-only categories, category management and 390px 
  await expect(page.locator('.money-category-grid').getByRole('button',{name:/Food/})).toHaveCount(0);
  await page.getByRole('button',{name:'5',exact:true}).tap();
  await page.getByRole('button',{name:/Salary/}).click();
+ await page.locator('.money-sheet').evaluate(el=>{el.scrollTop=el.scrollHeight});
  await page.getByRole('button',{name:'Save',exact:true}).click();
 
  await page.locator('.money-tabs').getByRole('button',{name:'Daily',exact:true}).click();
