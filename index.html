@@ -103,6 +103,53 @@ input,textarea{font-size:16px!important}select{font-size:max(16px,1em)!important
 .money-toggle button{border:0;border-radius:8px;background:transparent;color:var(--muted);padding:6px 9px;font-size:10px}
 .money-toggle button.active{background:var(--ink);color:var(--paper)}
 
+
+/* Money Manager: responsive containment */
+#view{min-width:0;max-width:100%;overflow-x:hidden}
+.money-app,.money-overview,.money-insights{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.money-app,.money-app *{box-sizing:border-box}
+.money-tabs{display:flex;flex-wrap:nowrap;gap:5px;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;white-space:nowrap;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.money-tabs::-webkit-scrollbar{display:none}
+.money-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0}
+.money-summary>div{min-width:0}
+.money-summary b{display:block;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.money-insight-card,.money-overview-section,.money-overview-hero{min-width:0;max-width:100%}
+.money-insight-row{grid-template-columns:minmax(0,1fr) minmax(36px,1.5fr) auto;min-width:0}
+.money-insight-row>span{min-width:0;overflow-wrap:anywhere}
+.money-insight-row>b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.money-trend-chart{width:100%;min-width:0;overflow:hidden}
+.money-sheet-backdrop{overflow-y:auto;overscroll-behavior:contain}
+.money-sheet{width:min(100%,560px);max-width:100%;max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
+.money-keypad button{touch-action:manipulation}
+@media(max-width:600px){
+ .money-app{min-width:0;overflow-x:hidden}
+ .money-top{min-width:0;gap:10px}
+ .money-month-nav{max-width:100%}
+ .money-summary{width:100%;gap:6px}
+ .money-summary>div{padding:8px 5px;min-width:0}
+ .money-summary small{font-size:10px}
+ .money-summary b{font-size:clamp(10px,3.1vw,13px)}
+ .money-tabs{padding:2px 0 8px;margin:0;scroll-snap-type:x proximity}
+ .money-tabs button{flex:0 0 auto;scroll-snap-align:start}
+ .money-overview-hero,.money-overview-section,.money-insight-card{border-radius:14px;padding:13px}
+ .money-quick-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .money-quick-actions button{min-width:0;padding:10px 3px}
+ .money-quick-actions button small{font-size:10px}
+ .money-mini-accounts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .money-insight-row{grid-template-columns:minmax(54px,.9fr) minmax(25px,1.4fr) auto;gap:6px;font-size:10px}
+ .money-insight-row>b{font-size:10px}
+ .money-trend-chart{height:145px;gap:4px;padding-left:0;padding-right:0}
+ .money-trend-col i{width:min(17px,80%)}
+ .money-sheet-backdrop{align-items:flex-end;padding:8px}
+ .money-sheet{border-radius:18px 18px 12px 12px;padding:14px}
+ .money-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:360px){
+ .money-insight-row{grid-template-columns:48px minmax(20px,1fr) auto;gap:4px}
+ .money-insight-row>b{font-size:9px}
+ .money-summary{gap:4px}
+}
+
 </style></head>
 <body>
 <section id="authPanel" style="display:none;min-height:100vh;place-items:center;padding:22px;background:var(--bg)">
@@ -411,6 +458,20 @@ function moneyOpenSheet(type='Expense',date=key){moneySheetOpen=true;moneyEntryT
 function moneyOpenEdit(i){const x=expenses[i];if(!x)return;moneyOpenSheet(x.type,x.date||key);moneyEditId=x.id;moneyAmountExpr=String(x.amount);moneySelectedCategory=x.category||'';moneySelectedSub=x.subcategory||'';moneySelectedAccount=x.accountId||x.fromAccountId||moneySelectedAccount;moneyTransferTo=x.toAccountId||moneyAccounts.find(a=>a.id!==moneySelectedAccount)?.id||'';moneyEntryNote=x.desc||'';render()}
 function moneyKey(v){moneyAmountExpr=window.DaylightMoneyCore.appendKey(moneyAmountExpr,v);render()}
 function moneyKeyResult(){try{moneyAmountExpr=String(window.DaylightMoneyCore.evaluate(moneyAmountExpr))}catch(e){moneyAmountExpr=''}render()}
+function moneyHandleKeyboard(e){
+ if(!moneySheetOpen||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
+ const target=e.target,tag=target?.tagName?.toLowerCase();
+ if(target?.isContentEditable||['input','textarea','select'].includes(tag))return;
+ let key=null;
+ if(/^[0-9.]$/.test(e.key))key=e.key;
+ else if(['+','-','/','*'].includes(e.key))key=e.key;
+ else if(e.key==='Backspace')key='⌫';
+ else if(e.key==='Enter'||e.key==='='){e.preventDefault();moneyKeyResult();return}
+ else if(e.key==='Escape'){e.preventDefault();moneySheetOpen=false;render();return}
+ if(key!==null){e.preventDefault();moneyKey(key)}
+}
+if(!window.__daylightMoneyKeyboardBound){document.addEventListener('keydown',moneyHandleKeyboard);window.__daylightMoneyKeyboardBound=true}
+
 function moneyDonutPick(e){const r=e.currentTarget.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;let angle=(Math.atan2(dy,dx)*180/Math.PI+90+360)%360;const rows=window.DaylightMoneyCore.categoryTotals(expenses.filter(x=>(x.date||'').slice(0,7)===moneyMonth),moneyStatsType),total=rows.reduce((a,x)=>a+x.total,0);for(const row of rows){angle-=total?row.total/total*360:360;if(angle<0){moneyStatsCategory=row.name;render();return}}}
 function moneyChooseCategory(i){const cats=moneySortedCategories();moneySelectedCategory=cats[i]?.name||'';moneySelectedSub='';render()}
 function moneyChooseSub(i){const subs=moneyCategories.find(c=>c.name===moneySelectedCategory)?.subs||[];moneySelectedSub=subs[i]||'';render()}
