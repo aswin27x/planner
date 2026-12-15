@@ -88,6 +88,12 @@ test('Money keypad entry, income-only categories, category management and 390px 
  await page.getByRole('button',{name:/Food/}).click();
  await page.getByRole('button',{name:'Save',exact:true}).click();
  await expect(page.locator('#view')).toContainText('₹100');
+ await page.getByRole('button',{name:'Manage categories'}).click();
+ page.once('dialog',dialog=>dialog.accept(''));
+ await page.locator('.money-manage-category').filter({hasText:'Food'}).getByRole('button',{name:'Delete',exact:true}).click();
+ await expect(page.locator('#view')).toContainText('Uncategorised');
+ await expect(page.locator('#view')).toContainText('₹100');
+ await page.getByRole('button',{name:'Back to Money'}).click();
 
  await page.locator('.money-fab').click();
  await page.getByRole('button',{name:'Income',exact:true}).click();
@@ -129,13 +135,16 @@ test('Today ritual progress rolls to zero at midnight IST',async({page})=>{
  await page.clock.install({time:new Date('2026-12-14T18:29:59.000Z')});
  const seed={...baseSeed,dl_habit_day:'2026-12-14',dl_task_day:'2026-12-14',
   dl_habits:Array.from({length:5},(_,i)=>({id:'ritual_'+i,t:'Ritual '+(i+1),done:true})),
-  dl_completion_by_date:{'2026-12-14':{tasks:[],habits:Array.from({length:5},(_,i)=>'ritual_'+i)}}
+  dl_completion_by_date:{'2026-12-14':{tasks:[],habits:Array.from({length:5},(_,i)=>'ritual_'+i)},'2026-12-15':{tasks:[],habits:Array.from({length:5},(_,i)=>'ritual_'+i)}}
  };
  const errors=await boot(page,seed);
  await page.getByRole('button',{name:'Today',exact:true}).click();
  await expect(page.locator('.ring strong')).toHaveText('100%');
- await page.clock.fastForward(2000);
+ await page.clock.runFor(2000);
  await expect(page.locator('.ring strong')).toHaveText('0%');
+ const history=await page.evaluate(()=>JSON.parse(localStorage.getItem('dl_completion_by_date')));
+ expect(history['2026-12-14'].habits).toHaveLength(5);
+ expect(history['2026-12-15'].habits).toEqual([]);
  await expect(page.locator('.progressmeta')).toContainText('0 / 5 rituals completed');
  expect(errors).toEqual([]);
 });
