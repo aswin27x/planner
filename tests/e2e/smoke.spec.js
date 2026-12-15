@@ -44,9 +44,19 @@ test('all planner tabs render and their primary buttons respond without browser 
   await page.getByRole('button',{name,exact:true}).first().click();
   await expect(page.locator('#view')).toBeVisible();
   if(name==='Money'){
-   for(const subtab of ['Daily','Calendar','Stats','Accounts','Subscriptions']){
+   for(const subtab of ['Overview','Daily','Insights','Calendar','Accounts','Subscriptions']){
     await page.locator('.money-tabs').getByRole('button',{name:subtab,exact:true}).click();
     await expect(page.locator('#view')).toBeVisible();
+    if(subtab==='Overview'){
+     await expect(page.locator('.money-overview-hero')).toBeVisible();
+     await expect(page.locator('.money-quick-actions button')).toHaveCount(3);
+     await expect(page.locator('.money-mini-accounts')).toContainText('Cash');
+     await expect(page.locator('.money-mini-accounts')).toContainText('UPI');
+    }
+    if(subtab==='Insights'){
+     await expect(page.locator('.money-insights')).toBeVisible();
+     await expect(page.locator('.money-trend-chart')).toBeVisible();
+    }
     if(subtab==='Calendar'){
      const maroon=await page.locator('.money-cal-day:not(.today) b').first().evaluate(el=>getComputedStyle(el).color);
      const todayNumber=page.locator('.money-cal-day.today b');
@@ -93,6 +103,10 @@ test('Notes can be created, edited, pinned, unpinned and deleted',async({page})=
 test('Money keypad entry, income-only categories, category management and 390px layout',async({page})=>{
  const errors=await boot(page);
  await page.getByRole('button',{name:'Money',exact:true}).click();
+ await expect(page.locator('.money-overview')).toBeVisible();
+ await page.locator('.money-quick-actions button').nth(0).click();
+ await expect(page.locator('.money-sheet')).toBeVisible();
+ await page.locator('.money-sheet-head button').click();
  await page.locator('.money-fab').click();
  await page.locator('.money-sheet').getByRole('button',{name:'Manage categories'}).click();
  await expect(page.locator('.money-manage')).toBeVisible();
@@ -137,7 +151,7 @@ test('Money keypad entry, income-only categories, category management and 390px 
  await expect(page.locator('.money-subcategories')).toHaveCount(0);
  await page.locator('.money-sheet-head button').click();
 
- await page.getByRole('button',{name:'Stats',exact:true}).click();
+ await page.getByRole('button',{name:'Insights',exact:true}).click();
  await page.getByRole('button',{name:'Income',exact:true}).click();
  await expect(page.locator('.money-legend')).toContainText('Salary');
  await expect(page.locator('.money-legend')).not.toContainText('Food');
