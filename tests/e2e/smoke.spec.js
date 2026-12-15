@@ -45,6 +45,8 @@ test('all planner tabs render and their primary buttons respond without browser 
   await expect(page.locator('#view')).toBeVisible();
   const primary=page.locator('#view button:visible').first();
   if(await primary.count())await primary.click();
+  const modalCancel=page.locator('.dlm #m_x');if(await modalCancel.count())await modalCancel.click();
+  const sheetClose=page.locator('.money-sheet-head button');if(await sheetClose.count())await sheetClose.click();
   await page.keyboard.press('Escape');
  }
  expect(errors).toEqual([]);
@@ -130,7 +132,7 @@ test('Today ritual progress rolls to zero at midnight IST',async({page})=>{
  await expect(page.locator('.ring strong')).toHaveText('100%');
  await page.clock.fastForward(2000);
  await expect(page.locator('.ring strong')).toHaveText('0%');
- await expect(page.locator('.progressmeta')).toContainText('0 of 5');
+ await expect(page.locator('.progressmeta')).toContainText('0 / 5 rituals completed');
  expect(errors).toEqual([]);
 });
 
