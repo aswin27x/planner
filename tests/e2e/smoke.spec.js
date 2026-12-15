@@ -47,6 +47,13 @@ test('all planner tabs render and their primary buttons respond without browser 
    for(const subtab of ['Daily','Calendar','Stats','Accounts','Subscriptions']){
     await page.locator('.money-tabs').getByRole('button',{name:subtab,exact:true}).click();
     await expect(page.locator('#view')).toBeVisible();
+    if(subtab==='Calendar'){
+     const maroon=await page.locator('.money-cal-day:not(.today) b').first().evaluate(el=>getComputedStyle(el).color);
+     const todayNumber=page.locator('.money-cal-day.today b');
+     expect(maroon).toBe('rgb(107, 45, 45)');
+     await expect(todayNumber).toHaveCount(1);
+     expect(await todayNumber.evaluate(el=>getComputedStyle(el).color)).not.toBe(maroon);
+    }
     if(subtab==='Accounts'){
      await expect(page.locator('#view')).toContainText('Cash');
      await expect(page.locator('#view')).toContainText('UPI');
