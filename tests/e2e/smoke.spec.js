@@ -91,9 +91,9 @@ test('Money keypad entry, income-only categories, category management and 390px 
  await page.getByRole('button',{name:'Manage categories'}).click();
  page.once('dialog',dialog=>dialog.accept(''));
  await page.locator('.money-manage-category').filter({hasText:'Food'}).getByRole('button',{name:'Delete',exact:true}).click();
+ await page.getByRole('button',{name:'Back to Money'}).click();
  await expect(page.locator('#view')).toContainText('Uncategorised');
  await expect(page.locator('#view')).toContainText('₹100');
- await page.getByRole('button',{name:'Back to Money'}).click();
 
  await page.locator('.money-fab').click();
  await page.getByRole('button',{name:'Income',exact:true}).click();
