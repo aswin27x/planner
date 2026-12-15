@@ -192,14 +192,13 @@ test('Today ritual progress rolls to zero at midnight IST',async({page})=>{
 });
 
 test('local AI reports an offline Windows worker instead of waiting indefinitely',async({page})=>{
- await page.clock.install({time:new Date('2026-12-15T12:00:00.000Z')});
  const errors=await boot(page);
  await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
  await page.locator('#dl-chat-engine').evaluate(el=>{el.value='local';el.dispatchEvent(new Event('change',{bubbles:true}))});
  await page.locator('#dl-chat-input').evaluate(el=>{el.value='Hello local worker';el.dispatchEvent(new Event('input',{bubbles:true}))});
  await page.locator('#dl-chat-send').evaluate(el=>el.click());
  await expect(page.locator('#dl-chat-status')).toContainText('Waiting for your laptop');
- await page.clock.runFor(32000);
+ await page.waitForTimeout(32000);
  await expect(page.locator('#dl-chat-messages')).toContainText('worker appears to be offline',{timeout:10000});
  expect(errors).toEqual([]);
 });
