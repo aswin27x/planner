@@ -46,7 +46,7 @@ const taskFields=t=>[{k:'t',l:'Task',v:t.t},{k:'d',l:'Due date',t:'date',v:t.due
 const taskApply=(t,r)=>{if(!r.t.trim())return false;if(r.r&&!r.d)r.d=key;Object.assign(t,{t:r.t.trim(),dueDate:r.d,cat:r.c,priority:r.p,repeat:r.r})};
 
 function rollover(){
- const oldDay=/^\\d{4}-\\d{2}-\\d{2}$/.test(lastDay)&&lastDay!==key?lastDay:(/^\\d{4}-\\d{2}-\\d{2}$/.test(habitDay)&&habitDay!==key?habitDay:'');
+ const oldDay=/^\d{4}-\d{2}-\d{2}$/.test(lastDay)&&lastDay!==key?lastDay:(/^\d{4}-\d{2}-\d{2}$/.test(habitDay)&&habitDay!==key?habitDay:'');
  if(lastDay===key&&habitDay===key)return;
  if(oldDay){
   window.DaylightDailyProgress.rolloverDay(habits,completionByDate,oldDay,key);
