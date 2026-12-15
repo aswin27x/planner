@@ -141,7 +141,8 @@ test('local AI reports an offline Windows worker instead of waiting indefinitely
  await page.locator('#dl-chat-engine').selectOption('local');
  await page.locator('#dl-chat-input').fill('Hello local worker');
  await page.locator('#dl-chat-send').click();
- await page.clock.fastForward(32000);
+ await expect(page.locator('#dl-chat-status')).toContainText('Waiting for your laptop');
+ await page.clock.runFor(32000);
  await expect(page.locator('#dl-chat-messages')).toContainText('worker appears to be offline',{timeout:10000});
  expect(errors).toEqual([]);
 });
