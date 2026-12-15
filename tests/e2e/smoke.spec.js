@@ -151,7 +151,7 @@ test('Money keypad entry, income-only categories, category management and 390px 
  await category.getByRole('button',{name:'Rename',exact:true}).click();
  const renamed=page.locator('.money-manage-category').filter({hasText:'QA renamed'});
  await expect(renamed).toBeVisible();
- await renamed.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest'}));
+ await renamed.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
  page.once('dialog',dialog=>dialog.accept('QA subcategory'));
  await renamed.getByRole('button',{name:/Add subcategory/}).click();
  const sub=renamed.locator('.money-manage-sub').filter({hasText:'QA subcategory'});
