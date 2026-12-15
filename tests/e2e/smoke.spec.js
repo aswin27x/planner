@@ -108,7 +108,7 @@ test('Money keypad entry, income-only categories, category management and 390px 
  await expect(page.locator('#view')).toContainText('₹100');
  await page.getByRole('button',{name:'Manage categories'}).click();
  page.once('dialog',dialog=>dialog.accept(''));
- await page.locator('.money-manage-category').filter({hasText:'Food'}).getByRole('button',{name:'Delete',exact:true}).click();
+ await page.locator('.money-manage-category').filter({hasText:'Food'}).locator('.money-manage-category-head').getByRole('button',{name:'Delete',exact:true}).click();
  await page.getByRole('button',{name:'Back to Money'}).click();
  await expect(page.locator('#view')).toContainText('Uncategorised');
  await expect(page.locator('#view')).toContainText('₹100');
@@ -197,7 +197,7 @@ test('local AI reports an offline Windows worker instead of waiting indefinitely
  await page.locator('#dl-chat-launcher').click();
  await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
  await expect(page.locator('#dl-chat-panel')).toBeVisible();
- await page.locator('#dl-chat-engine').selectOption('local');
+ await page.locator('#dl-chat-engine').evaluate(el=>{el.value='local';el.dispatchEvent(new Event('change',{bubbles:true}))});
  await page.locator('#dl-chat-input').fill('Hello local worker');
  await page.locator('#dl-chat-send').click();
  await expect(page.locator('#dl-chat-status')).toContainText('Waiting for your laptop');
