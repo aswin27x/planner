@@ -270,18 +270,20 @@
     if(insertError)throw new Error('Could not queue this message: '+insertError.message);
     setStatus('Waiting for your laptop’s local AI…');
     const started=Date.now();
-    while(Date.now()-started<300000){
-      await new Promise(resolve=>setTimeout(resolve,2000));
+    let sawProcessing=false;
+    while(Date.now()-started<180000){
+      await new Promise(resolve=>setTimeout(resolve,1500));
       const {data:current,error:readError}=await cloudClient
         .from('daylight_local_jobs')
-        .select('status,response,error')
+        .select('status,response,error,updated_at')
         .eq('id',job.id).eq('user_id',session.user.id).single();
       if(readError)throw new Error('Could not check the local AI job: '+readError.message);
       if(current.status==='completed'&&current.response)return current.response;
       if(current.status==='failed')throw new Error(current.error||'The laptop agent could not answer.');
-      if(current.status==='processing')setStatus('Your laptop is thinking…');
+      if(current.status==='processing'){sawProcessing=true;setStatus('Your laptop is thinking…');const touched=Date.parse(current.updated_at||'');if(Number.isFinite(touched)&&Date.now()-touched>180000)throw new Error('The local AI worker stopped responding while processing. Restart Ollama and the Daylight local agent on your Windows laptop, then send your message again.');}
+      if(current.status==='pending'&&Date.now()-started>30000)throw new Error('Your local AI worker appears to be offline. Start Ollama and run daylight-local-agent.ps1 on your Windows laptop. This message remains queued; send it again after the worker is online.');
     }
-    throw new Error('Your laptop did not respond within 5 minutes. Make sure the Daylight local agent is running.');
+    throw new Error(sawProcessing?'The local AI worker did not finish within 3 minutes. Check Ollama on your Windows laptop.':'Your local AI worker appears to be offline. Start Ollama and run daylight-local-agent.ps1 on your Windows laptop.');
   }
   async function send(){
     const input=$('dl-chat-input'),message=input.value.trim();if(!message)return;
@@ -311,7 +313,7 @@
       setStatus('Ready · '+(engine==='local'?'Local AI':'Cloud AI'));setOrbState('speaking');setTimeout(()=>setOrbState('idle'),1600);
     }catch(error){
       pending.classList.add('error');pending.textContent=engine==='local'?'Local AI connection failed: '+error.message:error.message;
-      setStatus(engine==='local'?'Check Ollama and its browser-origin permission.':'Gemini free service unavailable. No paid fallback is enabled.');setOrbState('idle');
+      setStatus(engine==='local'?error.message:'Gemini free service unavailable. No paid fallback is enabled.');setOrbState('idle');
     }
     finally{$('dl-chat-send').disabled=false}
   }
