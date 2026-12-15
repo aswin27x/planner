@@ -4,8 +4,12 @@ on:
     branches: [main]
   push:
     branches: [main, qa/full-app-integration]
+concurrency:
+  group: daylight-qa-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
 jobs:
   qa:
+    timeout-minutes: 12
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
