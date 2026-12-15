@@ -16,6 +16,22 @@
   function msUntilNextIndiaMidnight(instant=new Date()){
     return Math.max(1,nextIndiaMidnight(instant).getTime()-instant.getTime());
   }
+  function rolloverDay(habits=[],completionByDate={},oldDate,newDate){
+    if(!oldDate||!newDate||oldDate===newDate)return false;
+    const ensure=date=>{
+      if(!completionByDate[date]||typeof completionByDate[date]!=='object')completionByDate[date]={tasks:[],habits:[]};
+      if(!Array.isArray(completionByDate[date].tasks))completionByDate[date].tasks=[];
+      if(!Array.isArray(completionByDate[date].habits))completionByDate[date].habits=[];
+      return completionByDate[date];
+    };
+    const finished=ensure(oldDate);
+    habits.forEach(habit=>{
+      if(habit&&habit.id&&habit.done&&!finished.habits.includes(habit.id))finished.habits.push(habit.id);
+      if(habit)habit.done=false;
+    });
+    completionByDate[newDate]={tasks:[],habits:[]};
+    return true;
+  }
   function progress(tasks=[],habits=[],completionByDate={},dateKey=indiaDateKey()){
     const record=completionByDate&&completionByDate[dateKey]||{};
     const doneTasksSet=new Set(Array.isArray(record.tasks)?record.tasks:[]);
@@ -26,5 +42,5 @@
     const totalTasks=scheduledTasks.length,totalHabits=habits.length,total=totalTasks+totalHabits,done=doneTasks+doneHabits;
     return {dateKey,totalTasks,totalHabits,total,doneTasks,doneHabits,done,percent:total?Math.round(done/total*100):0};
   }
-  return {indiaDateKey,nextIndiaMidnight,msUntilNextIndiaMidnight,progress};
+  return {indiaDateKey,nextIndiaMidnight,msUntilNextIndiaMidnight,rolloverDay,progress};
 });
