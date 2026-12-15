@@ -114,6 +114,16 @@ test('Money keypad entry, income-only categories, category management and 390px 
  await page.getByRole('button',{name:/Salary/}).click();
  await page.getByRole('button',{name:'Save',exact:true}).click();
 
+ await page.locator('.money-tabs').getByRole('button',{name:'Daily',exact:true}).click();
+ await page.locator('.money-tools select').nth(0).selectOption('Income');
+ const incomeOptions=await page.locator('.money-tools select').nth(1).locator('option').allTextContents();
+ expect(incomeOptions).toContain('Salary');expect(incomeOptions).not.toContain('Food');
+ await page.locator('.money-fab').click();
+ await page.getByRole('button',{name:'Transfer',exact:true}).click();
+ await expect(page.locator('.money-category-grid')).toHaveCount(0);
+ await expect(page.locator('.money-subcategories')).toHaveCount(0);
+ await page.locator('.money-sheet-head button').click();
+
  await page.getByRole('button',{name:'Stats',exact:true}).click();
  await page.getByRole('button',{name:'Income',exact:true}).click();
  await expect(page.locator('.money-legend')).toContainText('Salary');
