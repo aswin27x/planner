@@ -176,6 +176,7 @@
   function migrationKey(userId){return 'dl_ai_conversations_migrated_'+userId}
   function conversationTitle(items){const first=items.find(m=>m?.role==='user'&&typeof m.content==='string')?.content||'Daylight conversation';return first.trim().slice(0,80)||'Daylight conversation'}
   async function saveConversation(userId,items){
+    try{
     const messages=items.slice(-50),id=localStorage.getItem(conversationIdKey(userId));
     if(id){
       const updated=await cloudClient.from('daylight_ai_conversations').update({title:conversationTitle(messages),messages,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',userId).select('id').maybeSingle();
@@ -187,6 +188,7 @@
     if(inserted.error){console.error('Daylight conversation save failed:',inserted.error);setStatus('Chat not saved');return false}
     if(inserted.data?.id)localStorage.setItem(conversationIdKey(userId),inserted.data.id);
     return !!inserted.data?.id;
+    }catch(error){console.error('Daylight conversation save failed:',error);setStatus('Chat not saved');return false}
   }
   async function loadConversations(userId){
     const local=getHistory(userId);
