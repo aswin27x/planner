@@ -9,7 +9,7 @@ const SUPABASE_MOCK=[
 "   return {select(){return this},eq(){return this},maybeSingle:async()=>({data:null,error:null}),upsert:async()=>({error:null}),insert(){return {select(){return {single:async()=>({data:{id:'qa-job'},error:null})}}}},single:async()=>({data:{status:'pending',response:null,error:null,updated_at:new Date().toISOString()},error:null})};",
 "  },",
 "  channel:()=>({on(){return this},subscribe(){return this}}),removeChannel:async()=>{},",
-"  functions:{invoke:async()=>({data:{reply:'QA response',saved:true},error:null})}",
+"  functions:{invoke:async(_name,args)=>{const body=args?.body||{};if(body.confirmAction)return {data:{reply:body.confirmAction.type==='save_memory'?'Saved to Daylight memory.':'Removed that saved memory from Daylight.',saved:true},error:null};if(body.message?.toLowerCase().includes('remember'))return {data:{reply:'Please review this memory.',actionProposal:{type:'save_memory',content:'Prefers concise daily planning.',label:'Save this to Daylight memory'}},error:null};return {data:{reply:'QA response'},error:null}}}",
 " };",
 "}};"
 ].join('\n');
@@ -213,15 +213,16 @@ test('Today ritual progress rolls to zero at midnight IST',async({page})=>{
  expect(errors).toEqual([]);
 });
 
-test('local AI reports an offline Windows worker instead of waiting indefinitely',async({page})=>{
+test('Daylight AI offers explicit confirmation before saving a memory',async({page})=>{
  const errors=await boot(page);
  await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
- await page.locator('#dl-chat-engine').evaluate(el=>{el.value='local';el.dispatchEvent(new Event('change',{bubbles:true}))});
- await page.locator('#dl-chat-input').evaluate(el=>{el.value='Hello local worker';el.dispatchEvent(new Event('input',{bubbles:true}))});
- await page.locator('#dl-chat-send').evaluate(el=>el.click());
- await expect(page.locator('#dl-chat-status')).toContainText('Waiting for your laptop');
- await page.waitForTimeout(32000);
- await expect(page.locator('#dl-chat-messages')).toContainText('worker appears to be offline',{timeout:10000});
+ await expect(page.locator('#dl-chat-engine')).toHaveCount(0);
+ await page.locator('#dl-chat-input').fill('Please remember that I prefer concise daily planning.');
+ await page.locator('#dl-chat-send').click();
+ await expect(page.locator('.dl-chat-proposal')).toContainText('Prefers concise daily planning.');
+ await page.getByRole('button',{name:'Confirm & save'}).click();
+ await expect(page.locator('#dl-chat-messages')).toContainText('Saved to Daylight memory.');
+ await expect(page.locator('#dl-chat-status')).toContainText('Saved');
  expect(errors).toEqual([]);
 });
 
