@@ -50,7 +50,13 @@
   .dl-chat-row.user{align-self:flex-end;align-items:flex-end}
   .dl-chat-msg{position:static!important;display:block;flex:0 0 auto;width:auto;max-width:88%;height:auto!important;min-height:0;margin:0!important;padding:10px 12px;border-radius:15px;background:#f0ede7;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;transform:none!important}
   .dl-chat-row.user .dl-chat-msg{align-self:flex-end;background:#292923;color:#fff}
-  .dl-chat-msg.error{border:1px solid #e8c6bd;background:#fff5f2}
+  .dl-chat-msg.assistant p{margin:0 0 5px}.dl-chat-msg.assistant p:last-child{margin-bottom:0}
+  .dl-chat-msg.assistant ul,.dl-chat-msg.assistant ol{margin:2px 0 5px;padding-left:19px}
+  .dl-chat-msg.assistant li{margin:1px 0;padding:0}
+  .dl-chat-msg.assistant strong{font-weight:700}.dl-chat-msg.assistant em{font-style:italic}
+  .dl-chat-msg.assistant code{font-family:ui-monospace,SFMono-Regular,monospace;font-size:.92em;background:#e8e4dc;padding:1px 4px;border-radius:4px}
+  .dl-chat-msg.assistant a{color:#65513e;text-decoration:underline;overflow-wrap:anywhere}
+    .dl-chat-msg.error{border:1px solid #e8c6bd;background:#fff5f2}
   .dl-chat-msg-tools{position:static!important;display:flex;flex-direction:row;align-items:center;gap:8px;align-self:flex-start;width:auto;height:auto!important;margin:4px 0 0 2px!important;padding:0!important;opacity:.72;transform:none!important}
   .dl-chat-row.user .dl-chat-msg-tools{align-self:flex-end}
   .dl-chat-msg-tools button{position:static!important;display:inline-flex;align-items:center;min-height:24px;margin:0!important;padding:2px 6px;border:0;background:transparent;color:#777;font-size:11px;line-height:1.2;transform:none!important}
@@ -226,9 +232,42 @@
       return local;
     }catch(error){console.error('Daylight conversations load/migration failed:',error);setStatus('Chat not saved');return local}
   }
+  function appendInlineMarkdown(parent,text){
+    const pattern=/(`[^`]*`|\*\*[^*]+\*\*|__[^_]+__|\*[^*\n]+\*|_[^_\n]+_|\[[^\]]+\]\([^\s)]+\))/g;
+    let cursor=0,match;
+    while((match=pattern.exec(text))){
+      if(match.index>cursor)parent.appendChild(document.createTextNode(text.slice(cursor,match.index)));
+      const token=match[0];let node=null;
+      if(token.startsWith('`')){node=document.createElement('code');node.textContent=token.slice(1,-1)}
+      else if(token.startsWith('**')||token.startsWith('__')){node=document.createElement('strong');appendInlineMarkdown(node,token.slice(2,-2))}
+      else if(token.startsWith('*')||token.startsWith('_')){node=document.createElement('em');appendInlineMarkdown(node,token.slice(1,-1))}
+      else{
+        const parts=token.match(/^\[([^\]]+)\]\(([^\s)]+)\)$/),url=parts?.[2];
+        try{const parsed=new URL(url,location.href);if(['https:','http:','mailto:'].includes(parsed.protocol)){node=document.createElement('a');node.textContent=parts[1];node.href=parsed.href;node.target='_blank';node.rel='noopener noreferrer'}}catch{}
+        if(!node)node=document.createTextNode(token);
+      }
+      parent.appendChild(node);cursor=pattern.lastIndex;
+    }
+    if(cursor<text.length)parent.appendChild(document.createTextNode(text.slice(cursor)));
+  }
+  function renderAssistantMarkdown(container,source){
+    const lines=String(source??'').replace(/\r\n?/g,'\n').split('\n');let list=null,listType=null;
+    const closeList=()=>{list=null;listType=null};
+    lines.forEach(line=>{
+      const bullet=line.match(/^\s*[*+-]\s+(.+)$/),number=line.match(/^\s*\d+[.)]\s+(.+)$/);
+      if(bullet||number){
+        const type=bullet?'ul':'ol';
+        if(type!==listType){closeList();list=document.createElement(type);container.appendChild(list);listType=type}
+        const li=document.createElement('li');appendInlineMarkdown(li,(bullet||number)[1]);list.appendChild(li);return;
+      }
+      closeList();
+      if(!line){container.appendChild(document.createElement('br'));return}
+      const p=document.createElement('p');appendInlineMarkdown(p,line);container.appendChild(p);
+    });
+  }
   function addMessageRow(message,index,{actions=true}={}){
     const box=$('dl-chat-messages'),row=document.createElement('div');row.className='dl-chat-row '+(message.role==='user'?'user':'assistant');row.dataset.messageId=message.id;
-    const bubble=document.createElement('div');bubble.className='dl-chat-msg '+(message.role==='user'?'user':'assistant');bubble.dataset.messageId=message.id;bubble.textContent=message.content||'';row.appendChild(bubble);
+    const bubble=document.createElement('div');bubble.className='dl-chat-msg '+(message.role==='user'?'user':'assistant');bubble.dataset.messageId=message.id;if(message.role==='user')bubble.textContent=message.content||'';else renderAssistantMarkdown(bubble,message.content||'');row.appendChild(bubble);
     if(actions){const tools=document.createElement('div');tools.className='dl-chat-msg-tools';if(message.role==='user'){const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.addEventListener('click',()=>editChatMessage(index));tools.appendChild(edit)}const del=document.createElement('button');del.type='button';del.textContent='Delete';del.addEventListener('click',()=>deleteChatMessage(index));tools.appendChild(del);row.appendChild(tools)}
     box.appendChild(row);scrollChatToBottom();return bubble;
   }
