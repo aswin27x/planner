@@ -256,7 +256,9 @@
       tasks:read('dl_tasks',[]),calendar:read('dl_events',[]),habits:read('dl_habits',[]),
       groceries:read('dl_groceries',[]),notes:read('dl_notes',''),rules:read('dl_rules',[]),
       expenses:read('dl_expenses',[]),latestWeight:read('dl_weight',null),
-      activeSection:plannerContext().activeSection,today:new Date().toISOString().slice(0,10)
+      activeSection:plannerContext().activeSection,
+      // Use the device's local calendar date (not UTC), which matters around midnight in India.
+      today:(()=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const values=Object.fromEntries(parts.map(p=>[p.type,p.value]));return values.year+'-'+values.month+'-'+values.day})()
     };
   }
   async function sendLocal(message,history){
@@ -281,7 +283,11 @@
       if(current.status==='completed'&&current.response)return current.response;
       if(current.status==='failed')throw new Error(current.error||'The laptop agent could not answer.');
       if(current.status==='processing'){sawProcessing=true;setStatus('Your laptop is thinking…');const touched=Date.parse(current.updated_at||'');if(Number.isFinite(touched)&&Date.now()-touched>180000)throw new Error('The local AI worker stopped responding while processing. Restart Ollama and the Daylight local agent on your Windows laptop, then send your message again.');}
-      if(current.status==='pending'&&Date.now()-started>30000)throw new Error('Your local AI worker appears to be offline. Start Ollama and run daylight-local-agent.ps1 on your Windows laptop. This message remains queued; send it again after the worker is online.');
+      if(current.status==='pending'&&Date.now()-started>30000){
+        // Cancel this still-pending row so a later worker startup cannot answer an old retry.
+        await cloudClient.from('daylight_local_jobs').update({status:'failed',error:'Request cancelled after waiting 30 seconds for the laptop worker.',updated_at:new Date().toISOString()}).eq('id',job.id).eq('user_id',session.user.id).eq('status','pending');
+        throw new Error('Your local AI worker appears to be offline. Start Ollama and run daylight-local-agent.ps1 on your Windows laptop, then send a fresh message.');
+      }
     }
     throw new Error(sawProcessing?'The local AI worker did not finish within 3 minutes. Check Ollama on your Windows laptop.':'Your local AI worker appears to be offline. Start Ollama and run daylight-local-agent.ps1 on your Windows laptop.');
   }
