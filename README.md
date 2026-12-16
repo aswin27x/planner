@@ -2,48 +2,38 @@
 
 A personal planner with private Supabase authentication and cloud sync.
 
-## Daylight AI — free-cloud preview
+## Daylight AI
 
-Daylight AI is a floating chat assistant available throughout the planner. The AI backend is configured for the Gemini API only. It does not use OpenAI, does not fall back to a paid provider, and does not perform planner mutations.
+Daylight AI is a floating assistant available throughout the planner. The current chat UI uses the authenticated Supabase Edge Function `daylight-chat`, backed by Gemini. It does not silently switch to a paid provider.
 
-### Required preview environment variables
+### Required environment variables
 
 - `SUPABASE_URL`: existing Supabase project URL.
 - `SUPABASE_ANON_KEY`: existing Supabase publishable/anon key.
 - `GEMINI_API_KEY`: secret API key created in Google AI Studio.
-- Optional `GEMINI_MODEL`: defaults to `gemini-2.5-flash`; set only to a model currently available to the key and free tier.
+- Optional `GEMINI_MODEL`: defaults to `gemini-2.5-flash`; set only to a model available to the key and account.
 
-Configure these variables for the development Preview branch only. Do not add an OpenAI API key or configure billing for this feature. A free-tier quota can be exhausted; the app will show a clear quota message and will not automatically switch providers.
+Configure secrets in the appropriate Supabase/Vercel environment. Never commit API keys, service-role keys, passwords or database credentials. Gemini free-tier availability, rate limits, model availability and data-use terms can change; check the current terms and quota before use.
 
-Google free-tier availability, rate limits, model availability and data-use terms can change. Check the current terms and quota in Google AI Studio before use. Do not send highly sensitive information to any free-tier AI provider unless its current data handling terms are acceptable to you.
+### Chat behaviour and privacy
 
-### Chat behaviour
+- The assistant opens from the floating character; there is no separate AI navigation tab.
+- The chat panel keeps its simple composer and voice-input control. Provider selection and destructive clear-history controls are intentionally not exposed in the chat UI.
+- Conversation history is stored locally in the signed-in browser (last 30 messages). It is not cross-device and clearing browser storage can remove it.
+- Per-user AI memories, where configured, are stored separately in the private `ai_memories` table with Row Level Security. The table migration is `supabase/migrations/202612070001_ai_memories.sql`.
+- The backend authenticates the Supabase user before processing and sends bounded planner context with the request.
+- The assistant can read the planner context and may propose supported changes such as adding a Notebook note, creating a calendar event, adding/completing/editing a task. A proposed change is not saved until the user explicitly confirms it in the chat.
+- Voice input uses browser speech recognition when supported. Speech recognition availability and permissions depend on the browser/device.
 
-- Floating chat button; no separate Daylight AI navigation tab.
-- Conversation history is stored locally in the signed-in browser (last 30 messages). It is not yet cross-device.
-- Explicit saved memories remain in the private `ai_memories` table.
-- The backend authenticates the Supabase user before processing.
-- Planner context is bounded and sent only with the chat request.
-- Voice input uses browser speech recognition when supported.
-- The assistant cannot change planner data in this version.
+### Local Ollama experiment
 
-### Existing memory migration
+The repository retains an experimental Windows local-agent worker (`daylight-local-agent.ps1`) and its Supabase job-queue integration. It is not currently exposed as a selectable engine in the Daylight chat UI. Do not run the worker or expose Ollama on a network unless you intentionally configure and understand that local setup. If reintroduced, keep it opt-in and restricted to the exact trusted browser origin.
 
-The migration `supabase/migrations/202612070001_ai_memories.sql` creates the private, per-user memory table with Row Level Security. It must already be applied to the Supabase project.
+## Development checks
 
-Never commit API keys, service-role keys, passwords or database credentials.
+- `npm run lint`
+- `npm test`
+- `npm run build`
+- `npm run test:e2e`
 
-
-## Local AI — Ollama preview
-
-The chat panel now includes an engine selector:
-- **Local AI · Ollama** sends chat requests to `http://127.0.0.1:11434/api/chat` using the locally installed `qwen2.5:1.5b` model.
-- **Cloud AI · Gemini** retains the existing authenticated Supabase Edge Function path.
-
-Local mode is read-only in this first integration step. It receives a bounded snapshot of the signed-in browser's planner data (tasks, calendar, habits, groceries, notes, rules, manually recorded expenses and latest weight). It does not send the Supabase session token or any API key to Ollama, and it cannot save planner changes. Existing confirmed write actions remain on the authenticated cloud path.
-
-### Local browser access
-
-Ollama must be running on the same Windows laptop as the browser. The browser origin must be allowed by Ollama's `OLLAMA_ORIGINS` setting. Do not use a wildcard origin and do not expose port 11434 on the network. Configure only the exact Daylight preview/production origins you use, then restart Ollama. Modern browsers may also ask permission for a website to access a local network service.
-
-This is a preview integration; it does not replace the production AI backend or change Supabase schema/functions.
+Never commit secrets or production user data.
