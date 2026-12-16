@@ -6,10 +6,11 @@ const SUPABASE_MOCK=[
 " return {",
 "  auth:{getSession:async()=>({data:{session},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null})},",
 "  from:function(table){",
+"   if(table==='daylight_ai_conversations'){window.__daylightConversations=window.__daylightConversations||[];let filters={},payload=null,deleting=false;const q={select(){return q},eq(k,v){filters[k]=v;return q},order(){return q},limit:async()=>({data:window.__daylightConversations.filter(x=>x.user_id===filters.user_id).sort((a,b)=>Date.parse(b.updated_at||b.created_at)-Date.parse(a.updated_at||a.created_at)),error:null}),insert(v){payload=v;return {select(){return {single:async()=>{const row={...payload,id:'qa-conv-'+(window.__daylightConversations.length+1),created_at:new Date().toISOString(),updated_at:payload.updated_at||new Date().toISOString()};window.__daylightConversations.push(row);return {data:row,error:null}}}}}},update(v){payload=v;return q},delete(){deleting=true;return q},maybeSingle:async()=>{const row=window.__daylightConversations.find(x=>x.id===filters.id&&x.user_id===filters.user_id);if(!row)return {data:null,error:null};Object.assign(row,payload);return {data:row,error:null}},then(resolve){const index=window.__daylightConversations.findIndex(x=>x.id===filters.id&&x.user_id===filters.user_id);const row=index>=0?window.__daylightConversations[index]:null;if(deleting&&index>=0)window.__daylightConversations.splice(index,1);else if(payload&&row)Object.assign(row,payload);return Promise.resolve({data:row,error:null}).then(resolve)}};return q}",
 "   return {select(){return this},eq(){return this},maybeSingle:async()=>({data:null,error:null}),upsert:async()=>({error:null}),insert(){return {select(){return {single:async()=>({data:{id:'qa-job'},error:null})}}}},single:async()=>({data:{status:'pending',response:null,error:null,updated_at:new Date().toISOString()},error:null})};",
 "  },",
 "  channel:()=>({on(){return this},subscribe(){return this}}),removeChannel:async()=>{},",
-"  functions:{invoke:async()=>({data:{reply:'QA response',saved:true},error:null})}",
+"  functions:{invoke:async(_name,args)=>{const body=args?.body||{};window.__daylightInvocations=window.__daylightInvocations||[];window.__daylightInvocations.push(body);if(body.confirmAction)return {data:{reply:body.confirmAction.type==='save_memory'?'Saved to Daylight memory.':'Removed that saved memory from Daylight.',saved:true},error:null};if(body.message?.toLowerCase().includes('remember'))return {data:{reply:'Please review this memory.',actionProposal:{type:'save_memory',content:'Prefers concise daily planning.',label:'Save this to Daylight memory'}},error:null};if(body.message?.toLowerCase().includes('forget'))return {data:{reply:'Please review this memory deletion.',actionProposal:{type:'forget_memory',memory_id:'123e4567-e89b-12d3-a456-426614174000',content:'Prefers concise daily planning.',label:'Forget this saved memory'}},error:null};if(body.message?.includes('QA_MARKDOWN_XSS'))return {data:{reply:'**Health:** text\\n\\n* item\\n\\n<img src=x onerror=alert(1)>'},error:null};return {data:{reply:'QA response'},error:null}}}",
 " };",
 "}};"
 ].join('\n');
@@ -213,14 +214,144 @@ test('Today ritual progress rolls to zero at midnight IST',async({page})=>{
  expect(errors).toEqual([]);
 });
 
-test('local AI reports an offline Windows worker instead of waiting indefinitely',async({page})=>{
+test('Daylight AI offers explicit confirmation before saving a memory',async({page})=>{
  const errors=await boot(page);
  await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
- await page.locator('#dl-chat-engine').evaluate(el=>{el.value='local';el.dispatchEvent(new Event('change',{bubbles:true}))});
- await page.locator('#dl-chat-input').evaluate(el=>{el.value='Hello local worker';el.dispatchEvent(new Event('input',{bubbles:true}))});
- await page.locator('#dl-chat-send').evaluate(el=>el.click());
- await expect(page.locator('#dl-chat-status')).toContainText('Waiting for your laptop');
- await page.waitForTimeout(32000);
- await expect(page.locator('#dl-chat-messages')).toContainText('worker appears to be offline',{timeout:10000});
+ await expect(page.locator('#dl-chat-engine')).toHaveCount(0);
+ await page.locator('#dl-chat-input').fill('Please remember that I prefer concise daily planning.');
+ await page.locator('#dl-chat-send').click();
+ await expect(page.locator('.dl-chat-proposal')).toContainText('Prefers concise daily planning.');
+ await page.getByRole('button',{name:'Confirm & save'}).click();
+ await expect(page.locator('#dl-chat-messages')).toContainText('Saved to Daylight memory.');
+ await expect(page.locator('#dl-chat-status')).toContainText('Saved');
+ expect(errors).toEqual([]);
+});
+
+
+test('Daylight safely renders assistant markdown and treats HTML as text',async({page})=>{
+ const errors=await boot(page);
+ await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
+ await page.locator('#dl-chat-input').fill('QA_MARKDOWN_XSS');
+ await page.locator('#dl-chat-send').click();
+ const messages=page.locator('#dl-chat-messages .dl-chat-row.assistant .dl-chat-msg').last();
+ await expect(messages.locator('strong')).toHaveText('Health:');
+ await expect(messages.locator('ul li')).toHaveText('item');
+ await expect(messages).toContainText('<img src=x onerror=alert(1)>');
+ await expect(messages.locator('img')).toHaveCount(0);
+ await expect(messages.locator('strong')).toHaveCount(1);
+ expect(errors).toEqual([]);
+});
+
+test('Daylight chat rows never overlap after reopening saved history on iPhone',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ const errors=await boot(page);
+ await page.evaluate(()=>{
+  window.__daylightConversations=[{id:'saved-chat-1',user_id:'qa-user',title:'Saved iPhone chat',updated_at:new Date().toISOString(),messages:[
+   {id:'saved-1',role:'user',content:'First saved question'},
+   {id:'saved-2',role:'assistant',content:'First saved answer'},
+   {id:'saved-3',role:'user',content:'Second saved question'},
+   {id:'saved-4',role:'assistant',content:'Second saved answer'}
+  ]}];
+ });
+ await page.locator('#dl-chat-launcher').click();
+ await expect(page.locator('#dl-chat-messages .dl-chat-row')).toHaveCount(4);
+ await page.locator('#dl-chat-input').fill('A new question after reopening');
+ await page.locator('#dl-chat-send').click();
+ await expect(page.locator('#dl-chat-messages')).toContainText('QA response');
+ const rows=page.locator('#dl-chat-messages .dl-chat-row');
+ await expect(rows).toHaveCount(6);
+ const layout=await rows.evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {text:el.querySelector('.dl-chat-msg')?.textContent||'',id:el.dataset.messageId,top:r.top,bottom:r.bottom,left:r.left,right:r.right}}));
+ for(let i=0;i<layout.length;i++)for(let j=i+1;j<layout.length;j++){
+  const a=layout[i],b=layout[j];
+  const intersects=a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+  expect(intersects,JSON.stringify({a,b})).toBe(false);
+ }
+ const texts=layout.map(x=>x.text);
+ for(const text of ['First saved question','First saved answer','Second saved question','Second saved answer','A new question after reopening','QA response']){
+  expect(texts.filter(x=>x===text)).toHaveLength(1);
+ }
+ expect(new Set(layout.map(x=>x.id)).size).toBe(6);
+ expect(await page.locator('#dl-chat-messages').evaluate(el=>getComputedStyle(el).display)).toBe('flex');
+ expect(await page.locator('#dl-chat-messages').evaluate(el=>getComputedStyle(el).flexDirection)).toBe('column');
+ expect(errors).toEqual([]);
+});
+
+test('Daylight AI persists each reply to the signed-in user conversation row',async({page})=>{
+ const errors=await boot(page);
+ await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
+ await page.locator('#dl-chat-input').fill('Save this chat to Supabase');
+ await page.locator('#dl-chat-send').click();
+ await expect(page.locator('#dl-chat-messages')).toContainText('QA response');
+ await expect.poll(()=>page.evaluate(()=>window.__daylightConversations?.length||0)).toBe(1);
+ const rows=await page.evaluate(()=>window.__daylightConversations);
+ expect(rows[0].user_id).toBe('qa-user');
+ expect(rows[0].title).toBe('Save this chat to Supabase');
+ expect(rows[0].messages.slice(-2).map(({role,content})=>({role,content}))).toEqual([{role:'user',content:'Save this chat to Supabase'},{role:'assistant',content:'QA response'}]);
+ expect(errors).toEqual([]);
+});
+
+test('Daylight New chat creates a separate conversation and preserves the previous one',async({page})=>{
+ const errors=await boot(page);
+ await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
+ await page.locator('#dl-chat-input').fill('First conversation question');
+ await page.locator('#dl-chat-send').click();
+ await expect.poll(()=>page.evaluate(()=>window.__daylightConversations?.length||0)).toBe(1);
+ const firstBefore=await page.evaluate(()=>JSON.stringify(window.__daylightConversations[0]));
+ await page.locator('#dl-chat-new').click();
+ await expect(page.locator('#dl-chat-messages')).toContainText('What would you like to work on?');
+ await expect.poll(()=>page.evaluate(()=>window.__daylightConversations.length)).toBe(1);
+ await page.locator('#dl-chat-input').fill('Second conversation question');
+ await page.locator('#dl-chat-send').click();
+ await expect.poll(()=>page.evaluate(()=>window.__daylightConversations.length)).toBe(2);
+ const rows=await page.evaluate(()=>window.__daylightConversations);
+ expect(rows[0].id).toBe('qa-conv-1');
+ expect(rows[1].id).toBe('qa-conv-2');
+ expect(JSON.stringify(rows[0])).toBe(firstBefore);
+ expect(rows[1].messages.map(m=>m.content)).toEqual(['Second conversation question','QA response']);
+ await page.locator('#dl-chat-history').click();
+ await expect(page.locator('#dl-chat-history-panel')).toContainText('First conversation question');
+ await expect(page.locator('#dl-chat-history-panel')).toContainText('Second conversation question');
+ expect(errors).toEqual([]);
+});
+
+test('Daylight AI keeps the simple cloud chat UI and handles a normal request',async({page})=>{
+ const errors=await boot(page);
+ await expect(page.locator('#dl-chat-launcher')).toBeVisible();
+ await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
+ await expect(page.locator('#dl-chat-engine')).toHaveCount(0);
+ await expect(page.locator('#dl-chat-clear')).toHaveCount(0);
+ await page.locator('#dl-chat-input').fill('Help me plan today');
+ await page.locator('#dl-chat-send').click();
+ await expect(page.locator('#dl-chat-messages')).toContainText('QA response');
+ await expect(page.locator('#dl-chat-status')).toContainText('Ready');
+ expect(errors).toEqual([]);
+});
+
+
+test('Daylight AI requires confirmation before forgetting a saved memory',async({page})=>{
+ const errors=await boot(page);
+ await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
+ await page.locator('#dl-chat-input').fill('Please forget my concise daily planning memory.');
+ await page.locator('#dl-chat-send').click();
+ await expect(page.locator('.dl-chat-proposal')).toContainText('Remove this saved memory: Prefers concise daily planning.');
+ await expect(page.locator('.dl-chat-proposal')).toContainText('Forget this saved memory');
+ await page.getByRole('button',{name:'Confirm & save'}).click();
+ await expect(page.locator('#dl-chat-messages')).toContainText('Removed that saved memory from Daylight.');
+ const confirmed=await page.evaluate(()=>window.__daylightInvocations.filter(x=>x.confirmed===true));
+ expect(confirmed).toHaveLength(1);
+ expect(confirmed[0].confirmAction).toMatchObject({type:'forget_memory',memory_id:'123e4567-e89b-12d3-a456-426614174000'});
+ expect(errors).toEqual([]);
+});
+
+test('Cancelling a Daylight memory proposal sends no confirmed action',async({page})=>{
+ const errors=await boot(page);
+ await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
+ await page.locator('#dl-chat-input').fill('Please remember that I prefer concise daily planning.');
+ await page.locator('#dl-chat-send').click();
+ await expect(page.locator('.dl-chat-proposal')).toBeVisible();
+ await page.getByRole('button',{name:'Cancel'}).click();
+ await expect(page.locator('#dl-chat-messages')).toContainText('No changes made.');
+ const confirmed=await page.evaluate(()=>window.__daylightInvocations.filter(x=>x.confirmed===true));
+ expect(confirmed).toHaveLength(0);
  expect(errors).toEqual([]);
 });
