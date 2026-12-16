@@ -59,8 +59,8 @@ while ($true) {
     # Expire abandoned queue rows so an old offline request cannot block newer work.
     # Only this signed-in user's rows are touched; no schema or service-role access is used.
     $NowUtc = (Get-Date).ToUniversalTime()
-    $PendingExpiry = $NowUtc.AddMinutes(-10).ToString("o")
-    $ProcessingExpiry = $NowUtc.AddMinutes(-5).ToString("o")
+    $PendingExpiry = $NowUtc.AddMinutes(-10).ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
+    $ProcessingExpiry = $NowUtc.AddMinutes(-5).ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
     $ExpiredPending = @{status="failed";error="Local AI request expired because the laptop worker did not pick it up within 10 minutes.";updated_at=$NowUtc.ToString("o")} | ConvertTo-Json
     Invoke-RestMethod -Method Patch -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?user_id=eq.$UserId&status=eq.pending&created_at=lt.$PendingExpiry" -Headers $AuthHeaders -Body $ExpiredPending | Out-Null
     $ExpiredProcessing = @{status="failed";error="Local AI worker stopped while processing this request. Please send it again.";updated_at=$NowUtc.ToString("o")} | ConvertTo-Json
