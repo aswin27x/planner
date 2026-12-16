@@ -184,9 +184,14 @@
   async function fetchChatList(userId){
     const {data,error}=await chatTable().select('id,title,updated_at,created_at,messages').eq('user_id',userId).order('updated_at',{ascending:false}).limit(60);
     if(error)throw error;chatRows=data||[];
-    if(!chatRows.length){
+    const migrationKey='dl_ai_chat_migrated_'+userId;
+    if(localStorage.getItem(migrationKey)!=='1'){
       const legacy=getHistory(userId);
-      if(legacy.length){const {data:created,error:createError}=await chatTable().insert({user_id:userId,title:chatTitle(legacy),messages:legacy.slice(-100)}).select('id,title,updated_at,created_at,messages').single();if(createError)throw createError;chatRows=[created];}
+      if(legacy.length){
+        const {data:created,error:createError}=await chatTable().insert({user_id:userId,title:chatTitle(legacy),messages:legacy.slice(-100)}).select('id,title,updated_at,created_at,messages').single();
+        if(createError)throw createError;chatRows.unshift(created);
+      }
+      localStorage.setItem(migrationKey,'1');
     }
     if(activeChatId&&!chatRows.some(c=>c.id===activeChatId)){activeChatId=null;activeChatUpdatedAt=null;activeMessages=[];}
     if(!activeChatId&&chatRows.length){const first=chatRows[0];activeChatId=first.id;activeChatUpdatedAt=first.updated_at;activeMessages=Array.isArray(first.messages)?first.messages:[];}
@@ -388,8 +393,8 @@
       setStatus('Ready · '+(engine==='local'?'Local AI':'Cloud AI'));setOrbState('speaking');setTimeout(()=>setOrbState('idle'),1600);
     }catch(error){
       pending.classList.add('error');pending.textContent=engine==='local'?'Local AI connection failed: '+error.message:error.message;
-      activeMessages.push({role:'assistant',content:pending.textContent});try{await persistChat()}catch(saveError){setStatus('Reply could not sync: '+saveError.message);}
-      setStatus(engine==='local'?error.message:'Gemini free service unavailable. No paid fallback is enabled.');setOrbState('idle');
+      if(!String(error.message||'').includes('changed on another device')){activeMessages.push({role:'assistant',content:pending.textContent});try{await persistChat()}catch(saveError){setStatus('Reply could not sync: '+saveError.message);}}
+      setStatus(String(error.message||'').includes('changed on another device')?error.message:(engine==='local'?error.message:'Gemini free service unavailable. No paid fallback is enabled.'));setOrbState('idle');
     }
     finally{$('dl-chat-send').disabled=false}
   }
