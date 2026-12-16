@@ -357,7 +357,6 @@
     if(!message||sending)return;
     if(typeof cloudClient==='undefined'){setStatus('Planner is still connecting. Please wait a moment.');return}
     sending=true;$('dl-chat-send').disabled=true;
-    const pending=addBubble('Thinking','assistant','dl-thinking');
     setStatus('Connecting securely to Daylight…');setOrbState('thinking');
     try{
       const {data:{session},error:sessionError}=await cloudClient.auth.getSession();
