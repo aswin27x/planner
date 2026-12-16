@@ -306,4 +306,95 @@ const fit=()=>{inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeigh
 inp.addEventListener('input',fit);sendB.addEventListener('click',()=>setTimeout(fit,50));
 setInterval(()=>{if(panel.classList.contains('open'))fit()},500);
 
+/* ===== Jarvis memory manager: uses existing per-user RLS policies ===== */
+const memoryButton=document.createElement('button');
+memoryButton.type='button';memoryButton.textContent='🧠 Memories';memoryButton.title='Review and manage Jarvis memories';
+tools.appendChild(memoryButton);
+const memoryLayer=document.createElement('section');
+memoryLayer.id='dl-memory-layer';
+memoryLayer.setAttribute('role','dialog');memoryLayer.setAttribute('aria-modal','true');memoryLayer.setAttribute('aria-label','Jarvis memory manager');
+memoryLayer.hidden=true;
+memoryLayer.innerHTML='<div class="dl-memory-panel"><header class="dl-memory-head"><div><strong>Jarvis memories</strong><small>Things Jarvis has saved about you</small></div><button type="button" class="dl-memory-close" aria-label="Close">×</button></header><div class="dl-memory-tools"><input class="dl-memory-search" type="search" placeholder="Search memories…" aria-label="Search memories"><select class="dl-memory-filter" aria-label="Filter memories"><option value="all">All memories</option><option value="personal">Personal</option><option value="preferences">Preferences</option><option value="work">Work & projects</option><option value="other">Other</option></select></div><form class="dl-memory-add"><textarea maxlength="2000" rows="2" placeholder="Add something Jarvis should remember…" aria-label="New memory"></textarea><button type="submit">＋ Add memory</button></form><div class="dl-memory-count" aria-live="polite">Loading memories…</div><div class="dl-memory-list" aria-live="polite"></div><p class="dl-memory-foot">Memories are private to your signed-in account. Editing saves the new version before removing the old one.</p></div>';
+document.body.appendChild(memoryLayer);
+const memoryStyle=document.createElement('style');
+memoryStyle.textContent='#dl-memory-layer{position:fixed;inset:0;z-index:10020;background:rgba(25,26,30,.48);display:flex;align-items:center;justify-content:center;padding:16px}#dl-memory-layer[hidden]{display:none}.dl-memory-panel{width:min(620px,100%);max-height:min(82dvh,760px);display:flex;flex-direction:column;background:#fffefa;color:#292923;border:1px solid #e9e5dc;border-radius:22px;box-shadow:0 22px 70px #16161635;overflow:hidden}.dl-memory-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid #ece8df}.dl-memory-head strong{display:block;font-size:17px}.dl-memory-head small{display:block;color:#77756e;font-size:12px;margin-top:3px}.dl-memory-close{border:0;background:#f1eee7;border-radius:50%;width:36px;height:36px;font-size:24px;color:#45433d}.dl-memory-tools{display:flex;gap:8px;padding:12px 16px 0}.dl-memory-tools input,.dl-memory-tools select,.dl-memory-add textarea,.dl-memory-edit textarea{min-width:0;border:1px solid #e5e0d6;border-radius:11px;background:#fff;color:#292923;padding:10px;font:inherit;font-size:13px}.dl-memory-tools input{flex:1}.dl-memory-tools select{max-width:155px}.dl-memory-add{display:flex;gap:8px;padding:12px 16px;align-items:stretch;border-bottom:1px solid #ece8df}.dl-memory-add textarea{flex:1;resize:vertical;min-height:42px}.dl-memory-add button,.dl-memory-edit button{border:0;border-radius:11px;background:#34373d;color:white;padding:9px 12px;font-size:12px;font-weight:600}.dl-memory-count{padding:10px 18px 4px;color:#77756e;font-size:11px}.dl-memory-list{padding:6px 14px 14px;overflow:auto;overscroll-behavior:contain;min-height:90px}.dl-memory-item{border:1px solid #ece8df;border-radius:13px;padding:12px;margin:7px 2px;background:#fff}.dl-memory-meta{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:7px;color:#89857c;font-size:10px}.dl-memory-tag{border-radius:99px;background:#f1eee7;padding:4px 8px;color:#5e5a51}.dl-memory-content{font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.dl-memory-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:10px}.dl-memory-actions button{border:1px solid #e6e1d8;background:#faf8f3;color:#4a4842;border-radius:9px;padding:6px 10px;font-size:11px}.dl-memory-actions button.danger{color:#a33b35}.dl-memory-edit{display:grid;gap:8px}.dl-memory-edit textarea{width:100%;min-height:82px;resize:vertical}.dl-memory-empty{padding:28px 12px;text-align:center;color:#858177;font-size:13px}.dl-memory-foot{padding:0 18px 14px;margin:0;color:#8b877e;font-size:10px;line-height:1.4}@media(max-width:520px){#dl-memory-layer{padding:8px;align-items:flex-end}.dl-memory-panel{width:100%;max-height:88dvh;border-radius:20px 20px 14px 14px}.dl-memory-tools{flex-wrap:wrap}.dl-memory-tools input{flex-basis:100%}.dl-memory-tools select{max-width:none;width:100%}.dl-memory-add{flex-direction:column}.dl-memory-add button{min-height:40px}}';
+document.head.appendChild(memoryStyle);
+const memorySearch=memoryLayer.querySelector('.dl-memory-search'),memoryFilter=memoryLayer.querySelector('.dl-memory-filter');
+const memoryList=memoryLayer.querySelector('.dl-memory-list'),memoryCount=memoryLayer.querySelector('.dl-memory-count'),memoryAdd=memoryLayer.querySelector('.dl-memory-add');
+let memoryRows=[],memoryBusy=false;
+const memoryNode=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
+const memoryCategory=content=>{
+ const s=String(content||'').toLowerCase();
+ if(/\b(prefer|likes?|dislikes?|favorite|favourite|style|tone|format|color|colour|wants?|avoid)\b/.test(s))return 'preferences';
+ if(/\b(business|project|repo|github|vercel|supabase|daylight|ons|marketplace|shopify|work|brand|client|workflow|coding|code)\b/.test(s))return 'work';
+ if(/\b(name|birthday|born|family|relationship|health|weight|hair|skin|diet|fitness|home|location|city|personal)\b/.test(s))return 'personal';
+ return 'other';
+};
+const memoryCategoryLabel=c=>({personal:'Personal',preferences:'Preferences',work:'Work & projects',other:'Other'})[c]||'Other';
+const memoryDate=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?'Saved date unavailable':d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
+async function memoryUser(){
+ const {data,error}=await cloudClient.auth.getSession();if(error)throw error;
+ if(!data?.session?.user?.id)throw new Error('Please sign in again to manage memories.');
+ return data.session.user.id;
+}
+function renderMemories(){
+ const q=memorySearch.value.trim().toLowerCase(),cat=memoryFilter.value;
+ const rows=memoryRows.filter(m=>(cat==='all'||memoryCategory(m.content)===cat)&&(!q||m.content.toLowerCase().includes(q)));
+ memoryCount.textContent=rows.length+' of '+memoryRows.length+' memories';memoryList.replaceChildren();
+ if(!rows.length){memoryList.append(memoryNode('div','dl-memory-empty',memoryRows.length?'No memories match this search.':'No saved memories yet. Add one above or ask Jarvis to remember something.'));return}
+ rows.forEach(m=>{
+  const card=memoryNode('article','dl-memory-item'),meta=memoryNode('div','dl-memory-meta');
+  meta.append(memoryNode('span','dl-memory-tag',memoryCategoryLabel(memoryCategory(m.content))),memoryNode('span','',memoryDate(m.created_at)));
+  card.append(meta,memoryNode('div','dl-memory-content',m.content));
+  const actions=memoryNode('div','dl-memory-actions'),edit=memoryNode('button','','Edit'),del=memoryNode('button','danger','Delete');
+  edit.type=del.type='button';edit.addEventListener('click',()=>beginMemoryEdit(m,card));del.addEventListener('click',()=>deleteMemory(m));
+  actions.append(edit,del);card.append(actions);memoryList.append(card);
+ });
+}
+async function loadMemories(){
+ memoryCount.textContent='Loading your memories…';memoryList.replaceChildren();
+ try{const uid=await memoryUser();const {data,error}=await cloudClient.from('ai_memories').select('id,content,created_at').eq('user_id',uid).order('created_at',{ascending:false});if(error)throw error;memoryRows=Array.isArray(data)?data:[];renderMemories()}
+ catch(e){memoryCount.textContent='Could not load memories';memoryList.append(memoryNode('div','dl-memory-empty',e.message||'Please try again.'))}
+}
+function openMemories(){setMenu(false);memoryLayer.hidden=false;document.body.style.overflow='hidden';loadMemories();memoryLayer.querySelector('.dl-memory-close').focus()}
+function closeMemories(){memoryLayer.hidden=true;document.body.style.overflow='';memoryButton.focus()}
+memoryButton.addEventListener('click',openMemories);
+memoryLayer.querySelector('.dl-memory-close').addEventListener('click',closeMemories);
+memoryLayer.addEventListener('click',e=>{if(e.target===memoryLayer)closeMemories()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!memoryLayer.hidden){e.stopPropagation();closeMemories()}},true);
+memorySearch.addEventListener('input',renderMemories);memoryFilter.addEventListener('change',renderMemories);
+memoryAdd.addEventListener('submit',async e=>{
+ e.preventDefault();if(memoryBusy)return;const field=memoryAdd.querySelector('textarea'),content=field.value.trim();if(!content)return;
+ memoryBusy=true;const btn=memoryAdd.querySelector('button');btn.disabled=true;btn.textContent='Saving…';
+ try{const uid=await memoryUser();const {data,error}=await cloudClient.from('ai_memories').insert({user_id:uid,content}).select('id,content,created_at').single();if(error)throw error;memoryRows.unshift(data);field.value='';renderMemories()}
+ catch(err){memoryCount.textContent='Save failed: '+(err.message||'Please try again.')}
+ finally{memoryBusy=false;btn.disabled=false;btn.textContent='＋ Add memory'}
+});
+function beginMemoryEdit(memory,card){
+ const form=memoryNode('form','dl-memory-edit'),area=memoryNode('textarea');area.maxLength=2000;area.value=memory.content;area.setAttribute('aria-label','Edit memory');
+ const actions=memoryNode('div','dl-memory-actions'),cancel=memoryNode('button','','Cancel'),save=memoryNode('button','','Save changes');cancel.type=save.type='button';
+ cancel.addEventListener('click',renderMemories);
+ save.addEventListener('click',async()=>{
+  const revised=area.value.trim();if(!revised){area.focus();return}if(revised===memory.content){renderMemories();return}if(memoryBusy)return;
+  memoryBusy=true;save.disabled=true;save.textContent='Saving…';
+  try{
+   const uid=await memoryUser();
+   // Save the replacement first; never remove the original before this succeeds.
+   const {data:newRow,error:insertError}=await cloudClient.from('ai_memories').insert({user_id:uid,content:revised}).select('id,content,created_at').single();
+   if(insertError)throw insertError;
+   const {data:deleted,error:deleteError}=await cloudClient.from('ai_memories').delete().eq('id',memory.id).eq('user_id',uid).select('id');
+   if(deleteError||!deleted?.length){memoryRows.unshift(newRow);renderMemories();memoryCount.textContent='Updated copy saved, but the old copy could not be removed. Both copies are kept; retry deleting the older one.';return}
+   memoryRows=memoryRows.filter(x=>x.id!==memory.id);memoryRows.unshift(newRow);renderMemories();
+  }catch(err){memoryCount.textContent='Edit failed; your original memory was kept. '+(err.message||'Please try again.')}
+  finally{memoryBusy=false}
+ });
+ actions.append(cancel,save);form.append(area,actions);card.replaceChildren(form);area.focus();
+}
+async function deleteMemory(memory){
+ if(memoryBusy||!window.confirm('Delete this saved memory? This cannot be undone.'))return;memoryBusy=true;
+ try{const uid=await memoryUser();const {data,error}=await cloudClient.from('ai_memories').delete().eq('id',memory.id).eq('user_id',uid).select('id');if(error)throw error;if(!data?.length)throw new Error('No row was deleted. Refresh and try again.');memoryRows=memoryRows.filter(x=>x.id!==memory.id);renderMemories()}
+ catch(err){memoryCount.textContent='Delete failed: '+(err.message||'Please try again.')}
+ finally{memoryBusy=false}
+}
+
 })();
