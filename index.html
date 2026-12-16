@@ -63,6 +63,160 @@ input,textarea{font-size:16px!important}select{font-size:max(16px,1em)!important
 .money-manage-form input[type=color]{width:58px;height:38px;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
 .money-type-switch.compact{grid-template-columns:1fr 1fr}
 @media(max-width:520px){.money-manage-form{grid-template-columns:1fr 64px 54px}.money-manage-form button{grid-column:1/-1}.money-manage-category-head,.money-manage-sub{flex-wrap:wrap}.money-manage-category-head>.money-manage-actions,.money-manage-sub>.money-manage-actions{margin-left:auto;padding-right:72px}.money-fab{left:16px;bottom:calc(16px + env(safe-area-inset-bottom))}}
+/* Money overview + insights refresh: preserve the Daylight palette */
+.money-overview{display:grid;gap:12px}
+.money-overview-hero{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.money-overview-balance{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.money-overview-balance small,.money-overview-kpis small{display:block;color:var(--muted);font-size:11px}
+.money-overview-balance strong{display:block;font:500 clamp(27px,7vw,36px) Georgia,serif;letter-spacing:-.04em;margin:5px 0}
+.money-overview-kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+.money-overview-kpis>div{background:var(--bg);border-radius:13px;padding:11px}
+.money-overview-kpis b{display:block;font-size:15px;margin-top:4px;overflow-wrap:anywhere}
+.money-quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.money-quick-actions button{border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);padding:12px 7px;display:grid;justify-items:center;gap:5px;box-shadow:var(--shadow)}
+.money-quick-actions button span{font-size:20px}.money-quick-actions button small{font-size:11px;color:var(--muted)}
+.money-overview-section{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);min-width:0}
+.money-overview-section .cardhead{margin-bottom:8px}
+.money-overview-section h3{font:500 18px Georgia,serif;margin:0}
+.money-mini-accounts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.money-mini-account{background:var(--bg);border-radius:12px;padding:11px;min-width:0}
+.money-mini-account small{display:block;color:var(--muted);font-size:10px}.money-mini-account b{display:block;margin-top:4px;font-size:15px;overflow-wrap:anywhere}
+.money-overview-empty{padding:20px 8px;text-align:center;color:var(--muted);font-size:12px}
+.money-insights{display:grid;gap:12px}
+.money-insight-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow);min-width:0}
+.money-insight-bars{display:grid;gap:11px;margin-top:14px}
+.money-insight-row{display:grid;grid-template-columns:minmax(72px,1fr) 3fr auto;align-items:center;gap:9px;font-size:11px}
+.money-insight-track{height:9px;background:var(--bg);border-radius:20px;overflow:hidden}
+.money-insight-track i{display:block;height:100%;border-radius:20px;background:var(--accent)}
+.money-insight-row b{font-size:11px;white-space:nowrap}
+.money-trend-chart{height:170px;display:flex;align-items:end;gap:7px;padding:14px 2px 0;border-bottom:1px solid var(--line)}
+.money-trend-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px}
+.money-trend-col i{display:block;width:min(22px,75%);min-height:3px;border-radius:6px 6px 2px 2px;background:var(--sage)}
+.money-trend-col small{font-size:9px;color:var(--muted)}
+.money-insight-note{font-size:11px;color:var(--muted);margin:9px 0 0}
+.money-insights .money-tabs{margin:0}
+@media(max-width:520px){.money-overview-hero{padding:15px}.money-overview-kpis b{font-size:13px}.money-overview-section{padding:12px}.money-insight-card{padding:13px}.money-insight-row{grid-template-columns:76px 1fr auto;gap:7px}}
+
+
+.money-toggle{display:flex;gap:4px;padding:3px;border-radius:10px;background:var(--bg)}
+.money-toggle button{border:0;border-radius:8px;background:transparent;color:var(--muted);padding:6px 9px;font-size:10px}
+.money-toggle button.active{background:var(--ink);color:var(--paper)}
+
+
+/* Money Manager: responsive containment */
+#view{min-width:0;max-width:100%;overflow-x:hidden}
+.money-app,.money-overview,.money-insights{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.money-app,.money-app *{box-sizing:border-box}
+.money-tabs{display:flex;flex-wrap:nowrap;gap:5px;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;white-space:nowrap;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.money-tabs::-webkit-scrollbar{display:none}
+.money-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0}
+.money-summary>div{min-width:0}
+.money-summary b{display:block;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.money-insight-card,.money-overview-section,.money-overview-hero{min-width:0;max-width:100%}
+.money-insight-row{grid-template-columns:minmax(0,1fr) minmax(36px,1.5fr) auto;min-width:0}
+.money-insight-row>span{min-width:0;overflow-wrap:anywhere}
+.money-insight-row>b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.money-trend-chart{width:100%;min-width:0;overflow:hidden}
+.money-sheet-backdrop{overflow-y:auto;overscroll-behavior:contain}
+.money-sheet{width:min(100%,560px);max-width:100%;max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
+.money-keypad button{touch-action:manipulation}
+@media(max-width:600px){
+ .money-app{min-width:0;overflow-x:hidden}
+ .money-top{min-width:0;gap:10px}
+ .money-month-nav{max-width:100%}
+ .money-summary{width:100%;gap:6px}
+ .money-summary>div{padding:8px 5px;min-width:0}
+ .money-summary small{font-size:10px}
+ .money-summary b{font-size:clamp(10px,3.1vw,13px)}
+ .money-tabs{padding:2px 0 8px;margin:0;scroll-snap-type:x proximity}
+ .money-tabs button{flex:0 0 auto;scroll-snap-align:start}
+ .money-overview-hero,.money-overview-section,.money-insight-card{border-radius:14px;padding:13px}
+ .money-quick-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .money-quick-actions button{min-width:0;padding:10px 3px}
+ .money-quick-actions button small{font-size:10px}
+ .money-mini-accounts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .money-insight-row{grid-template-columns:minmax(54px,.9fr) minmax(25px,1.4fr) auto;gap:6px;font-size:10px}
+ .money-insight-row>b{font-size:10px}
+ .money-trend-chart{height:145px;gap:4px;padding-left:0;padding-right:0}
+ .money-trend-col i{width:min(17px,80%)}
+ .money-sheet-backdrop{align-items:flex-end;padding:8px}
+ .money-sheet{border-radius:18px 18px 12px 12px;padding:14px}
+ .money-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:360px){
+ .money-insight-row{grid-template-columns:48px minmax(20px,1fr) auto;gap:4px}
+ .money-insight-row>b{font-size:9px}
+ .money-summary{gap:4px}
+}
+
+
+/* Mobile-first transaction sheet polish */
+.money-sheet-backdrop{align-items:flex-end;padding:0}
+.money-sheet{width:min(100%,500px);max-height:min(92dvh,820px);padding:12px 18px max(16px,env(safe-area-inset-bottom));border-radius:24px 24px 0 0;overscroll-behavior:contain;scrollbar-width:thin;box-shadow:0 -12px 40px #29292320}
+.money-sheet-head{min-height:54px;padding:3px 0 11px}
+.money-sheet-head b{font:500 21px Georgia,serif;letter-spacing:-.02em}
+.money-sheet-head button{background:#eeeae2;border:1px solid #e7e1d7;width:38px;height:38px;min-width:38px;min-height:38px;font-size:23px}
+.money-manager-link{margin:8px 0 10px}
+.money-manager-link .secondary{border-radius:20px;padding:7px 12px;background:#f5f1e9}
+.money-frequent{display:flex;align-items:center;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}
+.money-frequent>small{flex:none;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.money-frequent button{background:#f5f1e9;border-color:#eee8de;padding:8px 12px}
+.money-type-switch{margin:7px 0 12px;padding:4px;border-radius:13px}
+.money-type-switch button{min-height:40px;font-size:12px;font-weight:600}
+.money-type-switch button.active{background:var(--ink);color:white;box-shadow:0 2px 7px #29292322}
+.money-amount-display{background:#f5f1e9;border:1px solid #eee8de;border-radius:16px;margin:0 0 10px;padding:13px 10px;font-size:16px;color:var(--muted);min-height:72px;display:flex;align-items:center;justify-content:center;gap:7px}
+.money-amount-display strong{font:500 34px Georgia,serif;color:var(--ink);letter-spacing:-.03em;overflow-wrap:anywhere}
+.money-keypad{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 auto 13px;max-width:390px}
+.money-keypad button{min-height:46px;border:1px solid #eee8de;border-radius:13px;background:#f7f4ee;color:var(--ink);font-size:20px;font-weight:550;box-shadow:0 1px 1px #29292308;transition:background .12s ease,transform .12s ease}
+.money-keypad button:active{background:#e9e2d7;transform:scale(.97)}
+.money-category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}
+.money-category{min-height:64px;border-radius:13px;background:#fffefa;padding:8px 3px;border-color:#eee8de}
+.money-category span{font-size:21px}
+.money-category small{font-size:10px;max-width:100%;overflow-wrap:anywhere}
+.money-category.selected{background:#f1e9df;border:1.5px solid #a9866e;box-shadow:inset 0 0 0 1px #a9866e}
+.money-subcategories{padding:2px 0 5px}
+.money-subcategories button,.money-account-chips button,.money-date-row button{min-height:36px;background:#fffefa;border-color:#e9e3d9}
+.money-account-chips{flex-wrap:wrap;gap:7px;margin:12px 0}
+.money-account-chips button{min-height:38px;padding:8px 14px}
+.money-account-chips button.selected{background:#eee8de;border-color:#a9866e}
+.money-date-row{flex-wrap:wrap;padding:8px 0;gap:8px}
+.money-date-row input{height:38px;flex:1;min-width:125px;max-width:170px;background:#fffefa}
+.money-note{min-height:44px;border-radius:12px!important;margin:5px 0 10px!important}
+.money-save-row{gap:8px;padding:10px 0 2px;border-top:1px solid var(--line)}
+.money-save-row button{min-height:48px;border-radius:13px;font-size:12px;font-weight:650}
+.money-save-row .primary{box-shadow:0 4px 12px #29292318}
+@media(max-width:520px){
+ .money-sheet-backdrop{padding:0}
+ .money-sheet{width:100%;max-height:94dvh;padding:10px 15px max(14px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
+ .money-sheet-head b{font-size:20px}
+ .money-amount-display{min-height:68px;margin-bottom:9px}
+ .money-amount-display strong{font-size:32px}
+ .money-keypad{gap:6px;margin-bottom:11px}
+ .money-keypad button{min-height:44px;border-radius:12px;font-size:19px}
+ .money-category-grid{gap:6px}
+ .money-category{min-height:61px}
+ .money-save-row{padding-top:9px}
+ .money-save-row button{min-height:46px}
+}
+@media(max-width:360px){
+ .money-sheet{padding-left:12px;padding-right:12px}
+ .money-keypad button{min-height:41px}
+ .money-category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .money-category small{font-size:9px}
+ .money-save-row button{font-size:11px;padding-left:8px;padding-right:8px}
+}
+
+
+/* Transaction sheet owns the mobile viewport while open */
+.money-sheet-backdrop{position:fixed!important;inset:0!important;z-index:9999!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;overflow:hidden!important;background:rgba(22,22,18,.62)!important}
+.money-sheet{position:relative!important;z-index:10000!important;width:min(100%,560px)!important;max-height:94dvh!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+.money-sheet-head{position:sticky!important;top:0!important;z-index:100!important;display:flex!important;visibility:visible!important;opacity:1!important}
+.money-sheet-head button{display:grid!important;visibility:visible!important;opacity:1!important;flex:0 0 40px!important;min-width:40px!important;min-height:40px!important;pointer-events:auto!important}
+@media(max-width:600px){
+ .money-sheet-backdrop{align-items:stretch!important}
+ .money-sheet{width:100%!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;padding:max(12px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))!important}
+ .money-sheet-head{top:0!important;padding-top:5px!important;background:var(--paper)!important}
+}
 </style></head>
 <body>
 <section id="authPanel" style="display:none;min-height:100vh;place-items:center;padding:22px;background:var(--bg)">
@@ -216,7 +370,7 @@ let moneyCategories=load('dl_money_categories',[
 let subscriptions=load('dl_subscriptions',[]);
 moneyCategories=window.DaylightMoneyCore.migrateCategories(moneyCategories);save('dl_money_categories',moneyCategories);
 let ideaNotes=load('dl_idea_notes',[]),selectedIdeaNoteId=null;
-let moneyTab='Daily',moneyMonth=key.slice(0,7);
+let moneyTab='Overview',moneyMonth=key.slice(0,7);
 const fmt=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 function dateLabel(d){return d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})}
 function isValidISODate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const [y,m,d]=value.split('-').map(Number);const date=new Date(y,m-1,d);return date.getFullYear()===y&&date.getMonth()===m-1&&date.getDate()===d}
@@ -338,7 +492,20 @@ function updateIdeaNote(field,value){const note=ideaNotes.find(n=>n.id===selecte
 function deleteIdeaNote(id){if(!confirm('Delete this note? This cannot be undone.'))return;ideaNotes=ideaNotes.filter(n=>n.id!==id);save('dl_idea_notes',ideaNotes);selectedIdeaNoteId=null;render()}
 function moneyView(){
  const tx=expenses.filter(x=>(x.date||'').slice(0,7)===moneyMonth),tot=window.DaylightMoneyCore.monthTotals(tx),balances=window.DaylightMoneyCore.accountBalances(moneyAccounts,expenses);
- return '<div class="money-app"><header class="money-top"><div class="money-month-nav"><button onclick="moneyShiftMonth(-1)">‹</button><strong>'+new Date(+moneyMonth.slice(0,4),+moneyMonth.slice(5,7)-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'})+'</strong><button onclick="moneyShiftMonth(1)">›</button></div><div class="money-summary"><div><small>Income</small><b class="positive">'+fmt(tot.income)+'</b></div><div><small>Expense</small><b class="negative">'+fmt(tot.expense)+'</b></div><div><small>Balance</small><b>'+fmt(tot.income-tot.expense)+'</b></div></div></header><div class="money-manager-link"><button class="secondary" onclick="moneyOpenManage()">Manage categories</button></div><div class="money-tabs">'+['Daily','Calendar','Stats','Accounts','Subscriptions'].map(t=>'<button class="'+(moneyTab===t?'active':'')+'" onclick="moneyTab=\''+t+'\';render()">'+t+'</button>').join('')+'</div>'+ (moneyTab==='Daily'?moneyDailyView(tx):moneyTab==='Calendar'?moneyCalendarView():moneyTab==='Stats'?moneyStatsView(tx):moneyTab==='Accounts'?moneyAccountView(balances):moneyTab==='Categories'?moneyManageView():moneySubscriptionView())+'<button class="money-fab" onclick="if(!moneyLongTriggered)moneyOpenSheet();moneyLongTriggered=false" oncontextmenu="event.preventDefault();moneyRepeatLast()" ontouchstart="moneyFabStart()" ontouchend="moneyFabEnd()">+</button>'+(moneySheetOpen?moneySheetMarkup():'')+(moneyUndoHtml||'')+'</div>';
+ const tabs=['Overview','Daily','Insights','Calendar','Accounts','Subscriptions'];
+ return '<div class="money-app"><header class="money-top"><div class="money-month-nav"><button onclick="moneyShiftMonth(-1)">‹</button><strong>'+new Date(+moneyMonth.slice(0,4),+moneyMonth.slice(5,7)-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'})+'</strong><button onclick="moneyShiftMonth(1)">›</button></div><div class="money-summary"><div><small>Income</small><b class="positive">'+fmt(tot.income)+'</b></div><div><small>Expense</small><b class="negative">'+fmt(tot.expense)+'</b></div><div><small>Net</small><b>'+fmt(tot.income-tot.expense)+'</b></div></div></header><div class="money-manager-link"><button class="secondary" onclick="moneyOpenManage()">Manage categories</button></div><div class="money-tabs">'+tabs.map(t=>'<button class="'+(moneyTab===t?'active':'')+'" onclick="moneyTab=\''+t+'\';render()">'+t+'</button>').join('')+'</div>'+ (moneyTab==='Overview'?moneyOverviewView(tx,tot,balances):moneyTab==='Daily'?moneyDailyView(tx):moneyTab==='Insights'?moneyInsightsView(tx):moneyTab==='Calendar'?moneyCalendarView():moneyTab==='Accounts'?moneyAccountView(balances):moneyTab==='Categories'?moneyManageView():moneySubscriptionView())+'<button class="money-fab" aria-label="Add transaction" onclick="if(!moneyLongTriggered)moneyOpenSheet();moneyLongTriggered=false" oncontextmenu="event.preventDefault();moneyRepeatLast()" ontouchstart="moneyFabStart()" ontouchend="moneyFabEnd()">+</button>'+(moneySheetOpen?moneySheetMarkup():'')+(moneyUndoHtml||'')+'</div>';
+}
+function moneyOverviewView(tx,tot,balances){
+ const net=tot.income-tot.expense,latest=tx.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
+ return '<div class="money-overview"><section class="money-overview-hero"><div class="money-overview-balance"><div><small>Net this month</small><strong>'+fmt(net)+'</strong><small>'+moneyMonth+'</small></div><span class="pill">Overview</span></div><div class="money-overview-kpis"><div><small>Income</small><b class="positive">'+fmt(tot.income)+'</b></div><div><small>Expenses</small><b class="negative">'+fmt(tot.expense)+'</b></div></div></section><div class="money-quick-actions"><button onclick="moneyOpenSheet(\'Expense\')"><span>−</span><small>Add expense</small></button><button onclick="moneyOpenSheet(\'Income\')"><span>＋</span><small>Add income</small></button><button onclick="moneyOpenSheet(\'Transfer\')"><span>↔</span><small>Transfer</small></button></div><section class="money-overview-section"><div class="cardhead"><h3>Accounts</h3><button class="secondary" onclick="moneyTab=\'Accounts\';render()">Details</button></div><div class="money-mini-accounts">'+balances.map(a=>'<div class="money-mini-account"><small>'+esc(a.name)+'</small><b>'+fmt(a.balance)+'</b></div>').join('')+'</div></section><section class="money-overview-section"><div class="cardhead"><h3>Recent transactions</h3><button class="secondary" onclick="moneyTab=\'Daily\';render()">View all</button></div>'+(latest.length?latest.map(moneyTxRow).join(''):'<div class="money-overview-empty">No transactions this month yet. Add your first expense or income above.</div>')+'</section><button class="secondary" onclick="moneyTab=\'Insights\';render()">Explore detailed insights →</button></div>';
+}
+function moneyInsightsView(tx){
+ const rows=window.DaylightMoneyCore.categoryTotals(tx,moneyStatsType),sum=rows.reduce((a,x)=>a+x.total,0),colors=['#d7a78d','#cbd8c4','#d9d4e8','#f1dfad','#e9c8c2','#b9c9d6','#d6c6ad'];
+ const max=Math.max(1,...rows.map(x=>x.total));
+ const trend=Array.from({length:6},(_,i)=>{const d=new Date(+moneyMonth.slice(0,4),+moneyMonth.slice(5,7)-1-i,1),key=window.DaylightMoneyCore.monthKey(d),list=expenses.filter(x=>(x.date||'').slice(0,7)===key),inc=list.filter(x=>x.type==='Income').reduce((a,x)=>a+Number(x.amount||0),0),out=list.filter(x=>x.type==='Expense').reduce((a,x)=>a+Number(x.amount||0),0);return {key,inc,out}}).reverse();
+ const peak=Math.max(1,...trend.map(x=>Math.max(x.inc,x.out)));
+ const days=Array.from({length:new Date(+moneyMonth.slice(0,4),+moneyMonth.slice(5,7),0).getDate()},(_,i)=>i+1).map(d=>{const date=moneyMonth+'-'+String(d).padStart(2,'0');return {d,total:tx.filter(x=>x.date===date&&x.type==='Expense').reduce((a,x)=>a+Number(x.amount||0),0)}}).filter(x=>x.total>0);
+ return '<div class="money-insights"><section class="money-insight-card"><div class="cardhead"><h3>Income vs expenses</h3><span class="pill">Last 6 months</span></div><div class="money-trend-chart">'+trend.map(x=>'<div class="money-trend-col"><i style="height:'+Math.max(3,x.inc/peak*100)+'%"></i><i style="height:'+Math.max(3,x.out/peak*100)+'%;background:var(--accent)"></i><small>'+x.key.slice(5)+'</small></div>').join('')+'</div><p class="money-insight-note">Sage bars: income · Accent bars: expenses. Based on recorded transactions.</p></section><section class="money-insight-card"><div class="cardhead"><h3>Spending by category</h3><div class="money-toggle"><button class="'+(moneyStatsType==='Expense'?'active':'')+'" onclick="moneyStatsType=\'Expense\';render()">Expense</button><button class="'+(moneyStatsType==='Income'?'active':'')+'" onclick="moneyStatsType=\'Income\';render()">Income</button></div></div><p class="tiny">'+fmt(sum)+' total · '+moneyStatsType.toLowerCase()+'</p><div class="money-insight-bars">'+(rows.length?rows.map((x,i)=>'<div class="money-insight-row"><span>'+esc(x.name)+'</span><div class="money-insight-track"><i style="width:'+(x.total/max*100)+'%;background:'+colors[i%colors.length]+'"></i></div><b>'+fmt(x.total)+'</b></div>').join(''):'<p class="money-overview-empty">No category data for this month.</p>')+'</div></section><section class="money-insight-card"><div class="cardhead"><h3>Daily spending</h3><span class="pill">This month</span></div><div class="money-insight-bars">'+(days.length?days.map(x=>'<div class="money-insight-row"><span>'+x.d+' '+new Date(+moneyMonth.slice(0,4),+moneyMonth.slice(5,7)-1,x.d).toLocaleDateString('en-IN',{month:'short'})+'</span><div class="money-insight-track"><i style="width:'+(x.total/Math.max(1,...days.map(v=>v.total))*100)+'%"></i></div><b>'+fmt(x.total)+'</b></div>').join(''):'<p class="money-overview-empty">No expenses recorded this month.</p>')+'</div></section><section class="money-insight-card"><div class="cardhead"><h3>Monthly summary</h3></div>'+trend.map(x=>'<div class="listitem"><span>'+x.key+'</span><span><b class="positive">+'+fmt(x.inc)+'</b> · <b class="negative">−'+fmt(x.out)+'</b></span></div>').join('')+'</section></div>';
 }
 function moneyShiftMonth(n){const d=new Date(+moneyMonth.slice(0,4),+moneyMonth.slice(5,7)-1+n,1);moneyMonth=window.DaylightMoneyCore.monthKey(d);render()}
 let moneyManageType='expense',moneyFilterType='All';
@@ -355,17 +522,30 @@ function moneySwipeStart(e,i){moneyTouchX=e.touches[0].clientX;moneyTouchIndex=i
 function moneyTxRow(x){const i=expenses.indexOf(x),account=moneyAccounts.find(a=>a.id===x.accountId)?.name||x.accountName||'—';return '<div class="money-tx" ontouchstart="moneySwipeStart(event,'+i+')" ontouchend="moneySwipeEnd(event,'+i+')" onclick="if(!moneySwiped)moneyOpenEdit('+i+');moneySwiped=false"><span class="money-tx-icon">'+esc((x.category||x.type).slice(0,1))+'</span><span class="money-tx-info"><b>'+esc(x.desc||x.subcategory||x.category||x.type)+'</b><small>'+esc(x.subcategory||x.category||x.type)+' · '+esc(account)+'</small></span><strong class="'+(x.type==='Income'?'positive':'negative')+'">'+(x.type==='Income'?'+':x.type==='Expense'?'−':'↔')+fmt(x.amount)+'</strong><button class="money-tx-delete" onclick="event.stopPropagation();moneyDeleteTransaction('+i+')">×</button></div>'}
 let moneyFabTimer=null,moneyLongTriggered=false;function moneyFabStart(){moneyLongTriggered=false;moneyFabTimer=setTimeout(()=>{moneyLongTriggered=true;moneyRepeatLast()},650)}function moneyFabEnd(){clearTimeout(moneyFabTimer)}
 function moneyOpenSheet(type='Expense',date=key){moneySheetOpen=true;moneyEntryType=type;moneyAmountExpr='';moneySelectedCategory='';moneySelectedSub='';moneySelectedAccount=moneySelectedAccount||moneyAccounts[0]?.id;moneyEntryDate=date;moneyEntryNote='';moneyEditId=null;render()}
+function moneyCloseSheet(){moneySheetOpen=false;render()}
 function moneyOpenEdit(i){const x=expenses[i];if(!x)return;moneyOpenSheet(x.type,x.date||key);moneyEditId=x.id;moneyAmountExpr=String(x.amount);moneySelectedCategory=x.category||'';moneySelectedSub=x.subcategory||'';moneySelectedAccount=x.accountId||x.fromAccountId||moneySelectedAccount;moneyTransferTo=x.toAccountId||moneyAccounts.find(a=>a.id!==moneySelectedAccount)?.id||'';moneyEntryNote=x.desc||'';render()}
-function moneyKey(v){moneyAmountExpr=window.DaylightMoneyCore.appendKey(moneyAmountExpr,v);render()}
-function moneyKeyResult(){try{moneyAmountExpr=String(window.DaylightMoneyCore.evaluate(moneyAmountExpr))}catch(e){moneyAmountExpr=''}render()}
+function moneyKey(v){if(v==='⌫'){moneyAmountExpr=moneyAmountExpr.slice(0,-1)}else if(v==='.'){if(moneyAmountExpr.includes('.'))return;moneyAmountExpr=moneyAmountExpr?moneyAmountExpr+'.':'0.'}else if(/^\d$/.test(v)){moneyAmountExpr=moneyAmountExpr==='0'?v:moneyAmountExpr+v}else{return}moneyRefreshSheet()}
+function moneyHandleKeyboard(e){
+ if(!moneySheetOpen||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
+ const target=e.target,tag=target?.tagName?.toLowerCase();
+ if(target?.isContentEditable||['input','textarea','select'].includes(tag))return;
+ let key=null;
+ if(/^[0-9.]$/.test(e.key))key=e.key;
+ else if(e.key==='Backspace')key='⌫';
+ else if(e.key==='Escape'){e.preventDefault();moneyCloseSheet();return}
+ if(key!==null){e.preventDefault();moneyKey(key)}
+}
+if(!window.__daylightMoneyKeyboardBound){document.addEventListener('keydown',moneyHandleKeyboard);window.__daylightMoneyKeyboardBound=true}
+
 function moneyDonutPick(e){const r=e.currentTarget.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;let angle=(Math.atan2(dy,dx)*180/Math.PI+90+360)%360;const rows=window.DaylightMoneyCore.categoryTotals(expenses.filter(x=>(x.date||'').slice(0,7)===moneyMonth),moneyStatsType),total=rows.reduce((a,x)=>a+x.total,0);for(const row of rows){angle-=total?row.total/total*360:360;if(angle<0){moneyStatsCategory=row.name;render();return}}}
-function moneyChooseCategory(i){const cats=moneySortedCategories();moneySelectedCategory=cats[i]?.name||'';moneySelectedSub='';render()}
-function moneyChooseSub(i){const subs=moneyCategories.find(c=>c.name===moneySelectedCategory)?.subs||[];moneySelectedSub=subs[i]||'';render()}
-function moneyChooseAccount(i){moneySelectedAccount=moneyAccounts[i]?.id||moneySelectedAccount;moneyTransferTo=moneyAccounts.find(a=>a.id!==moneySelectedAccount)?.id||'';render()}
-function moneyChooseType(i){moneyEntryType=['Expense','Income','Transfer'][i]||'Expense';moneySelectedCategory='';moneySelectedSub='';render()}
+function moneyRefreshSheet(){const old=document.querySelector('.money-sheet-backdrop');if(!old){render();return}const scroll=old.querySelector('.money-sheet')?.scrollTop||0;const wrap=document.createElement('div');wrap.innerHTML=moneySheetMarkup();const next=wrap.firstElementChild;if(!next)return;old.replaceWith(next);const sheet=next.querySelector('.money-sheet');if(sheet)sheet.scrollTop=scroll}
+function moneyChooseCategory(i){const cats=moneySortedCategories();moneySelectedCategory=cats[i]?.name||'';moneySelectedSub='';moneyRefreshSheet()}
+function moneyChooseSub(i){const subs=moneyCategories.find(c=>c.name===moneySelectedCategory)?.subs||[];moneySelectedSub=subs[i]||'';moneyRefreshSheet()}
+function moneyChooseAccount(i){moneySelectedAccount=moneyAccounts[i]?.id||moneySelectedAccount;moneyTransferTo=moneyAccounts.find(a=>a.id!==moneySelectedAccount)?.id||'';moneyRefreshSheet()}
+function moneyChooseType(i){moneyEntryType=['Expense','Income','Transfer'][i]||'Expense';moneySelectedCategory='';moneySelectedSub='';moneyRefreshSheet()}
 function moneySortedCategories(){return window.DaylightMoneyCore.filterCategories(moneyCategories,moneyEntryType.toLowerCase()).slice().sort((a,b)=>moneyCategoryUsage(b.name)-moneyCategoryUsage(a.name))}
 function moneyCategoryUsage(name){return expenses.filter(x=>x.category===name).length}
-function moneySheetMarkup(){const cats=moneySortedCategories().map((c,i)=>'<button class="money-category '+(moneySelectedCategory===c.name?'selected':'')+'" style="border-color:'+esc(c.color||'var(--line)')+'" onclick="moneyChooseCategory('+i+')"><span>'+(c.icon||['🍛','🚗','🛍️','💡','💊','🧴','📦','•••'][i%8])+'</span><small>'+esc(c.name)+'</small></button>').join(''),subs=(moneyCategories.find(c=>c.name===moneySelectedCategory)?.subs||[]).map((v,i)=>'<button onclick="moneyChooseSub('+i+')">'+esc(v)+'</button>').join('');return '<div class="money-sheet-backdrop" onclick="if(event.target===this){moneySheetOpen=false;render()}"><section class="money-sheet"><div class="money-sheet-head"><b>'+(moneyEditId?'Edit entry':'Add transaction')+'</b><button onclick="moneySheetOpen=false;render()">×</button></div><div class="money-manager-link"><button class="secondary" onclick="moneyOpenManage()">Manage categories</button></div><div class=\"money-frequent"><small>Frequent</small>'+moneyFrequentCombos().map((f,i)=>'<button onclick="moneySaveFrequent('+i+')">'+esc(f.category)+' '+fmt(f.amount)+'</button>').join('')+'</div><div class="money-type-switch">'+['Expense','Income','Transfer'].map((t,i)=>'<button class="'+(moneyEntryType===t?'active':'')+'" onclick="moneyChooseType('+i+')">'+t+'</button>').join('')+'</div><div class="money-amount-display">₹ <strong>'+(moneyAmountExpr||'0')+'</strong></div><div class="money-keypad">'+['7','8','9','+','4','5','6','-','1','2','3','*','.','0','⌫','/'].map(k=>'<button onpointerdown="event.preventDefault();moneyKey(\''+k+'\')">'+(k==='*'?'×':k==='/'?'÷':k)+'</button>').join('')+'<button class="money-key-equals" onpointerdown="event.preventDefault();moneyKeyResult()">=</button></div>'+(moneyEntryType==='Transfer'?'<p class="tiny">Transfer between Cash and UPI.</p>':'<div class="money-category-grid">'+cats+'</div><div class="money-subcategories">'+subs+'</div>')+'<div class="money-account-chips">'+moneyAccounts.map((a,i)=>'<button class="'+(moneySelectedAccount===a.id?'selected':'')+'" onclick="moneyChooseAccount('+i+')">'+esc(a.name)+'</button>').join('')+(moneyEntryType==='Transfer'?'<span>to</span>'+moneyAccounts.map((a,i)=>a.id!==moneySelectedAccount?'<button onclick="moneyTransferTo=\''+a.id+'\';render()">'+esc(a.name)+'</button>':'').join(''):'')+'</div><div class="money-date-row"><button onclick="moneyEntryDate=key;render()">Today</button><button onclick="moneyEntryDate=window.DaylightMoneyCore.addDays(key,-1);render()">Yesterday</button><input type="date" value="'+moneyEntryDate+'" onchange="moneyEntryDate=this.value"></div><input class="field money-note" placeholder="Optional note" value="'+esc(moneyEntryNote)+'" oninput="moneyEntryNote=this.value"><div class="money-save-row"><button class="primary" onclick="moneySaveEntry(false)">Save</button><button class="secondary" onclick="moneySaveEntry(true)">Save and add another</button></div></section></div>'}
+function moneySheetMarkup(){const cats=moneySortedCategories().map((c,i)=>'<button class="money-category '+(moneySelectedCategory===c.name?'selected':'')+'" style="border-color:'+esc(c.color||'var(--line)')+'" onclick="moneyChooseCategory('+i+')"><span>'+(c.icon||['🍛','🚗','🛍️','💡','💊','🧴','📦','•••'][i%8])+'</span><small>'+esc(c.name)+'</small></button>').join(''),subs=(moneyCategories.find(c=>c.name===moneySelectedCategory)?.subs||[]).map((v,i)=>'<button onclick="moneyChooseSub('+i+')">'+esc(v)+'</button>').join('');return '<div class="money-sheet-backdrop" onclick="if(event.target===this){moneySheetOpen=false;render()}"><section class="money-sheet"><div class="money-sheet-head"><b>'+(moneyEditId?'Edit entry':'Add transaction')+'</b><button type="button" aria-label="Close transaction form" title="Close" onclick="moneyCloseSheet()">×</button></div><div class="money-manager-link"><button class="secondary" onclick="moneyOpenManage()">Manage categories</button></div><div class=\"money-frequent"><small>Frequent</small>'+moneyFrequentCombos().map((f,i)=>'<button onclick="moneySaveFrequent('+i+')">'+esc(f.category)+' '+fmt(f.amount)+'</button>').join('')+'</div><div class="money-type-switch">'+['Expense','Income','Transfer'].map((t,i)=>'<button class="'+(moneyEntryType===t?'active':'')+'" onclick="moneyChooseType('+i+')">'+t+'</button>').join('')+'</div><div class="money-amount-display">₹ <strong>'+(moneyAmountExpr||'0')+'</strong></div><div class="money-keypad">'+['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(k=>'<button type="button" data-key="'+k+'" onclick="moneyKey(this.dataset.key)">'+k+'</button>').join('')+'</div>'+(moneyEntryType==='Transfer'?'<p class="tiny">Transfer between Cash and UPI.</p>':'<div class="money-category-grid">'+cats+'</div><div class="money-subcategories">'+subs+'</div>')+'<div class="money-account-chips">'+moneyAccounts.map((a,i)=>'<button class="'+(moneySelectedAccount===a.id?'selected':'')+'" onclick="moneyChooseAccount('+i+')">'+esc(a.name)+'</button>').join('')+(moneyEntryType==='Transfer'?'<span>to</span>'+moneyAccounts.map((a,i)=>a.id!==moneySelectedAccount?'<button onclick="moneyTransferTo=\''+a.id+'\';moneyRefreshSheet()">'+esc(a.name)+'</button>':'').join(''):'')+'</div><div class="money-date-row"><button onclick="moneyEntryDate=key;moneyRefreshSheet()">Today</button><button onclick="moneyEntryDate=window.DaylightMoneyCore.addDays(key,-1);moneyRefreshSheet()">Yesterday</button><input type="date" value="'+moneyEntryDate+'" onchange="moneyEntryDate=this.value"></div><input class="field money-note" placeholder="Optional note" value="'+esc(moneyEntryNote)+'" oninput="moneyEntryNote=this.value"><div class="money-save-row"><button class="primary" onclick="moneySaveEntry(false)">Save</button><button class="secondary" onclick="moneySaveEntry(true)">Save and add another</button></div></section></div>'}
 function moneySaveEntry(another){let amount;try{amount=window.DaylightMoneyCore.evaluate(moneyAmountExpr)}catch(e){alert('Check the amount');return}if(!amount||amount<0.01){alert('Enter an amount');return}if(moneyEntryType!=='Transfer'&&!moneySelectedCategory){alert('Choose a category');return}const old=expenses.find(x=>x.id===moneyEditId),entry={...(old||{}),id:moneyEditId||'txn_'+Date.now(),type:moneyEntryType,amount,date:moneyEntryDate,desc:moneyEntryNote,category:moneyEntryType==='Transfer'?'Transfer':moneySelectedCategory,subcategory:moneySelectedSub,accountId:moneySelectedAccount,accountName:moneyAccounts.find(a=>a.id===moneySelectedAccount)?.name};if(moneyEntryType==='Transfer'){entry.fromAccountId=moneySelectedAccount;entry.toAccountId=moneyTransferTo;if(entry.fromAccountId===entry.toAccountId){alert('Choose two different accounts');return}}if(old)Object.assign(old,entry);else expenses.push(entry);moneyLastEntry=entry;moneySelectedAccount=entry.accountId;save('dl_money_last_account',moneySelectedAccount);save(store.expenses,expenses);if(another){moneyAmountExpr='';moneyEntryNote='';moneyEditId=null;render()}else{moneySheetOpen=false;render()}}
 function moneyFrequentCombos(){const map=new Map();expenses.slice().reverse().forEach(x=>{if(x.type!=='Transfer'&&x.category){const k=x.type+'|'+x.category+'|'+x.accountId;if(!map.has(k))map.set(k,{type:x.type,category:x.category,amount:Number(x.amount),accountId:x.accountId})}});return [...map.values()].slice(0,4)}
 function moneySaveFrequent(i){const x=moneyFrequentCombos()[i];if(!x)return;moneyEntryType=x.type;moneySelectedCategory=x.category;moneySelectedAccount=x.accountId||moneySelectedAccount;moneyAmountExpr=String(x.amount);moneyEntryDate=key;moneySaveEntry(false)}
