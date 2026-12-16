@@ -234,6 +234,7 @@
     const card=$('dl-chat-messages').querySelector('.dl-chat-proposal');
     if(card)card.remove();
     const bubble=addBubble('Saving your confirmed change…','assistant');
+    bubble.classList.add('dl-confirm-result');
     $('dl-chat-send').disabled=true;setStatus('Saving securely…');setOrbState('thinking');
     try{
       const {data:{session}}=await cloudClient.auth.getSession();
