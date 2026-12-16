@@ -72,7 +72,7 @@
   .dl-chat-actions button{border:1px solid #e9e5dc;background:#fffefa;border-radius:10px;padding:8px 11px;color:#5f5d56;font-size:12px}
   .dl-chat-actions button.primary{background:#292923;color:white;border-color:#292923;margin-left:auto}
   .dl-chat-status{font-size:10px;color:#85847b;margin-top:7px;min-height:14px}
-  @media(max-width:520px){#dl-chat-launcher{right:15px;bottom:16px;width:56px;height:56px}#dl-chat-panel{right:8px;left:8px;bottom:8px;width:auto;height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);border-radius:19px}#dl-chat-panel.open~#dl-chat-launcher{display:none!important}}
+  @media(max-width:520px){.dl-chat-head{gap:6px;padding:12px}.dl-chat-brand small{display:none}.dl-chat-head #dl-chat-new,.dl-chat-head #dl-chat-history{font-size:10px;padding:6px 5px}#dl-chat-launcher{right:15px;bottom:16px;width:56px;height:56px}#dl-chat-panel{right:8px;left:8px;bottom:8px;width:auto;height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);border-radius:19px}#dl-chat-panel.open~#dl-chat-launcher{display:none!important}}
 
   /* Bloub-inspired character: soft black blob, white expressive eyes, orbit accents */
   #dl-chat-launcher{filter:drop-shadow(0 8px 16px #0003)}
