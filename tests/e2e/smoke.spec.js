@@ -10,7 +10,7 @@ const SUPABASE_MOCK=[
 "   return {select(){return this},eq(){return this},maybeSingle:async()=>({data:null,error:null}),upsert:async()=>({error:null}),insert(){return {select(){return {single:async()=>({data:{id:'qa-job'},error:null})}}}},single:async()=>({data:{status:'pending',response:null,error:null,updated_at:new Date().toISOString()},error:null})};",
 "  },",
 "  channel:()=>({on(){return this},subscribe(){return this}}),removeChannel:async()=>{},",
-"  functions:{invoke:async(_name,args)=>{const body=args?.body||{};window.__daylightInvocations=window.__daylightInvocations||[];window.__daylightInvocations.push(body);if(body.confirmAction)return {data:{reply:body.confirmAction.type==='save_memory'?'Saved to Daylight memory.':'Removed that saved memory from Daylight.',saved:true},error:null};if(body.message?.toLowerCase().includes('remember'))return {data:{reply:'Please review this memory.',actionProposal:{type:'save_memory',content:'Prefers concise daily planning.',label:'Save this to Daylight memory'}},error:null};if(body.message?.toLowerCase().includes('forget'))return {data:{reply:'Please review this memory deletion.',actionProposal:{type:'forget_memory',memory_id:'123e4567-e89b-12d3-a456-426614174000',content:'Prefers concise daily planning.',label:'Forget this saved memory'}},error:null};return {data:{reply:'QA response'},error:null}}}",
+"  functions:{invoke:async(_name,args)=>{const body=args?.body||{};window.__daylightInvocations=window.__daylightInvocations||[];window.__daylightInvocations.push(body);if(body.confirmAction)return {data:{reply:body.confirmAction.type==='save_memory'?'Saved to Daylight memory.':'Removed that saved memory from Daylight.',saved:true},error:null};if(body.message?.toLowerCase().includes('remember'))return {data:{reply:'Please review this memory.',actionProposal:{type:'save_memory',content:'Prefers concise daily planning.',label:'Save this to Daylight memory'}},error:null};if(body.message?.toLowerCase().includes('forget'))return {data:{reply:'Please review this memory deletion.',actionProposal:{type:'forget_memory',memory_id:'123e4567-e89b-12d3-a456-426614174000',content:'Prefers concise daily planning.',label:'Forget this saved memory'}},error:null};if(body.message?.includes('QA_MARKDOWN_XSS'))return {data:{reply:'**Health:** text\\n\\n* item\\n\\n<img src=x onerror=alert(1)>'},error:null};return {data:{reply:'QA response'},error:null}}}",
 " };",
 "}};"
 ].join('\n');
@@ -227,6 +227,20 @@ test('Daylight AI offers explicit confirmation before saving a memory',async({pa
  expect(errors).toEqual([]);
 });
 
+
+test('Daylight safely renders assistant markdown and treats HTML as text',async({page})=>{
+ const errors=await boot(page);
+ await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
+ await page.locator('#dl-chat-input').fill('QA_MARKDOWN_XSS');
+ await page.locator('#dl-chat-send').click();
+ const messages=page.locator('#dl-chat-messages .dl-chat-row.assistant .dl-chat-msg').last();
+ await expect(messages.locator('strong')).toHaveText('Health:');
+ await expect(messages.locator('ul li')).toHaveText('item');
+ await expect(messages).toContainText('<img src=x onerror=alert(1)>');
+ await expect(messages.locator('img')).toHaveCount(0);
+ await expect(messages.locator('strong')).toHaveCount(1);
+ expect(errors).toEqual([]);
+});
 
 test('Daylight chat rows never overlap after reopening saved history on iPhone',async({page})=>{
  await page.setViewportSize({width:390,height:844});
