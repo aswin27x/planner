@@ -39,11 +39,6 @@
   @keyframes dl-think{from{transform:scaleX(.65) translateY(1px)}to{transform:scaleX(1.05) translateY(-1px)}}@keyframes dl-speak-bob{from{transform:scale(.98)}to{transform:scale(1.035)}}@keyframes dl-speak-eye{from{transform:scaleY(.75)}to{transform:scaleY(1.2)}}
   @media(prefers-reduced-motion:reduce){.dl-orb:before,.dl-orb-cloud,.dl-eye,.dl-state-listening .dl-orb-listener,.dl-state-speaking{animation:none!important}}
 
-  .dl-chat-head .dl-chat-list,.dl-chat-head .dl-chat-new{border:1px solid #e9e5dc;background:#fffefa;color:#5f5d56;border-radius:9px;padding:7px 9px;font-size:11px}
-  .dl-chat-list-item{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid #eeeae2;border-radius:11px;background:#fffefa;color:#292923;margin-bottom:8px}
-  .dl-chat-list-item>button:first-child{flex:1;min-width:0;text-align:left;border:0;background:transparent;color:inherit;padding:2px}
-  .dl-chat-list-item small{display:block;color:#85847b;font-size:10px;margin-top:3px}
-  .dl-chat-list-item .dl-chat-delete{border:0;background:transparent;color:#9b655b;padding:7px}
   #dl-chat-panel{position:fixed;right:20px;bottom:96px;z-index:9999;width:min(390px,calc(100vw - 24px));height:min(620px,calc(100dvh - 125px));background:#fffefa;border:1px solid #e9e5dc;border-radius:22px;box-shadow:0 18px 65px #29292330;display:none;flex-direction:column;overflow:hidden;color:#292923}
   #dl-chat-panel.open{display:flex}
   .dl-chat-head{display:flex;align-items:center;gap:11px;padding:15px 16px;border-bottom:1px solid #eeeae2}
@@ -150,7 +145,7 @@
   launcher.id='dl-chat-launcher';launcher.type='button';launcher.setAttribute('aria-label','Open Daylight assistant');launcher.innerHTML='<span class="dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-mouth"></span><span class="dl-orb-listener"></span></span>';
   const panel=document.createElement('section');panel.id='dl-chat-panel';panel.setAttribute('aria-label','Daylight assistant chat');
   panel.innerHTML=`
-    <header class="dl-chat-head"><div class="dl-chat-orb dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-listener"></span></div><div><strong>Daylight</strong><small>Friendly · thoughtful · here to help</small></div><button class="dl-chat-list" type="button">Chats</button><button class="dl-chat-new" type="button" aria-label="New chat">＋</button><button class="dl-chat-minimize" type="button" aria-label="Minimize chat" title="Minimize">−</button><button class="dl-chat-close" type="button" aria-label="Close chat">×</button></header>
+    <header class="dl-chat-head"><div class="dl-chat-orb dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-listener"></span></div><div><strong>Daylight</strong><small>Friendly · thoughtful · here to help</small></div><button class="dl-chat-minimize" type="button" aria-label="Minimize chat" title="Minimize">−</button><button class="dl-chat-close" type="button" aria-label="Close chat">×</button></header>
     <div class="dl-chat-messages" id="dl-chat-messages" aria-live="polite"></div>
     <div class="dl-chat-compose"><textarea id="dl-chat-input" rows="2" placeholder="Message Daylight…"></textarea><div class="dl-chat-actions"><select id="dl-chat-engine" aria-label="AI engine" style="border:1px solid #e9e5dc;border-radius:10px;padding:8px;background:#fffefa;color:#5f5d56;font-size:12px"><option value="local">Local AI · Ollama</option><option value="cloud">Cloud AI · Gemini</option></select><button id="dl-chat-mic" type="button">🎙 Speak</button><button id="dl-chat-clear" type="button">Clear chat</button><button id="dl-chat-send" class="primary" type="button">Send</button></div><div id="dl-chat-status" class="dl-chat-status">Ready when you are</div></div>`;
   document.body.append(launcher,panel);
@@ -178,80 +173,15 @@
   function getHistory(userId){try{return JSON.parse(localStorage.getItem(historyKey(userId))||'[]').slice(-30)}catch{return []}}
   function setHistory(userId,items){localStorage.setItem(historyKey(userId),JSON.stringify(items.slice(-30)))}
   function addBubble(text,role,extra=''){const el=document.createElement('div');el.className='dl-chat-msg '+role+' '+extra;el.textContent=text;$('dl-chat-messages').appendChild(el);$('dl-chat-messages').scrollTop=$('dl-chat-messages').scrollHeight;return el}
-  let activeChatId=null,activeChatUpdatedAt=null,activeChatUserId=null,activeMessages=[],chatRows=[],chatChannel=null,chatSyncBusy=false,chatListMode=false;
-  const chatTable=()=>cloudClient.from('daylight_ai_conversations');
-  function chatTitle(messages){const first=messages.find(m=>m.role==='user'&&String(m.content||'').trim());return (first?String(first.content).trim():'New chat').slice(0,80)||'New chat'}
-  async function fetchChatList(userId){
-    const {data,error}=await chatTable().select('id,title,updated_at,created_at,messages').eq('user_id',userId).order('updated_at',{ascending:false}).limit(60);
-    if(error)throw error;chatRows=data||[];
-    const migrationKey='dl_ai_chat_migrated_'+userId;
-    if(localStorage.getItem(migrationKey)!=='1'){
-      const legacy=getHistory(userId);
-      if(legacy.length){
-        const {data:created,error:createError}=await chatTable().insert({user_id:userId,title:chatTitle(legacy),messages:legacy.slice(-100)}).select('id,title,updated_at,created_at,messages').single();
-        if(createError)throw createError;chatRows.unshift(created);
-      }
-      localStorage.setItem(migrationKey,'1');
-    }
-    if(activeChatId&&!chatRows.some(c=>c.id===activeChatId)){activeChatId=null;activeChatUpdatedAt=null;activeMessages=[];}
-    if(!activeChatId&&chatRows.length){const first=chatRows[0];activeChatId=first.id;activeChatUpdatedAt=first.updated_at;activeMessages=Array.isArray(first.messages)?first.messages:[];}
-    activeChatUserId=userId;
-    return chatRows;
-  }
-  async function refreshActiveChat(){
-    if(!activeChatId||!activeChatUserId)return;
-    const {data,error}=await chatTable().select('id,title,updated_at,messages').eq('id',activeChatId).eq('user_id',activeChatUserId).maybeSingle();
-    if(error)throw error;if(!data)return;
-    activeChatUpdatedAt=data.updated_at;activeMessages=Array.isArray(data.messages)?data.messages:[];
-    const at=chatRows.findIndex(c=>c.id===data.id);if(at>=0)chatRows[at]={...chatRows[at],...data};
-  }
-  async function createChat(){
-    const userId=window.cloudUser&&window.cloudUser.id;if(!userId)throw new Error('Please sign in to save chats.');
-    const {data,error}=await chatTable().insert({user_id:userId,title:'New chat',messages:[]}).select('id,title,updated_at,created_at,messages').single();
-    if(error)throw error;activeChatId=data.id;activeChatUpdatedAt=data.updated_at;activeChatUserId=userId;activeMessages=[];chatRows.unshift(data);return data;
-  }
-  async function persistChat(){
-    const userId=window.cloudUser&&window.cloudUser.id;if(!userId)throw new Error('Please sign in again.');
-    if(!activeChatId)await createChat();
-    const now=new Date().toISOString(),messages=activeMessages.slice(-100),title=chatTitle(messages);
-    chatSyncBusy=true;
-    try{
-      let query=chatTable().update({messages,title,updated_at:now}).eq('id',activeChatId).eq('user_id',userId);
-      if(activeChatUpdatedAt)query=query.eq('updated_at',activeChatUpdatedAt);
-      const {data,error}=await query.select('id,title,updated_at,messages').maybeSingle();
-      if(error)throw error;
-      if(!data){await refreshActiveChat();renderHistory();throw new Error('This chat changed on another device. The latest version has been synced; please send your message again.');}
-      activeChatUpdatedAt=data.updated_at;activeMessages=Array.isArray(data.messages)?data.messages:messages;
-      const at=chatRows.findIndex(c=>c.id===data.id);if(at>=0)chatRows[at]={...chatRows[at],...data};else chatRows.unshift(data);
-      localStorage.setItem(historyKey(userId),JSON.stringify(activeMessages.slice(-30)));
-    }finally{chatSyncBusy=false;}
-  }
   function renderHistory(){
-    chatListMode=false;const box=$('dl-chat-messages');box.replaceChildren();
-    const items=activeMessages||[];
+    const box=$('dl-chat-messages');box.replaceChildren();
+    const userId=window.cloudUser&&window.cloudUser.id;
+    const items=userId?getHistory(userId):[];
     if(!items.length)addBubble('Hello! I’m Daylight. I can help organise your day, think through decisions and understand your planner. What would you like to work on?','assistant');
     else items.forEach((m,i)=>{const bubble=addBubble(m.content,m.role==='user'?'user':'assistant');const tools=document.createElement('div');tools.className='dl-chat-msg-tools';if(m.role==='user'){const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.addEventListener('click',()=>editChatMessage(i));tools.appendChild(edit)}const del=document.createElement('button');del.type='button';del.textContent='Delete';del.addEventListener('click',()=>deleteChatMessage(i));tools.appendChild(del);bubble.appendChild(tools)});
-    $('dl-chat-list').textContent='Chats';
   }
-  async function editChatMessage(index){const item=activeMessages[index];if(!item||item.role!=='user')return;const next=prompt('Edit your message (this changes saved history only; it does not resend it):',item.content);if(next===null)return;if(!next.trim()){alert('Message cannot be empty.');return}activeMessages[index]={...item,content:next.trim()};try{await persistChat();renderHistory();setStatus('Chat updated · synced');}catch(e){setStatus(e.message);}}
-  async function deleteChatMessage(index){if(!activeMessages[index]||!confirm('Delete this message from this conversation?'))return;activeMessages.splice(index,1);try{await persistChat();renderHistory();setStatus('Message deleted · synced');}catch(e){setStatus(e.message);}}
-  function renderChatList(){
-    chatListMode=true;const box=$('dl-chat-messages');box.replaceChildren();$('dl-chat-list').textContent='Back';
-    if(!chatRows.length){addBubble('No saved conversations yet. Start a new chat.','assistant');return;}
-    chatRows.forEach(row=>{const item=document.createElement('div');item.className='dl-chat-list-item';const openBtn=document.createElement('button');openBtn.type='button';const title=document.createElement('strong');title.textContent=row.title||'New chat';const meta=document.createElement('small');meta.textContent=new Date(row.updated_at||row.created_at).toLocaleString();openBtn.append(title,meta);openBtn.addEventListener('click',async()=>{activeChatId=row.id;activeChatUserId=window.cloudUser.id;try{await refreshActiveChat();renderHistory();setStatus('Conversation loaded · synced');}catch(e){setStatus('Could not load chat: '+e.message);}});const del=document.createElement('button');del.type='button';del.className='dl-chat-delete';del.textContent='Delete';del.addEventListener('click',async()=>{if(!confirm('Delete this conversation and all its messages?'))return;const {error}=await chatTable().delete().eq('id',row.id).eq('user_id',window.cloudUser.id);if(error){setStatus('Could not delete chat: '+error.message);return;}chatRows=chatRows.filter(c=>c.id!==row.id);if(activeChatId===row.id){activeChatId=null;activeChatUpdatedAt=null;activeMessages=[];}renderChatList();setStatus('Conversation deleted.');});item.append(openBtn,del);box.appendChild(item);});
-  }
-  async function initChatSync(){
-    const {data:{session}}=await cloudClient.auth.getSession();if(!session)return;
-    const userId=session.user.id;await fetchChatList(userId);
-    if(chatChannel)cloudClient.removeChannel(chatChannel);
-    chatChannel=cloudClient.channel('daylight-ai-chats-'+userId).on('postgres_changes',{event:'*',schema:'public',table:'daylight_ai_conversations',filter:'user_id=eq.'+userId},async payload=>{
-      if(chatSyncBusy)return;
-      try{await fetchChatList(userId);if(payload.new&&payload.new.id===activeChatId){await refreshActiveChat();if(panel.classList.contains('open')&&!chatListMode)renderHistory();}else if(panel.classList.contains('open')&&chatListMode)renderChatList();else if(panel.classList.contains('open')&&!activeChatId)renderHistory();}catch(e){setStatus('Chat sync paused: '+e.message);}
-    }).subscribe();
-    if(panel.classList.contains('open'))renderHistory();
-  }
-  $('dl-chat-list').addEventListener('click',async()=>{if(chatListMode){renderHistory();return;}try{await fetchChatList(window.cloudUser.id);renderChatList();}catch(e){setStatus('Could not load conversations: '+e.message);}});
-  $('dl-chat-new').addEventListener('click',()=>{activeChatId=null;activeChatUpdatedAt=null;activeMessages=[];renderHistory();setStatus('New conversation · ready');});
+  function editChatMessage(index){const userId=window.cloudUser&&window.cloudUser.id;if(!userId)return;const items=getHistory(userId),item=items[index];if(!item||item.role!=='user')return;const next=prompt('Edit your message (this only updates chat history; it does not resend it):',item.content);if(next===null)return;if(!next.trim()){alert('Message cannot be empty.');return}items[index].content=next.trim();setHistory(userId,items);renderHistory()}
+  function deleteChatMessage(index){const userId=window.cloudUser&&window.cloudUser.id;if(!userId)return;const items=getHistory(userId);if(!items[index]||!confirm('Delete this message from this device’s chat history?'))return;items.splice(index,1);setHistory(userId,items);renderHistory()}
   function setStatus(s){$('dl-chat-status').textContent=s}
   const orbNodes=()=>document.querySelectorAll('#dl-chat-launcher .dl-orb,.dl-chat-head .dl-orb');
   function setExpression(expression){orbNodes().forEach(el=>{el.classList.remove('dl-expr-sleep','dl-expr-look','dl-expr-smile','dl-expr-laugh','dl-expr-think','dl-expr-surprise','dl-expr-shy','dl-expr-happy','dl-expr-annoyed');if(expression)el.classList.add('dl-expr-'+expression)})}
@@ -313,7 +243,7 @@
       if(error){let detail='';try{const p=await error.context?.json();detail=p?.error||''}catch{}throw new Error(detail||error.message);}
       if(!data?.saved)throw new Error(data?.error||'The change was not confirmed as saved.');
       bubble.textContent=data.reply||'Saved to your planner.';
-      activeMessages.push({role:'assistant',content:bubble.textContent});await persistChat();
+      const userId=session.user.id,history=getHistory(userId);history.push({role:'assistant',content:bubble.textContent});setHistory(userId,history);
       setStatus('Saved · syncing planner');setOrbState('speaking');setExpression('surprise');setTimeout(()=>setOrbState('idle'),1500);
     }catch(err){bubble.classList.add('error');bubble.textContent=err.message;setStatus('Save failed · no success reported');setOrbState('idle');}
     finally{$('dl-chat-send').disabled=false}
@@ -367,20 +297,17 @@
     if(typeof cloudClient==='undefined'){setStatus('Planner is still connecting. Please wait a moment.');return}
     const {data:{session}}=await cloudClient.auth.getSession();
     if(!session){setStatus('Please sign in to use Daylight.');return}
-    const userId=session.user.id;
-    if(activeChatUserId!==userId){await fetchChatList(userId);}
-    if(!activeChatId)await createChat();
-    activeMessages.push({role:'user',content:message});
+    const userId=session.user.id,history=getHistory(userId);
+    history.push({role:'user',content:message});setHistory(userId,history);
     addBubble(message,'user');input.value='';
     const pending=addBubble('Thinking','assistant','dl-thinking');$('dl-chat-send').disabled=true;
     const engine=$('dl-chat-engine').value;
     setStatus(engine==='local'?'Thinking on this laptop…':'Connecting to Gemini free tier…');setOrbState('thinking');
     try{
-      await persistChat();
       if(engine==='local'){
-        pending.textContent=await sendLocal(message,activeMessages.slice(-12));
+        pending.textContent=await sendLocal(message,history.slice(-12));
       }else{
-        const {data:result,error}=await cloudClient.functions.invoke('daylight-chat',{body:{message,history:activeMessages.slice(-12),context:plannerContext()}});
+        const {data:result,error}=await cloudClient.functions.invoke('daylight-chat',{body:{message,history:history.slice(-12),context:plannerContext()}});
         if(error){
           let detail='';
           try{const payload=await error.context?.json();detail=payload?.error||payload?.message||''}catch{}
@@ -389,21 +316,19 @@
         pending.textContent=result?.reply||'I could not generate a response.';
         if(result?.actionProposal)showProposal(result.actionProposal);
       }
-      activeMessages.push({role:'assistant',content:pending.textContent});await persistChat();
+      history.push({role:'assistant',content:pending.textContent});setHistory(userId,history);
       setStatus('Ready · '+(engine==='local'?'Local AI':'Cloud AI'));setOrbState('speaking');setTimeout(()=>setOrbState('idle'),1600);
     }catch(error){
       pending.classList.add('error');pending.textContent=engine==='local'?'Local AI connection failed: '+error.message:error.message;
-      if(!String(error.message||'').includes('changed on another device')){activeMessages.push({role:'assistant',content:pending.textContent});try{await persistChat()}catch(saveError){setStatus('Reply could not sync: '+saveError.message);}}
-      setStatus(String(error.message||'').includes('changed on another device')?error.message:(engine==='local'?error.message:'Gemini free service unavailable. No paid fallback is enabled.'));setOrbState('idle');
+      setStatus(engine==='local'?error.message:'Gemini free service unavailable. No paid fallback is enabled.');setOrbState('idle');
     }
     finally{$('dl-chat-send').disabled=false}
   }
   $('dl-chat-send').addEventListener('click',send);
   $('dl-chat-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
   $('dl-chat-clear').addEventListener('click',async()=>{
-    if(!activeChatId){activeMessages=[];renderHistory();return;}
-    if(!confirm('Clear all messages in this conversation?'))return;
-    activeMessages=[];try{await persistChat();renderHistory();setStatus('Conversation cleared · synced');}catch(e){setStatus('Could not clear conversation: '+e.message);}
+    const {data:{session}}=await cloudClient.auth.getSession();
+    if(session)localStorage.removeItem(historyKey(session.user.id));renderHistory();setStatus('This device’s chat history was cleared.');
   });
   $('dl-chat-mic').addEventListener('click',()=>{
     const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -414,7 +339,7 @@
   });
   window.addEventListener('storage',e=>{if(e.key&&e.key.startsWith('dl_ai_chat_')&&panel.classList.contains('open'))renderHistory()});
   if(typeof cloudClient!=='undefined'){
-    cloudClient.auth.getSession().then(({data})=>{launcher.style.display=data.session?'grid':'none';if(data.session)initChatSync().catch(e=>setStatus('Chat sync unavailable: '+e.message));});
-    cloudClient.auth.onAuthStateChange((_event,session)=>{launcher.style.display=session?'grid':'none';if(!session){close();activeChatId=null;activeChatUpdatedAt=null;activeChatUserId=null;activeMessages=[];chatRows=[];if(chatChannel){cloudClient.removeChannel(chatChannel);chatChannel=null;}}else{initChatSync().catch(e=>setStatus('Chat sync unavailable: '+e.message));}});
+    cloudClient.auth.getSession().then(({data})=>{launcher.style.display=data.session?'grid':'none'});
+    cloudClient.auth.onAuthStateChange((_event,session)=>{launcher.style.display=session?'grid':'none';if(!session)close()});
   } else { launcher.style.display='none'; }
 })();
