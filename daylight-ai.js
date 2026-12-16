@@ -147,7 +147,7 @@
   panel.innerHTML=`
     <header class="dl-chat-head"><div class="dl-chat-orb dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-listener"></span></div><div><strong>Daylight</strong><small>Friendly · thoughtful · here to help</small></div><button class="dl-chat-minimize" type="button" aria-label="Minimize chat" title="Minimize">−</button><button class="dl-chat-close" type="button" aria-label="Close chat">×</button></header>
     <div class="dl-chat-messages" id="dl-chat-messages" aria-live="polite"></div>
-    <div class="dl-chat-compose"><textarea id="dl-chat-input" rows="2" placeholder="Message Daylight…"></textarea><div class="dl-chat-actions"><select id="dl-chat-engine" aria-label="AI engine" style="border:1px solid #e9e5dc;border-radius:10px;padding:8px;background:#fffefa;color:#5f5d56;font-size:12px"><option value="local">Local AI · Ollama</option><option value="cloud">Cloud AI · Gemini</option></select><button id="dl-chat-mic" type="button">🎙 Speak</button><button id="dl-chat-clear" type="button">Clear chat</button><button id="dl-chat-send" class="primary" type="button">Send</button></div><div id="dl-chat-status" class="dl-chat-status">Ready when you are</div></div>`;
+    <div class="dl-chat-compose"><textarea id="dl-chat-input" rows="2" placeholder="Message Daylight…"></textarea><div class="dl-chat-actions"><button id="dl-chat-mic" type="button" aria-label="Use voice input">🎙 Speak</button><button id="dl-chat-send" class="primary" type="button">Send</button></div><div id="dl-chat-status" class="dl-chat-status">Ready when you are</div></div>`;
   document.body.append(launcher,panel);
 
   const $=id=>document.getElementById(id);
@@ -285,44 +285,43 @@
     }
     throw new Error(sawProcessing?'The local AI worker did not finish within 3 minutes. Check Ollama on your Windows laptop.':'Your local AI worker appears to be offline. Start Ollama and run daylight-local-agent.ps1 on your Windows laptop.');
   }
+  let sending=false;
   async function send(){
-    const input=$('dl-chat-input'),message=input.value.trim();if(!message)return;
+    const input=$('dl-chat-input'),message=input.value.trim();
+    if(!message||sending)return;
     if(typeof cloudClient==='undefined'){setStatus('Planner is still connecting. Please wait a moment.');return}
-    const {data:{session}}=await cloudClient.auth.getSession();
-    if(!session){setStatus('Please sign in to use Daylight.');return}
-    const userId=session.user.id,history=getHistory(userId);
-    history.push({role:'user',content:message});setHistory(userId,history);
-    addBubble(message,'user');input.value='';
-    const pending=addBubble('Thinking','assistant','dl-thinking');$('dl-chat-send').disabled=true;
-    const engine=$('dl-chat-engine').value;
-    setStatus(engine==='local'?'Thinking on this laptop…':'Connecting to Gemini free tier…');setOrbState('thinking');
+    sending=true;$('dl-chat-send').disabled=true;
+    const pending=addBubble('Thinking','assistant','dl-thinking');
+    setStatus('Connecting securely to Daylight…');setOrbState('thinking');
     try{
-      if(engine==='local'){
-        pending.textContent=await sendLocal(message,history.slice(-12));
-      }else{
-        const {data:result,error}=await cloudClient.functions.invoke('daylight-chat',{body:{message,history:history.slice(-12),context:plannerContext()}});
-        if(error){
-          let detail='';
-          try{const payload=await error.context?.json();detail=payload?.error||payload?.message||''}catch{}
-          throw new Error(detail||error.message||'The AI service could not respond.');
-        }
-        pending.textContent=result?.reply||'I could not generate a response.';
-        if(result?.actionProposal)showProposal(result.actionProposal);
+      const {data:{session},error:sessionError}=await cloudClient.auth.getSession();
+      if(sessionError)throw new Error('Could not verify your sign-in. Please try again.');
+      if(!session)throw new Error('Please sign in to use Daylight.');
+      const userId=session.user.id,history=getHistory(userId);
+      history.push({role:'user',content:message});setHistory(userId,history);
+      addBubble(message,'user');input.value='';
+      setStatus('Connecting to Gemini…');
+      const {data:result,error}=await cloudClient.functions.invoke('daylight-chat',{body:{message,history:history.slice(-12),context:plannerContext()}});
+      if(error){
+        let detail='';
+        try{const payload=await error.context?.json();detail=payload?.error||payload?.message||''}catch{}
+        throw new Error(detail||error.message||'The AI service could not respond.');
       }
+      if(!result||typeof result.reply!=='string')throw new Error('Daylight returned an unexpected response. Please try again.');
+      pending.textContent=result.reply;
+      if(result.actionProposal)showProposal(result.actionProposal);
       history.push({role:'assistant',content:pending.textContent});setHistory(userId,history);
-      setStatus('Ready · '+(engine==='local'?'Local AI':'Cloud AI'));setOrbState('speaking');setTimeout(()=>setOrbState('idle'),1600);
+      setStatus('Ready');setOrbState('speaking');setTimeout(()=>setOrbState('idle'),1600);
     }catch(error){
-      pending.classList.add('error');pending.textContent=engine==='local'?'Local AI connection failed: '+error.message:error.message;
-      setStatus(engine==='local'?error.message:'Gemini free service unavailable. No paid fallback is enabled.');setOrbState('idle');
+      pending.classList.add('error');
+      pending.textContent=error instanceof Error?error.message:'Daylight could not complete that request.';
+      setStatus('Not sent · check your connection and try again');setOrbState('idle');
+    }finally{
+      sending=false;$('dl-chat-send').disabled=false;
     }
-    finally{$('dl-chat-send').disabled=false}
   }
   $('dl-chat-send').addEventListener('click',send);
   $('dl-chat-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
-  $('dl-chat-clear').addEventListener('click',async()=>{
-    const {data:{session}}=await cloudClient.auth.getSession();
-    if(session)localStorage.removeItem(historyKey(session.user.id));renderHistory();setStatus('This device’s chat history was cleared.');
-  });
   $('dl-chat-mic').addEventListener('click',()=>{
     const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(!Speech){setStatus('Speech recognition is not supported in this browser. Type your message instead.');return}
