@@ -153,8 +153,8 @@ test('Money keypad entry, income-only categories, category management and 390px 
 
  await page.getByRole('button',{name:'Insights',exact:true}).click();
  await page.getByRole('button',{name:'Income',exact:true}).click();
- await expect(page.locator('.money-legend')).toContainText('Salary');
- await expect(page.locator('.money-legend')).not.toContainText('Food');
+ await expect(page.locator('.money-insights')).toContainText('Salary');
+ await expect(page.locator('.money-insights')).not.toContainText('Food');
 
  await page.getByRole('button',{name:'Manage categories'}).click();
  await page.locator('#moneyNewCategoryName').fill('QA temporary');
