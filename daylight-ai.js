@@ -45,10 +45,17 @@
   .dl-chat-orb{--orb-size:39px}
   .dl-chat-head strong{font:500 19px Georgia,serif}.dl-chat-head small{display:block;color:#85847b;font-size:11px;margin-top:2px}
   .dl-chat-minimize,.dl-chat-close{border:0;background:transparent;font-size:23px;color:#777;padding:5px 8px;line-height:1}.dl-chat-minimize{margin-left:auto;font-size:27px}.dl-chat-close{margin-left:0}
-  .dl-chat-messages{flex:1;overflow:auto;padding:15px;display:flex;flex-direction:column;gap:10px;background:#fcfaf6}
-  .dl-chat-msg{max-width:88%;padding:10px 12px;border-radius:15px;background:#f0ede7;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
-  .dl-chat-msg.user{align-self:flex-end;background:#292923;color:#fff}
+  .dl-chat-messages{flex:1 1 0;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;padding:15px;display:flex;flex-direction:column;gap:12px;background:#fcfaf6;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .dl-chat-row{position:static!important;display:flex;flex-direction:column;align-items:flex-start;align-self:flex-start;flex:0 0 auto;width:auto;max-width:100%;min-width:0;height:auto!important;min-height:0;margin:0!important;padding:0!important;transform:none!important}
+  .dl-chat-row.user{align-self:flex-end;align-items:flex-end}
+  .dl-chat-msg{position:static!important;display:block;flex:0 0 auto;width:auto;max-width:88%;height:auto!important;min-height:0;margin:0!important;padding:10px 12px;border-radius:15px;background:#f0ede7;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;transform:none!important}
+  .dl-chat-row.user .dl-chat-msg{align-self:flex-end;background:#292923;color:#fff}
   .dl-chat-msg.error{border:1px solid #e8c6bd;background:#fff5f2}
+  .dl-chat-msg-tools{position:static!important;display:flex;flex-direction:row;align-items:center;gap:8px;align-self:flex-start;width:auto;height:auto!important;margin:4px 0 0 2px!important;padding:0!important;opacity:.72;transform:none!important}
+  .dl-chat-row.user .dl-chat-msg-tools{align-self:flex-end}
+  .dl-chat-msg-tools button{position:static!important;display:inline-flex;align-items:center;min-height:24px;margin:0!important;padding:2px 6px;border:0;background:transparent;color:#777;font-size:11px;line-height:1.2;transform:none!important}
+  .dl-chat-typing-row{position:static!important;display:flex;align-self:flex-start;flex:0 0 auto;width:auto;height:auto!important;margin:0!important;padding:0!important;transform:none!important}
+  .dl-chat-typing-row .dl-chat-msg{display:flex;align-items:center;gap:5px;min-height:36px}
   .dl-chat-proposal{align-self:flex-start;max-width:92%;padding:12px;border:1px solid #d9c5ae;border-radius:14px;background:#fffaf2;font-size:13px;line-height:1.5}
   .dl-chat-proposal strong{display:block;margin-bottom:6px}.dl-chat-proposal .dl-proposal-actions{display:flex;gap:8px;margin-top:10px}
   .dl-chat-proposal button{border:1px solid #292923;border-radius:9px;padding:8px 12px;background:#292923;color:#fff}
@@ -170,8 +177,13 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))close()});
 
   function historyKey(userId){return 'dl_ai_chat_'+userId}
-  function getHistory(userId){try{return JSON.parse(localStorage.getItem(historyKey(userId))||'[]').slice(-50)}catch{return []}}
-  function setHistory(userId,items){localStorage.setItem(historyKey(userId),JSON.stringify(items.slice(-50)))}
+  function ensureMessageIds(items){
+    const seen=new Set();return (Array.isArray(items)?items:[]).map(m=>{const item={...m};let id=typeof item.id==='string'&&item.id?item.id:null;if(!id||seen.has(id))id='msg-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));item.id=id;seen.add(id);return item}).slice(-50);
+  }
+  function getHistory(userId){try{return ensureMessageIds(JSON.parse(localStorage.getItem(historyKey(userId))||'[]'))}catch{return []}}
+  function setHistory(userId,items){localStorage.setItem(historyKey(userId),JSON.stringify(ensureMessageIds(items)))}
+  function mergeMessages(primary,fallback){const merged=[],seen=new Set();[...(Array.isArray(primary)?primary:[]),...(Array.isArray(fallback)?fallback:[])].forEach(m=>{const key=m?.id||[m?.role,m?.content].join('|');if(!seen.has(key)){seen.add(key);merged.push(m)}});return ensureMessageIds(merged)}
+  function scrollChatToBottom(){const box=$('dl-chat-messages');requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight})}
   function conversationIdKey(userId){return 'dl_ai_conversation_id_'+userId}
   function migrationKey(userId){return 'dl_ai_conversations_migrated_'+userId}
   function conversationTitle(items){const first=items.find(m=>m?.role==='user'&&typeof m.content==='string')?.content||'Daylight conversation';return first.trim().slice(0,80)||'Daylight conversation'}
@@ -208,23 +220,28 @@
       }
       if(conversations[0]?.id){
         localStorage.setItem(conversationIdKey(userId),conversations[0].id);
-        const messages=Array.isArray(conversations[0].messages)?conversations[0].messages.slice(-50):[];
+        const messages=mergeMessages(conversations[0].messages,local).slice(-50);
         setHistory(userId,messages);return messages;
       }
       return local;
     }catch(error){console.error('Daylight conversations load/migration failed:',error);setStatus('Chat not saved');return local}
   }
-  function addBubble(text,role,extra=''){const el=document.createElement('div');el.className='dl-chat-msg '+role+' '+extra;el.textContent=text;$('dl-chat-messages').appendChild(el);$('dl-chat-messages').scrollTop=$('dl-chat-messages').scrollHeight;return el}
+  function addMessageRow(message,index,{actions=true}={}){
+    const box=$('dl-chat-messages'),row=document.createElement('div');row.className='dl-chat-row '+(message.role==='user'?'user':'assistant');row.dataset.messageId=message.id;
+    const bubble=document.createElement('div');bubble.className='dl-chat-msg '+(message.role==='user'?'user':'assistant');bubble.dataset.messageId=message.id;bubble.textContent=message.content||'';row.appendChild(bubble);
+    if(actions){const tools=document.createElement('div');tools.className='dl-chat-msg-tools';if(message.role==='user'){const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.addEventListener('click',()=>editChatMessage(index));tools.appendChild(edit)}const del=document.createElement('button');del.type='button';del.textContent='Delete';del.addEventListener('click',()=>deleteChatMessage(index));tools.appendChild(del);row.appendChild(tools)}
+    box.appendChild(row);scrollChatToBottom();return bubble;
+  }
+  function addTypingRow(){const row=document.createElement('div');row.className='dl-chat-typing-row';row.dataset.typing='true';const bubble=document.createElement('div');bubble.className='dl-chat-msg assistant dl-thinking';bubble.textContent='Thinking';row.appendChild(bubble);$('dl-chat-messages').appendChild(row);scrollChatToBottom();return row}
   async function renderHistory(){
     const box=$('dl-chat-messages');box.replaceChildren();
-    let userId=null;
-    try{const {data:{session}}=await cloudClient.auth.getSession();userId=session?.user?.id||null}catch{}
-    const rawItems=userId?await loadConversations(userId):[];
-    // Keep legacy canned greetings in local storage, but don't render them as conversation turns.
-    const cannedGreetings=/^(hello!?\s*(i['’]m|it['’]s) daylight[.!]?.*|hello again!?\s*how['’]s everything going\?.*|hello!?\s*how can i help you make the most of your day today\?)$/i;
-    const items=rawItems.filter((m)=>!(m?.role==='assistant'&&typeof m.content==='string'&&cannedGreetings.test(m.content.trim())));
-    if(!items.length)addBubble('Hello! I’m Daylight. I can help organise your day, think through decisions and understand your planner. What would you like to work on?','assistant');
-    else items.forEach((m,i)=>{const bubble=addBubble(m.content,m.role==='user'?'user':'assistant');const tools=document.createElement('div');tools.className='dl-chat-msg-tools';if(m.role==='user'){const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.addEventListener('click',()=>editChatMessage(i));tools.appendChild(edit)}const del=document.createElement('button');del.type='button';del.textContent='Delete';del.addEventListener('click',()=>deleteChatMessage(i));tools.appendChild(del);bubble.appendChild(tools)});
+    let userId=null;try{const {data:{session}}=await cloudClient.auth.getSession();userId=session?.user?.id||null}catch{}
+    const items=ensureMessageIds(userId?await loadConversations(userId):[]);if(userId)setHistory(userId,items);
+    const canned=/^(hello!?\s*(i['’]m|it['’]s) daylight[.!]?.*|hello again!?\s*how['’]s everything going\?.*|hello!?\s*how can i help you make the most of your day today\?)$/i;
+    const visible=items.filter(m=>!(m.role==='assistant'&&typeof m.content==='string'&&canned.test(m.content.trim())));
+    if(!visible.length)addMessageRow({id:'welcome',role:'assistant',content:'Hello! I’m Daylight. I can help organise your day, think through decisions and understand your planner. What would you like to work on?'},-1,{actions:false});
+    else visible.forEach(m=>addMessageRow(m,items.findIndex(x=>x.id===m.id)));
+    scrollChatToBottom();
   }
   function editChatMessage(index){const userId=window.cloudUser&&window.cloudUser.id;if(!userId)return;const items=getHistory(userId),item=items[index];if(!item||item.role!=='user')return;const next=prompt('Edit your message (this only updates chat history; it does not resend it):',item.content);if(next===null)return;if(!next.trim()){alert('Message cannot be empty.');return}items[index].content=next.trim();setHistory(userId,items);renderHistory()}
   function deleteChatMessage(index){const userId=window.cloudUser&&window.cloudUser.id;if(!userId)return;const items=getHistory(userId);if(!items[index]||!confirm('Delete this message from this device’s chat history?'))return;items.splice(index,1);setHistory(userId,items);renderHistory()}
@@ -347,8 +364,9 @@
       if(sessionError)throw new Error('Could not verify your sign-in. Please try again.');
       if(!session)throw new Error('Please sign in to use Daylight.');
       const userId=session.user.id,history=getHistory(userId);
-      history.push({role:'user',content:message});setHistory(userId,history);
-      addBubble(message,'user');input.value='';
+      history.push({id:'msg-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),role:'user',content:message});setHistory(userId,history);
+      addMessageRow(history[history.length-1],history.length-1);input.value='';
+      const typingRow=addTypingRow();
       setStatus('Connecting to Gemini…');
       const invokePromise=cloudClient.functions.invoke('daylight-chat',{body:{message,history:history.slice(-12),context:plannerContext()}});
       const timeoutPromise=new Promise((_,reject)=>setTimeout(()=>reject(new Error('Daylight AI took too long to respond. Please check your connection and try again.')),35000));
@@ -359,16 +377,19 @@
         throw new Error(detail||error.message||'The AI service could not respond.');
       }
       if(!result||typeof result.reply!=='string')throw new Error('Daylight returned an unexpected response. Please try again.');
-      pending.textContent=result.reply;
+      typingRow.remove();
+      const assistantMessage={id:'msg-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),role:'assistant',content:result.reply};
+      history.push(assistantMessage);setHistory(userId,history);
+      addMessageRow(assistantMessage,history.length-1);scrollChatToBottom();
       if(result.actionProposal)showProposal(result.actionProposal);
-      history.push({role:'assistant',content:pending.textContent});setHistory(userId,history);
       const chatSaved=await saveConversation(userId,history);
       if(chatSaved)setStatus('Ready');
       setOrbState('speaking');setTimeout(()=>setOrbState('idle'),1600);
     }catch(error){
-      pending.classList.add('error');
-      pending.textContent=error instanceof Error?error.message:'Daylight could not complete that request.';
-      setStatus('Not sent · check your connection and try again');setOrbState('idle');
+      const typing=$('dl-chat-messages').querySelector('[data-typing="true"]');if(typing)typing.remove();
+      const errorMessage={id:'msg-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),role:'assistant',content:error instanceof Error?error.message:'Daylight could not complete that request.'};
+      addMessageRow(errorMessage,-1,{actions:false});$('dl-chat-messages').lastElementChild?.querySelector('.dl-chat-msg')?.classList.add('error');
+      setStatus('Not sent · check your connection and try again');setOrbState('idle');scrollChatToBottom();
     }finally{
       sending=false;$('dl-chat-send').disabled=false;
     }
