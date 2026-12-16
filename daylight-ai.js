@@ -200,7 +200,7 @@
         if(!duplicate){
           const migrated=await cloudClient.from('daylight_ai_conversations').insert({user_id:userId,title:conversationTitle(local),messages:local.slice(-50),updated_at:new Date().toISOString()}).select('id').single();
           if(migrated.error)throw migrated.error;
-          if(migrated.data?.id)localStorage.setItem(conversationIdKey(userId),migrated.data.id);
+          if(migrated.data?.id){localStorage.setItem(conversationIdKey(userId),migrated.data.id);conversations.unshift({id:migrated.data.id,messages:local.slice(-50)});}
         }
         localStorage.setItem(migrationKey(userId),'1');
       }
