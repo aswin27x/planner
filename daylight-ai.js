@@ -180,7 +180,7 @@
     if(id){
       const updated=await cloudClient.from('daylight_ai_conversations').update({title:conversationTitle(messages),messages,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',userId).select('id').maybeSingle();
       if(!updated.error&&updated.data)return true;
-      if(updated.error)console.error('Daylight conversation update failed:',updated.error);
+      if(updated.error){console.error('Daylight conversation update failed:',updated.error);setStatus('Chat not saved');return false}
       localStorage.removeItem(conversationIdKey(userId));
     }
     const inserted=await cloudClient.from('daylight_ai_conversations').insert({user_id:userId,title:conversationTitle(messages),messages,updated_at:new Date().toISOString()}).select('id').single();
@@ -196,7 +196,7 @@
       const conversations=Array.isArray(data)?data:[];
       if(local.length&&!localStorage.getItem(migrationKey(userId))){
         const signature=JSON.stringify(local.slice(-50));
-        const duplicate=conversations.some(row=>JSON.stringify(Array.isArray(row.messages)?row.messages.slice(-50):[])===signature);
+        const duplicate=conversations.some(row=>{const existing=Array.isArray(row.messages)?row.messages:[];return existing.length>=local.length&&JSON.stringify(existing.slice(-local.length))===signature});
         if(!duplicate){
           const migrated=await cloudClient.from('daylight_ai_conversations').insert({user_id:userId,title:conversationTitle(local),messages:local.slice(-50),updated_at:new Date().toISOString()}).select('id').single();
           if(migrated.error)throw migrated.error;
