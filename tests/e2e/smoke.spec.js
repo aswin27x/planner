@@ -224,3 +224,17 @@ test('local AI reports an offline Windows worker instead of waiting indefinitely
  await expect(page.locator('#dl-chat-messages')).toContainText('worker appears to be offline',{timeout:10000});
  expect(errors).toEqual([]);
 });
+
+
+test('Daylight AI keeps the simple cloud chat UI and handles a normal request',async({page})=>{
+ const errors=await boot(page);
+ await expect(page.locator('#dl-chat-launcher')).toBeVisible();
+ await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
+ await expect(page.locator('#dl-chat-engine')).toHaveCount(0);
+ await expect(page.locator('#dl-chat-clear')).toHaveCount(0);
+ await page.locator('#dl-chat-input').fill('Help me plan today');
+ await page.locator('#dl-chat-send').click();
+ await expect(page.locator('#dl-chat-messages')).toContainText('QA response');
+ await expect(page.locator('#dl-chat-status')).toContainText('Ready');
+ expect(errors).toEqual([]);
+});
