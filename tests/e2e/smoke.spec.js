@@ -253,7 +253,7 @@ test('Daylight chat rows never overlap after reopening saved history on iPhone',
    {id:'saved-4',role:'assistant',content:'Second saved answer'}
   ]}];
  });
- await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
+ await page.locator('#dl-chat-launcher').click();
  await expect(page.locator('#dl-chat-messages [data-message-id]')).toHaveCount(4);
  await page.locator('#dl-chat-input').fill('A new question after reopening');
  await page.locator('#dl-chat-send').click();
@@ -286,7 +286,7 @@ test('Daylight AI persists each reply to the signed-in user conversation row',as
  const rows=await page.evaluate(()=>window.__daylightConversations);
  expect(rows[0].user_id).toBe('qa-user');
  expect(rows[0].title).toBe('Save this chat to Supabase');
- expect(rows[0].messages.slice(-2)).toEqual([{role:'user',content:'Save this chat to Supabase'},{role:'assistant',content:'QA response'}]);
+ expect(rows[0].messages.slice(-2).map(({role,content})=>({role,content}))).toEqual([{role:'user',content:'Save this chat to Supabase'},{role:'assistant',content:'QA response'}]);
  expect(errors).toEqual([]);
 });
 
