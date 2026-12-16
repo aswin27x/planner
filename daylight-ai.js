@@ -211,6 +211,8 @@
   scheduleSleep();
   function proposalDescription(p){
     if(p.type==='add_note')return 'Notebook note: '+p.text;
+    if(p.type==='save_memory')return 'Remember: '+p.content;
+    if(p.type==='forget_memory')return 'Remove this saved memory: '+p.content;
     if(p.type==='create_event')return 'Calendar event: '+p.title+' · '+p.date;
     if(p.type==='add_task')return 'Task: '+p.title+' · '+p.category;
     if(p.type==='complete_task')return 'Mark completed: '+p.title;
