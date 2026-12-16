@@ -221,7 +221,7 @@ const eng=$('dl-chat-engine');eng.value=localStorage.getItem('dl_engine')||'clou
 
 /* 4. Voice replies + hands-free conversation */
 const synth=window.speechSynthesis,SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let voiceOn=localStorage.getItem('dl_voice')==='1',hf=false,awaiting=false,rec=null;
+let voiceOn=localStorage.getItem('dl_voice')==='1',hf=false,awaiting=false,rec=null,voiceErrors=0,listenTimer=null;
 const status=t=>{$('dl-chat-status').textContent=t};
 const mk=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;$('dl-chat-send').before(b);return b};
 const vb=mk('🔊 Voice',()=>{voiceOn=!voiceOn;localStorage.setItem('dl_voice',voiceOn?'1':'0');vb.classList.toggle('on',voiceOn);if(!voiceOn&&synth)synth.cancel()});
@@ -229,20 +229,23 @@ vb.classList.toggle('on',voiceOn);
 const hb=mk('🎧 Hands-free',()=>{
  if(!SR){status('Voice input is not supported in this browser.');return}
  hf=!hf;hb.classList.toggle('on',hf);
- if(hf){voiceOn=true;vb.classList.add('on');localStorage.setItem('dl_voice','1');awaiting=false;listen()}else{if(rec)try{rec.stop()}catch(e){}if(synth)synth.cancel();status('Hands-free off')}
+ if(hf){voiceOn=true;vb.classList.add('on');localStorage.setItem('dl_voice','1');awaiting=false;voiceErrors=0;listen()}else{if(listenTimer)clearTimeout(listenTimer);if(rec)try{rec.stop()}catch(e){}if(synth)synth.cancel();status('Hands-free off')}
 });
 function listen(){
  if(!hf||awaiting||(synth&&synth.speaking))return;
  rec=new SR();rec.lang='en-IN';rec.interimResults=false;
  rec.onstart=()=>{status('🎧 Listening…');orbs().forEach(o=>o.classList.add('dl-state-listening'))};
- rec.onresult=e=>{const t=e.results[0][0].transcript.trim();if(!t)return;
+ rec.onresult=e=>{voiceErrors=0;const t=e.results[0][0].transcript.trim();if(!t)return;
   const yes=/^(yes|yeah|confirm|do it|save it|go ahead|haan|ok save)\b/i.test(t),no=/^(no|cancel|never mind|leave it|nahi)\b/i.test(t);
   const c=document.querySelector('.dl-chat-proposal');
-  if(c&&(yes||no)){const b=c.querySelector(yes?'button:not(.cancel)':'button.cancel');if(b){b.click();return}}
+  if(c&&(yes||no)){const b=c.querySelector(yes?'button:not(.cancel)':'button.cancel');if(b){awaiting=true;b.click();return}}
   awaiting=true;$('dl-chat-input').value=t;$('dl-chat-send').click()};
- rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){hf=false;hb.classList.remove('on');status('Microphone is blocked in your browser settings.')}};
- rec.onend=()=>{orbs().forEach(o=>o.classList.remove('dl-state-listening'));setTimeout(listen,500)};
- try{rec.start()}catch(e){}
+ rec.onerror=e=>{
+  if(e.error==='not-allowed'||e.error==='service-not-allowed'){hf=false;hb.classList.remove('on');status('Microphone is blocked in your browser settings.');return}
+  if(e.error==='network'){voiceErrors++;if(voiceErrors>=3){hf=false;hb.classList.remove('on');status('Voice connection is unstable. Tap Hands-free to try again.');}}
+ };
+ rec.onend=()=>{orbs().forEach(o=>o.classList.remove('dl-state-listening'));if(hf&&!awaiting){if(listenTimer)clearTimeout(listenTimer);listenTimer=setTimeout(listen,700)}};
+ try{rec.start()}catch(e){voiceErrors++;if(voiceErrors>=3){hf=false;hb.classList.remove('on');status('Could not start voice input. Tap Hands-free to try again.')}}
 }
 const after=()=>{awaiting=false;listen()};
 function speak(text){
@@ -255,10 +258,12 @@ function speak(text){
 }
 
 /* 5. Finish "thinking" bubbles (stops the stuck dots) and speak the reply */
-new MutationObserver(()=>{box.querySelectorAll('.dl-chat-msg.dl-thinking').forEach(b=>{
- const t=b.textContent.trim();if(!t||t==='Thinking')return;
- b.classList.remove('dl-thinking');
- if(b.classList.contains('error')){after();return}
+new MutationObserver(()=>{box.querySelectorAll('.dl-chat-msg.dl-thinking,.dl-chat-msg.dl-confirm-result').forEach(b=>{
+ const t=b.textContent.trim();if(!t||t==='Thinking'||t==='Saving your confirmed change…')return;
+ if(b.classList.contains('dl-thinking'))b.classList.remove('dl-thinking');
+ if(b.dataset.voiceHandled==='1')return;
+ b.dataset.voiceHandled='1';
+ if(b.classList.contains('error')){if(!speak(t))after();return}
  if(!speak(t))after();
 })}).observe(box,{childList:true,subtree:true,characterData:true});
 /* ===== Compact composer: [+] [message] [mic] [send]. Everything else lives in the + menu. ===== */
