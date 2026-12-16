@@ -9,7 +9,7 @@ const SUPABASE_MOCK=[
 "   return {select(){return this},eq(){return this},maybeSingle:async()=>({data:null,error:null}),upsert:async()=>({error:null}),insert(){return {select(){return {single:async()=>({data:{id:'qa-job'},error:null})}}}},single:async()=>({data:{status:'pending',response:null,error:null,updated_at:new Date().toISOString()},error:null})};",
 "  },",
 "  channel:()=>({on(){return this},subscribe(){return this}}),removeChannel:async()=>{},",
-"  functions:{invoke:async(_name,args)=>{const body=args?.body||{};if(body.confirmAction)return {data:{reply:body.confirmAction.type==='save_memory'?'Saved to Daylight memory.':'Removed that saved memory from Daylight.',saved:true},error:null};if(body.message?.toLowerCase().includes('remember'))return {data:{reply:'Please review this memory.',actionProposal:{type:'save_memory',content:'Prefers concise daily planning.',label:'Save this to Daylight memory'}},error:null};return {data:{reply:'QA response'},error:null}}}",
+"  functions:{invoke:async(_name,args)=>{const body=args?.body||{};window.__daylightInvocations=window.__daylightInvocations||[];window.__daylightInvocations.push(body);if(body.confirmAction)return {data:{reply:body.confirmAction.type==='save_memory'?'Saved to Daylight memory.':'Removed that saved memory from Daylight.',saved:true},error:null};if(body.message?.toLowerCase().includes('remember'))return {data:{reply:'Please review this memory.',actionProposal:{type:'save_memory',content:'Prefers concise daily planning.',label:'Save this to Daylight memory'}},error:null};if(body.message?.toLowerCase().includes('forget'))return {data:{reply:'Please review this memory deletion.',actionProposal:{type:'forget_memory',memory_id:'123e4567-e89b-12d3-a456-426614174000',content:'Prefers concise daily planning.',label:'Forget this saved memory'}},error:null};return {data:{reply:'QA response'},error:null}}}",
 " };",
 "}};"
 ].join('\n');
@@ -237,5 +237,34 @@ test('Daylight AI keeps the simple cloud chat UI and handles a normal request',a
  await page.locator('#dl-chat-send').click();
  await expect(page.locator('#dl-chat-messages')).toContainText('QA response');
  await expect(page.locator('#dl-chat-status')).toContainText('Ready');
+ expect(errors).toEqual([]);
+});
+
+
+test('Daylight AI requires confirmation before forgetting a saved memory',async({page})=>{
+ const errors=await boot(page);
+ await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
+ await page.locator('#dl-chat-input').fill('Please forget my concise daily planning memory.');
+ await page.locator('#dl-chat-send').click();
+ await expect(page.locator('.dl-chat-proposal')).toContainText('Remove this saved memory: Prefers concise daily planning.');
+ await expect(page.locator('.dl-chat-proposal')).toContainText('Forget this saved memory');
+ await page.getByRole('button',{name:'Confirm & save'}).click();
+ await expect(page.locator('#dl-chat-messages')).toContainText('Removed that saved memory from Daylight.');
+ const confirmed=await page.evaluate(()=>window.__daylightInvocations.filter(x=>x.confirmed===true));
+ expect(confirmed).toHaveLength(1);
+ expect(confirmed[0].confirmAction).toMatchObject({type:'forget_memory',memory_id:'123e4567-e89b-12d3-a456-426614174000'});
+ expect(errors).toEqual([]);
+});
+
+test('Cancelling a Daylight memory proposal sends no confirmed action',async({page})=>{
+ const errors=await boot(page);
+ await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
+ await page.locator('#dl-chat-input').fill('Please remember that I prefer concise daily planning.');
+ await page.locator('#dl-chat-send').click();
+ await expect(page.locator('.dl-chat-proposal')).toBeVisible();
+ await page.getByRole('button',{name:'Cancel'}).click();
+ await expect(page.locator('#dl-chat-messages')).toContainText('No changes made.');
+ const confirmed=await page.evaluate(()=>window.__daylightInvocations.filter(x=>x.confirmed===true));
+ expect(confirmed).toHaveLength(0);
  expect(errors).toEqual([]);
 });
