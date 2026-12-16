@@ -246,7 +246,7 @@
     if(chatChannel)cloudClient.removeChannel(chatChannel);
     chatChannel=cloudClient.channel('daylight-ai-chats-'+userId).on('postgres_changes',{event:'*',schema:'public',table:'daylight_ai_conversations',filter:'user_id=eq.'+userId},async payload=>{
       if(chatSyncBusy)return;
-      try{await fetchChatList(userId);if(payload.new&&payload.new.id===activeChatId){await refreshActiveChat();if(panel.classList.contains('open')&&!chatListMode)renderHistory();}else if(panel.classList.contains('open')&&chatListMode)renderChatList();}catch(e){setStatus('Chat sync paused: '+e.message);}
+      try{await fetchChatList(userId);if(payload.new&&payload.new.id===activeChatId){await refreshActiveChat();if(panel.classList.contains('open')&&!chatListMode)renderHistory();}else if(panel.classList.contains('open')&&chatListMode)renderChatList();else if(panel.classList.contains('open')&&!activeChatId)renderHistory();}catch(e){setStatus('Chat sync paused: '+e.message);}
     }).subscribe();
     if(panel.classList.contains('open'))renderHistory();
   }
