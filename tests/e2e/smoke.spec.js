@@ -254,7 +254,7 @@ test('Daylight chat rows never overlap after reopening saved history on iPhone',
   ]}];
  });
  await page.locator('#dl-chat-launcher').click();
- await expect(page.locator('#dl-chat-messages [data-message-id]')).toHaveCount(4);
+ await expect(page.locator('#dl-chat-messages .dl-chat-row')).toHaveCount(4);
  await page.locator('#dl-chat-input').fill('A new question after reopening');
  await page.locator('#dl-chat-send').click();
  await expect(page.locator('#dl-chat-messages')).toContainText('QA response');
