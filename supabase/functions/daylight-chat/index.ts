@@ -299,7 +299,16 @@ Deno.serve(async (req: Request) => {
     const plannerData = rows?.[0]?.data && typeof rows[0].data === "object" ? rows[0].data : {};
     const plannerRowFound = Array.isArray(rows) && rows.length > 0;
     if (!plannerRowFound) console.warn("No cloud planner row exists for authenticated user.");
-    const memories = memoriesResponse.ok ? await memoriesResponse.json() : [];
+    if (!memoriesResponse.ok) {
+      const memoryError = (await memoriesResponse.text().catch(() => "")).slice(0, 240);
+      console.error("Approved memory read failed:", memoriesResponse.status, memoryError);
+      return json(502, { error: "Daylight could not securely load your saved memories. Please try again; no memory changes were made." });
+    }
+    const memories = await memoriesResponse.json();
+    if (!Array.isArray(memories)) {
+      console.error("Approved memory read returned an unexpected response.");
+      return json(502, { error: "Daylight received an invalid saved-memory response. Please try again." });
+    }
 
     const today = new Date().toISOString().slice(0, 10);
     const system = [
