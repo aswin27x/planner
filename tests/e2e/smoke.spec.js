@@ -6,6 +6,7 @@ const SUPABASE_MOCK=[
 " return {",
 "  auth:{getSession:async()=>({data:{session},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null})},",
 "  from:function(table){",
+"   if(table==='daylight_ai_conversations'){window.__daylightConversations=window.__daylightConversations||[];let filters={},payload=null;const q={select(){return q},eq(k,v){filters[k]=v;return q},order(){return q},limit:async()=>({data:window.__daylightConversations.filter(x=>x.user_id===filters.user_id).sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at)),error:null}),insert(v){payload=v;return {select(){return {single:async()=>{const row={...payload,id:'qa-conv-'+(window.__daylightConversations.length+1),created_at:new Date().toISOString()};window.__daylightConversations.push(row);return {data:row,error:null}}}}}},update(v){payload=v;return q},maybeSingle:async()=>{const row=window.__daylightConversations.find(x=>x.id===filters.id&&x.user_id===filters.user_id);if(!row)return {data:null,error:null};Object.assign(row,payload);return {data:row,error:null}}};return q}",
 "   return {select(){return this},eq(){return this},maybeSingle:async()=>({data:null,error:null}),upsert:async()=>({error:null}),insert(){return {select(){return {single:async()=>({data:{id:'qa-job'},error:null})}}}},single:async()=>({data:{status:'pending',response:null,error:null,updated_at:new Date().toISOString()},error:null})};",
 "  },",
 "  channel:()=>({on(){return this},subscribe(){return this}}),removeChannel:async()=>{},",
@@ -226,6 +227,20 @@ test('Daylight AI offers explicit confirmation before saving a memory',async({pa
  expect(errors).toEqual([]);
 });
 
+
+test('Daylight AI persists each reply to the signed-in user conversation row',async({page})=>{
+ const errors=await boot(page);
+ await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
+ await page.locator('#dl-chat-input').fill('Save this chat to Supabase');
+ await page.locator('#dl-chat-send').click();
+ await expect(page.locator('#dl-chat-messages')).toContainText('QA response');
+ await expect.poll(()=>page.evaluate(()=>window.__daylightConversations?.length||0)).toBe(1);
+ const rows=await page.evaluate(()=>window.__daylightConversations);
+ expect(rows[0].user_id).toBe('qa-user');
+ expect(rows[0].title).toBe('Save this chat to Supabase');
+ expect(rows[0].messages.slice(-2)).toEqual([{role:'user',content:'Save this chat to Supabase'},{role:'assistant',content:'QA response'}]);
+ expect(errors).toEqual([]);
+});
 
 test('Daylight AI keeps the simple cloud chat UI and handles a normal request',async({page})=>{
  const errors=await boot(page);
