@@ -59,6 +59,7 @@
   .dl-chat-actions button{border:1px solid #e9e5dc;background:#fffefa;border-radius:10px;padding:8px 11px;color:#5f5d56;font-size:12px}
   .dl-chat-actions button.primary{background:#292923;color:white;border-color:#292923;margin-left:auto}
   .dl-chat-status{font-size:10px;color:#85847b;margin-top:7px;min-height:14px}
+  .dl-chat-input-row{display:flex;align-items:flex-end;gap:8px}.dl-chat-input-row textarea{flex:1;min-width:0}.dl-chat-more{width:42px;height:42px;flex:none;border:1px solid #e9e5dc;border-radius:50%;background:#f5f1ea;color:#292923;font-size:27px;line-height:1}.dl-chat-tools{margin:8px 0 2px;padding:10px;border:1px solid #eeeae2;border-radius:13px;background:#fcfaf6;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}.dl-chat-tools[hidden]{display:none}.dl-chat-tools-title{grid-column:1/-1;font-size:11px;color:#85847b;font-weight:600}.dl-chat-engine-label{font-size:11px;color:#777}.dl-chat-tools select,.dl-chat-tools button{min-width:0;border:1px solid #e9e5dc;border-radius:9px;padding:8px;background:#fffefa;color:#5f5d56;font-size:12px}.dl-chat-actions{justify-content:flex-end}.dl-chat-actions button.primary{margin-left:0}
   @media(max-width:520px){#dl-chat-launcher{right:15px;bottom:16px;width:56px;height:56px}#dl-chat-panel{right:8px;bottom:82px;width:calc(100vw - 16px);height:calc(100dvh - 105px);border-radius:19px}}
 
   /* Bloub-inspired character: soft black blob, white expressive eyes, orbit accents */
@@ -147,7 +148,7 @@
   panel.innerHTML=`
     <header class="dl-chat-head"><div class="dl-chat-orb dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-listener"></span></div><div><strong>Daylight</strong><small>Friendly · thoughtful · here to help</small></div><button class="dl-chat-minimize" type="button" aria-label="Minimize chat" title="Minimize">−</button><button class="dl-chat-close" type="button" aria-label="Close chat">×</button></header>
     <div class="dl-chat-messages" id="dl-chat-messages" aria-live="polite"></div>
-    <div class="dl-chat-compose"><textarea id="dl-chat-input" rows="2" placeholder="Message Daylight…"></textarea><div class="dl-chat-actions"><select id="dl-chat-engine" aria-label="AI engine" style="border:1px solid #e9e5dc;border-radius:10px;padding:8px;background:#fffefa;color:#5f5d56;font-size:12px"><option value="local">Local AI · Ollama</option><option value="cloud">Cloud AI · Gemini</option></select><button id="dl-chat-mic" type="button">🎙 Speak</button><button id="dl-chat-clear" type="button">Clear chat</button><button id="dl-chat-send" class="primary" type="button">Send</button></div><div id="dl-chat-status" class="dl-chat-status">Ready when you are</div></div>`;
+    <div class="dl-chat-compose"><div class="dl-chat-input-row"><button id="dl-chat-more" class="dl-chat-more" type="button" aria-label="More options" aria-expanded="false">＋</button><textarea id="dl-chat-input" rows="2" placeholder="Message Daylight…"></textarea></div><div id="dl-chat-tools" class="dl-chat-tools" hidden><div class="dl-chat-tools-title">Daylight tools</div><label class="dl-chat-engine-label" for="dl-chat-engine">AI engine</label><select id="dl-chat-engine" aria-label="AI engine"><option value="local">Local AI · Ollama</option><option value="cloud" selected>Cloud AI · Gemini</option></select><button id="dl-chat-mic" type="button">🎙 Speak</button><button id="dl-chat-clear" type="button">Clear chat</button></div><div class="dl-chat-actions"><button id="dl-chat-send" class="primary" type="button">Send</button></div><div id="dl-chat-status" class="dl-chat-status">Ready when you are</div></div>`;
   document.body.append(launcher,panel);
 
   const $=id=>document.getElementById(id);
@@ -324,6 +325,7 @@
     }
     finally{$('dl-chat-send').disabled=false}
   }
+  $('dl-chat-more').addEventListener('click',()=>{const tools=$('dl-chat-tools'),open=tools.hidden;tools.hidden=!open;$('dl-chat-more').setAttribute('aria-expanded',String(open));$('dl-chat-more').textContent=open?'×':'＋'});
   $('dl-chat-send').addEventListener('click',send);
   $('dl-chat-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
   $('dl-chat-clear').addEventListener('click',async()=>{
