@@ -228,6 +228,40 @@ test('Daylight AI offers explicit confirmation before saving a memory',async({pa
 });
 
 
+test('Daylight chat rows never overlap after reopening saved history on iPhone',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ const errors=await boot(page);
+ await page.evaluate(()=>{
+  window.__daylightConversations=[{id:'saved-chat-1',user_id:'qa-user',title:'Saved iPhone chat',updated_at:new Date().toISOString(),messages:[
+   {id:'saved-1',role:'user',content:'First saved question'},
+   {id:'saved-2',role:'assistant',content:'First saved answer'},
+   {id:'saved-3',role:'user',content:'Second saved question'},
+   {id:'saved-4',role:'assistant',content:'Second saved answer'}
+  ]}];
+ });
+ await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
+ await expect(page.locator('#dl-chat-messages [data-message-id]')).toHaveCount(4);
+ await page.locator('#dl-chat-input').fill('A new question after reopening');
+ await page.locator('#dl-chat-send').click();
+ await expect(page.locator('#dl-chat-messages')).toContainText('QA response');
+ const rows=page.locator('#dl-chat-messages .dl-chat-row');
+ await expect(rows).toHaveCount(6);
+ const layout=await rows.evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {text:el.querySelector('.dl-chat-msg')?.textContent||'',id:el.dataset.messageId,top:r.top,bottom:r.bottom,left:r.left,right:r.right}}));
+ for(let i=0;i<layout.length;i++)for(let j=i+1;j<layout.length;j++){
+  const a=layout[i],b=layout[j];
+  const intersects=a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+  expect(intersects,JSON.stringify({a,b})).toBe(false);
+ }
+ const texts=layout.map(x=>x.text);
+ for(const text of ['First saved question','First saved answer','Second saved question','Second saved answer','A new question after reopening','QA response']){
+  expect(texts.filter(x=>x===text)).toHaveLength(1);
+ }
+ expect(new Set(layout.map(x=>x.id)).size).toBe(6);
+ expect(await page.locator('#dl-chat-messages').evaluate(el=>getComputedStyle(el).display)).toBe('flex');
+ expect(await page.locator('#dl-chat-messages').evaluate(el=>getComputedStyle(el).flexDirection)).toBe('column');
+ expect(errors).toEqual([]);
+});
+
 test('Daylight AI persists each reply to the signed-in user conversation row',async({page})=>{
  const errors=await boot(page);
  await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
