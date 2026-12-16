@@ -170,14 +170,54 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))close()});
 
   function historyKey(userId){return 'dl_ai_chat_'+userId}
-  function getHistory(userId){try{return JSON.parse(localStorage.getItem(historyKey(userId))||'[]').slice(-30)}catch{return []}}
-  function setHistory(userId,items){localStorage.setItem(historyKey(userId),JSON.stringify(items.slice(-30)))}
+  function getHistory(userId){try{return JSON.parse(localStorage.getItem(historyKey(userId))||'[]').slice(-50)}catch{return []}}
+  function setHistory(userId,items){localStorage.setItem(historyKey(userId),JSON.stringify(items.slice(-50)))}
+  function conversationIdKey(userId){return 'dl_ai_conversation_id_'+userId}
+  function migrationKey(userId){return 'dl_ai_conversations_migrated_'+userId}
+  function conversationTitle(items){const first=items.find(m=>m?.role==='user'&&typeof m.content==='string')?.content||'Daylight conversation';return first.trim().slice(0,80)||'Daylight conversation'}
+  async function saveConversation(userId,items){
+    const messages=items.slice(-50),id=localStorage.getItem(conversationIdKey(userId));
+    if(id){
+      const updated=await cloudClient.from('daylight_ai_conversations').update({title:conversationTitle(messages),messages,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',userId).select('id').maybeSingle();
+      if(!updated.error&&updated.data)return true;
+      if(updated.error)console.error('Daylight conversation update failed:',updated.error);
+      localStorage.removeItem(conversationIdKey(userId));
+    }
+    const inserted=await cloudClient.from('daylight_ai_conversations').insert({user_id:userId,title:conversationTitle(messages),messages,updated_at:new Date().toISOString()}).select('id').single();
+    if(inserted.error){console.error('Daylight conversation save failed:',inserted.error);setStatus('Chat not saved');return false}
+    if(inserted.data?.id)localStorage.setItem(conversationIdKey(userId),inserted.data.id);
+    return !!inserted.data?.id;
+  }
+  async function loadConversations(userId){
+    const local=getHistory(userId);
+    try{
+      const {data,error}=await cloudClient.from('daylight_ai_conversations').select('id,title,messages,created_at,updated_at').eq('user_id',userId).order('updated_at',{ascending:false}).limit(50);
+      if(error)throw error;
+      const conversations=Array.isArray(data)?data:[];
+      if(local.length&&!localStorage.getItem(migrationKey(userId))){
+        const signature=JSON.stringify(local.slice(-50));
+        const duplicate=conversations.some(row=>JSON.stringify(Array.isArray(row.messages)?row.messages.slice(-50):[])===signature);
+        if(!duplicate){
+          const migrated=await cloudClient.from('daylight_ai_conversations').insert({user_id:userId,title:conversationTitle(local),messages:local.slice(-50),updated_at:new Date().toISOString()}).select('id').single();
+          if(migrated.error)throw migrated.error;
+          if(migrated.data?.id)localStorage.setItem(conversationIdKey(userId),migrated.data.id);
+        }
+        localStorage.setItem(migrationKey(userId),'1');
+      }
+      if(conversations[0]?.id){
+        localStorage.setItem(conversationIdKey(userId),conversations[0].id);
+        const messages=Array.isArray(conversations[0].messages)?conversations[0].messages.slice(-50):[];
+        setHistory(userId,messages);return messages;
+      }
+      return local;
+    }catch(error){console.error('Daylight conversations load/migration failed:',error);setStatus('Chat not saved');return local}
+  }
   function addBubble(text,role,extra=''){const el=document.createElement('div');el.className='dl-chat-msg '+role+' '+extra;el.textContent=text;$('dl-chat-messages').appendChild(el);$('dl-chat-messages').scrollTop=$('dl-chat-messages').scrollHeight;return el}
   async function renderHistory(){
     const box=$('dl-chat-messages');box.replaceChildren();
     let userId=null;
     try{const {data:{session}}=await cloudClient.auth.getSession();userId=session?.user?.id||null}catch{}
-    const rawItems=userId?getHistory(userId):[];
+    const rawItems=userId?await loadConversations(userId):[];
     // Keep legacy canned greetings in local storage, but don't render them as conversation turns.
     const cannedGreetings=/^(hello!?\s*(i['’]m|it['’]s) daylight[.!]?.*|hello again!?\s*how['’]s everything going\?.*|hello!?\s*how can i help you make the most of your day today\?)$/i;
     const items=rawItems.filter((m)=>!(m?.role==='assistant'&&typeof m.content==='string'&&cannedGreetings.test(m.content.trim())));
@@ -249,7 +289,8 @@
       if(!data?.saved)throw new Error(data?.error||'The change was not confirmed as saved.');
       bubble.textContent=data.reply||'Saved to your planner.';
       const userId=session.user.id,history=getHistory(userId);history.push({role:'assistant',content:bubble.textContent});setHistory(userId,history);
-      setStatus('Saved · syncing planner');setOrbState('speaking');setExpression('surprise');setTimeout(()=>setOrbState('idle'),1500);
+      const chatSaved=await saveConversation(userId,history);
+      setStatus(chatSaved?'Saved · syncing planner':'Chat not saved');setOrbState('speaking');setExpression('surprise');setTimeout(()=>setOrbState('idle'),1500);
     }catch(err){bubble.classList.add('error');bubble.textContent=err.message;setStatus('Save failed · no success reported');setOrbState('idle');}
     finally{$('dl-chat-send').disabled=false}
   }
@@ -319,7 +360,9 @@
       pending.textContent=result.reply;
       if(result.actionProposal)showProposal(result.actionProposal);
       history.push({role:'assistant',content:pending.textContent});setHistory(userId,history);
-      setStatus('Ready');setOrbState('speaking');setTimeout(()=>setOrbState('idle'),1600);
+      const chatSaved=await saveConversation(userId,history);
+      if(chatSaved)setStatus('Ready');
+      setOrbState('speaking');setTimeout(()=>setOrbState('idle'),1600);
     }catch(error){
       pending.classList.add('error');
       pending.textContent=error instanceof Error?error.message:'Daylight could not complete that request.';
