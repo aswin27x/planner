@@ -4,7 +4,7 @@
   window.__daylightChatInstalled = true;
 
   const css = `
-  #dl-chat-launcher{position:fixed;right:20px;bottom:22px;z-index:9998;width:66px;height:66px;padding:0;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;filter:drop-shadow(0 8px 15px #16152b66)}
+  #dl-chat-launcher{position:fixed;right:20px;bottom:22px;z-index:2147483000;width:66px;height:66px;padding:0;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;filter:drop-shadow(0 8px 15px #16152b66)}
   #dl-chat-launcher:focus-visible,#dl-chat-panel button:focus-visible{outline:3px solid #c79b72;outline-offset:3px}
 
   .dl-orb{--orb-size:100%;position:relative;width:var(--orb-size);height:var(--orb-size);display:block;flex:none;border-radius:50%;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 33% 24%,#344b70 0%,#14243d 28%,#071326 63%,#030916 100%);box-shadow:inset 0 2px 5px #d9f5ff8c,inset 0 -9px 18px #000b,0 0 0 1px #8edaff88,0 0 18px #4aa9ff55}
@@ -39,7 +39,7 @@
   @keyframes dl-think{from{transform:scaleX(.65) translateY(1px)}to{transform:scaleX(1.05) translateY(-1px)}}@keyframes dl-speak-bob{from{transform:scale(.98)}to{transform:scale(1.035)}}@keyframes dl-speak-eye{from{transform:scaleY(.75)}to{transform:scaleY(1.2)}}
   @media(prefers-reduced-motion:reduce){.dl-orb:before,.dl-orb-cloud,.dl-eye,.dl-state-listening .dl-orb-listener,.dl-state-speaking{animation:none!important}}
 
-  #dl-chat-panel{position:fixed;right:20px;bottom:96px;z-index:9999;width:min(390px,calc(100vw - 24px));height:min(620px,calc(100dvh - 125px));background:#fffefa;border:1px solid #e9e5dc;border-radius:22px;box-shadow:0 18px 65px #29292330;display:none;flex-direction:column;overflow:hidden;color:#292923}
+  #dl-chat-panel{position:fixed;right:20px;bottom:96px;z-index:2147483001;width:min(390px,calc(100vw - 24px));height:min(620px,calc(100dvh - 125px));background:#fffefa;border:1px solid #e9e5dc;border-radius:22px;box-shadow:0 18px 65px #29292330;display:none;flex-direction:column;overflow:hidden;color:#292923}
   #dl-chat-panel.open{display:flex}
   .dl-chat-head{display:flex;align-items:center;gap:11px;padding:15px 16px;border-bottom:1px solid #eeeae2}
   .dl-chat-orb{--orb-size:39px}
@@ -177,7 +177,10 @@
     const box=$('dl-chat-messages');box.replaceChildren();
     let userId=null;
     try{const {data:{session}}=await cloudClient.auth.getSession();userId=session?.user?.id||null}catch{}
-    const items=userId?getHistory(userId):[];
+    const rawItems=userId?getHistory(userId):[];
+    // Keep legacy canned greetings in local storage, but don't render them as conversation turns.
+    const cannedGreetings=/^(hello!?\s*(i['’]m|it['’]s) daylight[.!]?.*|hello again!?\s*how['’]s everything going\?.*|hello!?\s*how can i help you make the most of your day today\?)$/i;
+    const items=rawItems.filter((m)=>!(m?.role==='assistant'&&typeof m.content==='string'&&cannedGreetings.test(m.content.trim())));
     if(!items.length)addBubble('Hello! I’m Daylight. I can help organise your day, think through decisions and understand your planner. What would you like to work on?','assistant');
     else items.forEach((m,i)=>{const bubble=addBubble(m.content,m.role==='user'?'user':'assistant');const tools=document.createElement('div');tools.className='dl-chat-msg-tools';if(m.role==='user'){const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.addEventListener('click',()=>editChatMessage(i));tools.appendChild(edit)}const del=document.createElement('button');del.type='button';del.textContent='Delete';del.addEventListener('click',()=>deleteChatMessage(i));tools.appendChild(del);bubble.appendChild(tools)});
   }
@@ -304,7 +307,9 @@
       history.push({role:'user',content:message});setHistory(userId,history);
       addBubble(message,'user');input.value='';
       setStatus('Connecting to Gemini…');
-      const {data:result,error}=await cloudClient.functions.invoke('daylight-chat',{body:{message,history:history.slice(-12),context:plannerContext()}});
+      const invokePromise=cloudClient.functions.invoke('daylight-chat',{body:{message,history:history.slice(-12),context:plannerContext()}});
+      const timeoutPromise=new Promise((_,reject)=>setTimeout(()=>reject(new Error('Daylight AI took too long to respond. Please check your connection and try again.')),35000));
+      const {data:result,error}=await Promise.race([invokePromise,timeoutPromise]);
       if(error){
         let detail='';
         try{const payload=await error.context?.json();detail=payload?.error||payload?.message||''}catch{}
