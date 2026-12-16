@@ -319,9 +319,14 @@ async function pushCloudData(){
   if(!cloudUser||applyingCloud)return;
   const data=currentPlannerData(), serialized=JSON.stringify(data);
   if(serialized===lastCloudJson){setCloudStatus('All changes synced');return;}
+  // Mark this snapshot before the network write so our own Realtime echo is ignored.
+  // Otherwise the echo can arrive before the upsert promise resolves and render() replaces
+  // the active textarea, dropping focus/cursor while the user is typing.
+  const previousCloudJson=lastCloudJson;
+  lastCloudJson=serialized;
   const {error}=await cloudClient.from('planner_data').upsert({user_id:cloudUser.id,data,updated_at:new Date().toISOString()},{onConflict:'user_id'});
-  if(error){setCloudStatus('Sync paused · '+error.message);return;}
-  lastCloudJson=serialized;setCloudStatus('All changes synced');
+  if(error){if(lastCloudJson===serialized)lastCloudJson=previousCloudJson;setCloudStatus('Sync paused · '+error.message);return;}
+  setCloudStatus('All changes synced');
 }
 async function startCloudSession(user){
   cloudUser=user;
