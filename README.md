@@ -20,7 +20,7 @@ Configure secrets in the appropriate Supabase/Vercel environment. Never commit A
 - The assistant opens from the floating character; there is no separate AI navigation tab.
 - The chat panel keeps its simple composer and voice-input control. Provider selection and destructive clear-history controls are intentionally not exposed in the chat UI.
 - Conversation history is stored locally in the signed-in browser (last 30 messages). It is not cross-device and clearing browser storage can remove it.
-- Per-user AI memories, where configured, are stored separately in the private `ai_memories` table with Row Level Security. The table migration is `supabase/migrations/202612070001_ai_memories.sql`.
+- Per-user AI memories are stored separately in `ai_memories` with Row Level Security. Daylight may propose saving a durable preference, routine, or goal, but it is written only after you review and confirm the exact memory. You can ask Daylight to forget a specific saved memory; deletion also requires confirmation. Existing memory rows are not automatically rewritten or inferred. Avoid storing credentials, account numbers, health diagnoses, or temporary details.
 - The backend authenticates the Supabase user before processing and sends bounded planner context with the request.
 - The assistant can read the planner context and may propose supported changes such as adding a Notebook note, creating a calendar event, adding/completing/editing a task. A proposed change is not saved until the user explicitly confirms it in the chat.
 - Voice input uses browser speech recognition when supported. Speech recognition availability and permissions depend on the browser/device.
