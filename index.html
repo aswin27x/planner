@@ -104,7 +104,7 @@ input,textarea{font-size:16px!important}select{font-size:max(16px,1em)!important
 
 
 /* Money Manager: responsive containment */
-#view{min-width:0;max-width:100%;overflow-x:hidden}
+.money-app{min-width:0;max-width:100%;overflow-x:hidden}
 .money-app,.money-overview,.money-insights{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 .money-app,.money-app *{box-sizing:border-box}
 .money-tabs{display:flex;flex-wrap:nowrap;gap:5px;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;white-space:nowrap;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -216,6 +216,20 @@ input,textarea{font-size:16px!important}select{font-size:max(16px,1em)!important
  .money-sheet-backdrop{align-items:stretch!important}
  .money-sheet{width:100%!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;padding:max(12px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))!important}
  .money-sheet-head{top:0!important;padding-top:5px!important;background:var(--paper)!important}
+}
+
+/* Final phone-fit overrides: keep the transaction sheet usable without covering the entire app. */
+@media(max-width:600px){
+ .money-sheet-backdrop{align-items:flex-end!important;padding:0!important;overflow:hidden!important}
+ .money-sheet{height:auto!important;max-height:94dvh!important;width:100%!important;max-width:100%!important;border-radius:22px 22px 0 0!important;overflow-y:auto!important;padding:max(10px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))!important}
+ .money-sheet-head{position:sticky!important;top:0!important;z-index:100!important;background:var(--paper)!important}
+ .money-sheet-head button{display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+ .money-manage-category-head{min-width:0;flex-wrap:wrap;align-items:center}
+ .money-manage-category-head>span:nth-child(2){min-width:80px;overflow-wrap:anywhere}
+ .money-manage-actions{max-width:100%;gap:6px}
+ .money-manage-actions button{min-height:34px;padding:7px 10px}
+ .money-manage-sub{min-width:0;flex-wrap:wrap}
+ .money-manage-sub>span{min-width:90px;overflow-wrap:anywhere}
 }
 </style></head>
 <body>
