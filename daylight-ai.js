@@ -59,7 +59,7 @@
   .dl-chat-actions button{border:1px solid #e9e5dc;background:#fffefa;border-radius:10px;padding:8px 11px;color:#5f5d56;font-size:12px}
   .dl-chat-actions button.primary{background:#292923;color:white;border-color:#292923;margin-left:auto}
   .dl-chat-status{font-size:10px;color:#85847b;margin-top:7px;min-height:14px}
-  @media(max-width:520px){#dl-chat-launcher{right:15px;bottom:16px;width:56px;height:56px}#dl-chat-panel{right:8px;bottom:82px;width:calc(100vw - 16px);height:calc(100dvh - 105px);border-radius:19px}}
+  @media(max-width:520px){#dl-chat-launcher{right:15px;bottom:16px;width:56px;height:56px}#dl-chat-panel{right:8px;left:8px;bottom:8px;width:auto;height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);border-radius:19px}#dl-chat-panel.open~#dl-chat-launcher{display:none!important}}
 
   /* Bloub-inspired character: soft black blob, white expressive eyes, orbit accents */
   #dl-chat-launcher{filter:drop-shadow(0 8px 16px #0003)}
@@ -152,9 +152,9 @@
 
   const $=id=>document.getElementById(id);
   let pendingProposal=null, minimized=false;
-  const close=()=>{panel.classList.remove('open');launcher.setAttribute('aria-expanded','false');minimized=false};
-  const minimize=()=>{minimized=true;panel.classList.remove('open');launcher.setAttribute('aria-expanded','false')};
-  const open=()=>{panel.classList.add('open');launcher.setAttribute('aria-expanded','true');if(!minimized)renderHistory();minimized=false};
+  const close=()=>{panel.classList.remove('open');launcher.setAttribute('aria-expanded','false');minimized=false;launcher.style.display=window.cloudClient?'grid':'none'};
+  const minimize=()=>{minimized=true;panel.classList.remove('open');launcher.setAttribute('aria-expanded','false');launcher.style.display='grid'};
+  const open=()=>{panel.classList.add('open');launcher.setAttribute('aria-expanded','true');launcher.style.display='none';if(!minimized)renderHistory();minimized=false};
   launcher.setAttribute('aria-expanded','false');
   let touchReactionIndex=0,touchReactionTimer=null;
   function playTouchReaction(){
@@ -173,9 +173,10 @@
   function getHistory(userId){try{return JSON.parse(localStorage.getItem(historyKey(userId))||'[]').slice(-30)}catch{return []}}
   function setHistory(userId,items){localStorage.setItem(historyKey(userId),JSON.stringify(items.slice(-30)))}
   function addBubble(text,role,extra=''){const el=document.createElement('div');el.className='dl-chat-msg '+role+' '+extra;el.textContent=text;$('dl-chat-messages').appendChild(el);$('dl-chat-messages').scrollTop=$('dl-chat-messages').scrollHeight;return el}
-  function renderHistory(){
+  async function renderHistory(){
     const box=$('dl-chat-messages');box.replaceChildren();
-    const userId=window.cloudUser&&window.cloudUser.id;
+    let userId=null;
+    try{const {data:{session}}=await cloudClient.auth.getSession();userId=session?.user?.id||null}catch{}
     const items=userId?getHistory(userId):[];
     if(!items.length)addBubble('Hello! I’m Daylight. I can help organise your day, think through decisions and understand your planner. What would you like to work on?','assistant');
     else items.forEach((m,i)=>{const bubble=addBubble(m.content,m.role==='user'?'user':'assistant');const tools=document.createElement('div');tools.className='dl-chat-msg-tools';if(m.role==='user'){const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.addEventListener('click',()=>editChatMessage(i));tools.appendChild(edit)}const del=document.createElement('button');del.type='button';del.textContent='Delete';del.addEventListener('click',()=>deleteChatMessage(i));tools.appendChild(del);bubble.appendChild(tools)});
