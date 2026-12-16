@@ -6,7 +6,7 @@ const SUPABASE_MOCK=[
 " return {",
 "  auth:{getSession:async()=>({data:{session},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null})},",
 "  from:function(table){",
-"   if(table==='daylight_ai_conversations'){window.__daylightConversations=window.__daylightConversations||[];let filters={},payload=null;const q={select(){return q},eq(k,v){filters[k]=v;return q},order(){return q},limit:async()=>({data:window.__daylightConversations.filter(x=>x.user_id===filters.user_id).sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at)),error:null}),insert(v){payload=v;return {select(){return {single:async()=>{const row={...payload,id:'qa-conv-'+(window.__daylightConversations.length+1),created_at:new Date().toISOString()};window.__daylightConversations.push(row);return {data:row,error:null}}}}}},update(v){payload=v;return q},maybeSingle:async()=>{const row=window.__daylightConversations.find(x=>x.id===filters.id&&x.user_id===filters.user_id);if(!row)return {data:null,error:null};Object.assign(row,payload);return {data:row,error:null}}};return q}",
+"   if(table==='daylight_ai_conversations'){window.__daylightConversations=window.__daylightConversations||[];let filters={},payload=null;const q={select(){return q},eq(k,v){filters[k]=v;return q},order(){return q},limit:async()=>({data:window.__daylightConversations.filter(x=>x.user_id===filters.user_id).sort((a,b)=>Date.parse(b.updated_at||b.created_at)-Date.parse(a.updated_at||a.created_at)),error:null}),insert(v){payload=v;return {select(){return {single:async()=>{const row={...payload,id:'qa-conv-'+(window.__daylightConversations.length+1),created_at:new Date().toISOString(),updated_at:payload.updated_at||new Date().toISOString()};window.__daylightConversations.push(row);return {data:row,error:null}}}}}},update(v){payload=v;return q},delete(){return q},maybeSingle:async()=>{const row=window.__daylightConversations.find(x=>x.id===filters.id&&x.user_id===filters.user_id);if(!row)return {data:null,error:null};Object.assign(row,payload);return {data:row,error:null}},then(resolve){const row=window.__daylightConversations.find(x=>x.id===filters.id&&x.user_id===filters.user_id);if(payload&&row)Object.assign(row,payload);return Promise.resolve({data:row,error:null}).then(resolve)}};return q}",
 "   return {select(){return this},eq(){return this},maybeSingle:async()=>({data:null,error:null}),upsert:async()=>({error:null}),insert(){return {select(){return {single:async()=>({data:{id:'qa-job'},error:null})}}}},single:async()=>({data:{status:'pending',response:null,error:null,updated_at:new Date().toISOString()},error:null})};",
 "  },",
 "  channel:()=>({on(){return this},subscribe(){return this}}),removeChannel:async()=>{},",
@@ -287,6 +287,30 @@ test('Daylight AI persists each reply to the signed-in user conversation row',as
  expect(rows[0].user_id).toBe('qa-user');
  expect(rows[0].title).toBe('Save this chat to Supabase');
  expect(rows[0].messages.slice(-2)).toEqual([{role:'user',content:'Save this chat to Supabase'},{role:'assistant',content:'QA response'}]);
+ expect(errors).toEqual([]);
+});
+
+test('Daylight New chat creates a separate conversation and preserves the previous one',async({page})=>{
+ const errors=await boot(page);
+ await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
+ await page.locator('#dl-chat-input').fill('First conversation question');
+ await page.locator('#dl-chat-send').click();
+ await expect.poll(()=>page.evaluate(()=>window.__daylightConversations?.length||0)).toBe(1);
+ const firstBefore=await page.evaluate(()=>JSON.stringify(window.__daylightConversations[0]));
+ await page.locator('#dl-chat-new').click();
+ await expect(page.locator('#dl-chat-messages')).toContainText('What would you like to work on?');
+ await expect.poll(()=>page.evaluate(()=>window.__daylightConversations.length)).toBe(1);
+ await page.locator('#dl-chat-input').fill('Second conversation question');
+ await page.locator('#dl-chat-send').click();
+ await expect.poll(()=>page.evaluate(()=>window.__daylightConversations.length)).toBe(2);
+ const rows=await page.evaluate(()=>window.__daylightConversations);
+ expect(rows[0].id).toBe('qa-conv-1');
+ expect(rows[1].id).toBe('qa-conv-2');
+ expect(JSON.stringify(rows[0])).toBe(firstBefore);
+ expect(rows[1].messages.map(m=>m.content)).toEqual(['Second conversation question','QA response']);
+ await page.locator('#dl-chat-history').click();
+ await expect(page.locator('#dl-chat-history-panel')).toContainText('First conversation question');
+ await expect(page.locator('#dl-chat-history-panel')).toContainText('Second conversation question');
  expect(errors).toEqual([]);
 });
 
