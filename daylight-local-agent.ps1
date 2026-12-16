@@ -56,6 +56,15 @@ while ($true) {
       $AuthHeaders.Authorization = "Bearer $Token"
       $LastRefresh = Get-Date
     }
+    # Expire abandoned queue rows so an old offline request cannot block newer work.
+    # Only this signed-in user's rows are touched; no schema or service-role access is used.
+    $NowUtc = (Get-Date).ToUniversalTime()
+    $PendingExpiry = $NowUtc.AddMinutes(-10).ToString("o")
+    $ProcessingExpiry = $NowUtc.AddMinutes(-5).ToString("o")
+    $ExpiredPending = @{status="failed";error="Local AI request expired because the laptop worker did not pick it up within 10 minutes.";updated_at=$NowUtc.ToString("o")} | ConvertTo-Json
+    Invoke-RestMethod -Method Patch -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?user_id=eq.$UserId&status=eq.pending&created_at=lt.$PendingExpiry" -Headers $AuthHeaders -Body $ExpiredPending | Out-Null
+    $ExpiredProcessing = @{status="failed";error="Local AI worker stopped while processing this request. Please send it again.";updated_at=$NowUtc.ToString("o")} | ConvertTo-Json
+    Invoke-RestMethod -Method Patch -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?user_id=eq.$UserId&status=eq.processing&updated_at=lt.$ProcessingExpiry" -Headers $AuthHeaders -Body $ExpiredProcessing | Out-Null
     # Parse the REST response explicitly. In Windows PowerShell 5.1, an empty
     # JSON array can become $null; wrapping that in @() creates one null item.
     # That previously caused PATCH requests with id=eq. and repeated HTTP 400s.
