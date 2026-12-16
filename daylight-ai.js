@@ -182,7 +182,7 @@
   }
   function getHistory(userId){try{return ensureMessageIds(JSON.parse(localStorage.getItem(historyKey(userId))||'[]'))}catch{return []}}
   function setHistory(userId,items){localStorage.setItem(historyKey(userId),JSON.stringify(ensureMessageIds(items)))}
-  function mergeMessages(primary,fallback){const merged=[],seen=new Set();[...(Array.isArray(primary)?primary:[]),...(Array.isArray(fallback)?fallback:[])].forEach(m=>{const key=m?.id||[m?.role,m?.content].join('|');if(!seen.has(key)){seen.add(key);merged.push(m)}});return ensureMessageIds(merged)}
+  function mergeMessages(primary,fallback){const merged=[],seenIds=new Set(),seenContent=new Set();[...(Array.isArray(primary)?primary:[]),...(Array.isArray(fallback)?fallback:[])].forEach(m=>{const contentKey=[m?.role,String(m?.content||'').trim()].join('|');if((m?.id&&seenIds.has(m.id))||seenContent.has(contentKey))return;if(m?.id)seenIds.add(m.id);seenContent.add(contentKey);merged.push(m)});return ensureMessageIds(merged)}
   function scrollChatToBottom(){const box=$('dl-chat-messages');requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight})}
   function conversationIdKey(userId){return 'dl_ai_conversation_id_'+userId}
   function migrationKey(userId){return 'dl_ai_conversations_migrated_'+userId}
@@ -232,6 +232,7 @@
     if(actions){const tools=document.createElement('div');tools.className='dl-chat-msg-tools';if(message.role==='user'){const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.addEventListener('click',()=>editChatMessage(index));tools.appendChild(edit)}const del=document.createElement('button');del.type='button';del.textContent='Delete';del.addEventListener('click',()=>deleteChatMessage(index));tools.appendChild(del);row.appendChild(tools)}
     box.appendChild(row);scrollChatToBottom();return bubble;
   }
+  function addBubble(text,role,extra=''){const message={id:'msg-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),role,content:text};const bubble=addMessageRow(message,-1,{actions:false});if(extra)bubble.classList.add(...extra.split(/\\s+/));return bubble}
   function addTypingRow(){const row=document.createElement('div');row.className='dl-chat-typing-row';row.dataset.typing='true';const bubble=document.createElement('div');bubble.className='dl-chat-msg assistant dl-thinking';bubble.textContent='Thinking';row.appendChild(bubble);$('dl-chat-messages').appendChild(row);scrollChatToBottom();return row}
   async function renderHistory(){
     const box=$('dl-chat-messages');box.replaceChildren();
