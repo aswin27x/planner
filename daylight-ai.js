@@ -366,12 +366,12 @@
     if(activeChatUserId!==userId){await fetchChatList(userId);}
     if(!activeChatId)await createChat();
     activeMessages.push({role:'user',content:message});
-    await persistChat();
     addBubble(message,'user');input.value='';
     const pending=addBubble('Thinking','assistant','dl-thinking');$('dl-chat-send').disabled=true;
     const engine=$('dl-chat-engine').value;
     setStatus(engine==='local'?'Thinking on this laptop…':'Connecting to Gemini free tier…');setOrbState('thinking');
     try{
+      await persistChat();
       if(engine==='local'){
         pending.textContent=await sendLocal(message,activeMessages.slice(-12));
       }else{
