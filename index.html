@@ -7,17 +7,42 @@
 :root{--bg:#f6f3ed;--paper:#fffefa;--ink:#292923;--muted:#85847b;--line:#e9e5dc;--accent:#d7a78d;--sage:#cbd8c4;--lav:#d9d4e8;--yellow:#f1dfad;--rose:#e9c8c2;--shadow:0 8px 28px #4c43320b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
 button,input,textarea,select{font:inherit}button{cursor:pointer}.app{max-width:1240px;margin:auto;padding:22px 28px 48px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.04em;font-size:19px}.mark{width:34px;height:34px;border-radius:50%;background:#11102c;display:grid;place-items:center;overflow:hidden;box-shadow:0 3px 12px #5945a533;flex:none}.mark img{display:block;width:100%;height:100%;object-fit:cover}.topright{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:12px}.avatar{width:30px;height:30px;border-radius:50%;background:#e7d8c9;display:grid;place-items:center;color:#715c4c;font-weight:700}
-nav{display:flex;gap:5px;overflow:auto;padding:7px;background:#eeebe4;border-radius:15px;margin-bottom:20px;scrollbar-width:none}nav button{border:0;background:transparent;color:#77756d;padding:9px 14px;border-radius:10px;white-space:nowrap;font-size:12px}nav button.active{background:#292923;color:#fff}
+nav{display:flex;gap:5px;overflow:auto;padding:7px;background:#eeebe4;border-radius:15px;margin-bottom:20px;scrollbar-width:none}nav button{position:relative;border:0;background:transparent;color:#77756d;padding:9px 14px;border-radius:10px;white-space:nowrap;font-size:12px;transition:background .24s ease,color .24s ease,transform .2s ease,box-shadow .24s ease}nav button.active{background:#292923;color:#fff;animation:navTabActivate .28s cubic-bezier(.2,.8,.2,1)}@keyframes navTabActivate{0%{transform:scale(.96);box-shadow:0 0 0 0 #29292300}65%{transform:scale(1.035);box-shadow:0 3px 10px #29292320}100%{transform:scale(1);box-shadow:0 0 0 0 #29292300}}@media(hover:hover){nav button:not(.active):hover{background:#e4dfd5;color:var(--ink);transform:translateY(-1px)}nav button.active:hover{transform:translateY(-1px)}}
 main{display:grid;gap:15px}.hero{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:24px 28px;display:grid;grid-template-columns:1.2fr .8fr;gap:20px;align-items:center;box-shadow:var(--shadow)}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.15em;color:var(--muted);font-weight:700}.hero h1{font:500 clamp(28px,4vw,43px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:9px 0}.hero p{margin:0;color:var(--muted);font-size:12px}.progressbox{display:flex;align-items:center;justify-content:flex-end;gap:18px}.ring{width:100px;height:100px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#c79d80 var(--p),#eee9e0 0);position:relative}.ring:before{content:"";position:absolute;inset:8px;background:var(--paper);border-radius:50%}.ring strong{position:relative;font-size:23px}.progressmeta{font-size:11px;color:var(--muted);line-height:1.9}.progressmeta b{color:var(--ink);font-weight:650}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:17px 18px;box-shadow:var(--shadow);min-width:0}.cardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.card h3{font:500 18px Georgia,serif;margin:0}.tiny{font-size:10px;color:var(--muted)}.pill{border-radius:30px;padding:4px 8px;background:#f2eee7;font-size:10px;color:#777}.task{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #f0ede7}.task:last-child{border:0}.task input{accent-color:#a9866e;width:15px;height:15px}.task span{flex:1;font-size:12px}.task.done span{text-decoration:line-through;color:#aaa}.task small{color:#aaa;font-size:10px}.addrow{display:flex;gap:7px;margin-top:11px}.addrow input,.field{min-width:0;width:100%;border:1px solid var(--line);background:#fffefa;border-radius:9px;padding:9px 10px;outline:none;font-size:12px}.addrow input:focus,.field:focus{border-color:#c9a48b}.add{border:0;border-radius:9px;background:#292923;color:white;padding:0 13px;font-size:18px}.metric{font:500 30px Georgia,serif;margin:6px 0}.sub{font-size:11px;color:var(--muted)}.bar{height:6px;border-radius:10px;background:#efede7;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:#c8b79d;border-radius:10px}.minirow{display:flex;justify-content:space-between;font-size:11px;margin:8px 0;color:#777}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{border:1px solid var(--line);border-radius:11px;padding:8px 2px;text-align:center;background:#fffefa}.day b{display:block;font-size:10px;color:var(--muted);font-weight:500}.day strong{display:block;font-size:14px;margin:5px 0}.day.today{background:#292923;color:white}.day.today b{color:#ccc}.day em{display:block;width:5px;height:5px;border-radius:50%;background:#c99e80;margin:auto}.quote{font:italic 17px/1.4 Georgia,serif;color:#6f665b}.sectiontitle{font:500 26px Georgia,serif;margin:8px 0 2px}.sectiondesc{color:var(--muted);font-size:12px;margin:0 0 15px}.wide{grid-column:span 2}.listitem{padding:11px 0;border-bottom:1px solid #f0ede7;display:flex;justify-content:space-between;gap:12px;font-size:12px}.listitem:last-child{border:0}.tag{font-size:10px;color:#837766;background:#f2eee7;border-radius:20px;padding:4px 8px;white-space:nowrap}.moneytotal{display:flex;gap:20px;flex-wrap:wrap}.moneytotal div{min-width:90px}.moneytotal strong{display:block;font:500 23px Georgia,serif}.moneytotal span{font-size:10px;color:var(--muted)}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.calday{min-height:67px;background:#fffefa;border:1px solid var(--line);border-radius:9px;padding:7px;font-size:11px}.calday.muted{color:#bbb;background:#faf8f3}.calday.today{border:1.5px solid #b58d72}.calday small{display:block;color:#a58b78;margin-top:7px;font-size:9px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.formgrid .full{grid-column:1/-1}.primary{border:0;border-radius:9px;background:#292923;color:white;padding:10px 14px;font-size:12px}.secondary{border:1px solid var(--line);border-radius:9px;background:#fffefa;padding:9px 12px;font-size:11px;color:#666}.note{min-height:120px;resize:vertical}.foot{text-align:center;color:#aaa;font-size:10px;margin-top:24px}
 nav button{transition:background .22s ease,color .22s ease,transform .22s ease}nav button:active{transform:scale(.96)}
 #view{min-width:0}
 #view .card,#view .hero{animation:none}
-.task input{transition:transform .18s ease}.task input:checked{transform:scale(1.08)}.row-action{padding:4px 7px!important;font-size:10px!important;flex:none}.task{flex-wrap:wrap}.task span{min-width:65px}
+.task input{transition:transform .18s ease}.task input:checked{transform:scale(1.08)}.row-action{padding:4px 7px!important;font-size:10px!important;flex:none}.task{flex-wrap:wrap;transition:background .2s ease,border-color .2s ease}.task span{min-width:65px}.task:focus-within{background:#faf7f0}.task-complete-pop{animation:taskCompletePop .34s ease-out}.weektask{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.weektask:focus-within{border-color:#c49a7d}.weektask-complete-pop{animation:taskCompletePop .34s ease-out}@keyframes taskCompletePop{0%{transform:scale(1);background:#fffefa}45%{transform:scale(1.012);background:#edf2e9}100%{transform:scale(1);background:#fffefa}}@media(hover:hover){.weektask:hover{transform:translateY(-2px);box-shadow:0 9px 22px #4c433214}.task:hover{background:#faf8f3}}
 @keyframes pageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+
+/* Dashboard polish: quiet depth, responsive motion, and clear interaction feedback */
+#view .card{position:relative;transition:transform .24s cubic-bezier(.2,.7,.2,1),box-shadow .24s ease,border-color .24s ease}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  #view .card:hover{transform:translateY(-2px);box-shadow:0 13px 32px #4c433214;border-color:#dfd5c8}
+  #view .hero:hover{box-shadow:0 14px 36px #4c433214}
+}
+#view .hero{position:relative;overflow:hidden;transition:box-shadow .25s ease}
+#view .hero:after{content:"";position:absolute;right:-65px;top:-100px;width:270px;height:270px;border-radius:50%;background:radial-gradient(circle,#d9d4e855 0, #d7a78d22 42%,transparent 70%);pointer-events:none}
+#view .hero>*{position:relative;z-index:1}
+#view .brief-card{position:relative;overflow:hidden;transition:box-shadow .25s ease,transform .25s ease}
+#view .brief-card:after{content:"";position:absolute;width:180px;height:180px;right:-75px;bottom:-105px;border-radius:50%;background:radial-gradient(circle,#cbd8c477,transparent 70%);pointer-events:none}
+#view .focus-item{transition:transform .2s ease,background .2s ease,border-color .2s ease}
+@media(hover:hover){#view .focus-item:hover{transform:translateX(3px);background:#fbf8f2;border-color:#e2d7c8}}
+#view .metric{transition:color .2s ease}
+#view .bar i{transform-origin:left center;transition:width .55s cubic-bezier(.2,.7,.2,1)}
+#view .ring{transition:background .55s ease}
+#view .primary,#view .secondary,#view .add,#view .weeknav button{transition:transform .18s ease,box-shadow .2s ease,background .2s ease}
+#view .primary:active,#view .secondary:active,#view .add:active{transform:scale(.97)}
+#view.motion-enter>.card,#view.motion-enter>.hero,#view.motion-enter>.today-stack>* ,#view.motion-enter>.grid>*{animation:cardIn .34s both}
+#view.motion-enter>.today-stack>*:nth-child(2),#view.motion-enter>.grid>*:nth-child(2){animation-delay:35ms}
+#view.motion-enter>.today-stack>*:nth-child(3),#view.motion-enter>.grid>*:nth-child(3){animation-delay:70ms}
+#view.motion-enter>.today-stack>*:nth-child(4),#view.motion-enter>.grid>*:nth-child(4){animation-delay:105ms}
+@media(prefers-reduced-motion:reduce){#view .card,#view .hero,#view .brief-card,#view .focus-item,#view .bar i,#view .ring{transition:none!important}#view.motion-enter>*{animation:none!important}}
+
 @keyframes cardIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
-.weekplanner-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.weeknav{display:flex;gap:7px;align-items:center}.weekboard{display:grid;grid-template-columns:repeat(7,minmax(145px,1fr));gap:9px;overflow-x:auto;padding:2px 1px 10px;scroll-snap-type:x proximity}.weekcol{background:#f2efe8;border:1px solid var(--line);border-radius:14px;padding:10px;min-height:210px;scroll-snap-align:start}.weekcol.todaycol{border-color:#c49a7d;background:#f4eee7}.weekcolhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.weekcolhead b{font-size:12px}.weekcolhead small{display:block;color:var(--muted);font-size:10px}.weektask{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px;margin:7px 0;box-shadow:var(--shadow)}.weektasktop{display:flex;align-items:flex-start;gap:7px}.weektasktop input{margin:2px 0 0;accent-color:#a9866e}.weektaskname{font-size:11px;flex:1;overflow-wrap:anywhere}.weektask.done .weektaskname{text-decoration:line-through;color:#aaa}.priority{font-size:9px;border-radius:20px;padding:2px 6px;background:#eee9e0;color:#746b60}.priority.high{background:#f1dfd8;color:#8d594a}.priority.low{background:#e5ecdf;color:#62745d}.weektask select{width:100%;margin-top:7px;border:1px solid var(--line);border-radius:7px;background:#fffefa;padding:5px;font-size:10px;color:#777}.weekadd{display:flex;gap:5px;margin-top:9px}.weekadd input{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px;font-size:10px;background:#fffefa}.weekadd button{border:0;border-radius:8px;background:#292923;color:white;padding:0 10px}.weekinbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}.weekinbox .weektask{margin:0}.weektools{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.weektools select{border:1px solid var(--line);border-radius:8px;background:#fffefa;padding:6px;font-size:10px;max-width:100%}.weekstats{display:flex;gap:18px;flex-wrap:wrap}.weekstats strong{font:500 22px Georgia,serif;display:block}.weekstats span{font-size:10px;color:var(--muted)}
+.weekplanner-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.weeknav{display:flex;gap:7px;align-items:center}.weekboard{display:grid;grid-template-columns:repeat(7,minmax(145px,1fr));gap:9px;overflow-x:auto;padding:2px 1px 10px;scroll-snap-type:x proximity}.weekcol{background:#f2efe8;border:1px solid var(--line);border-radius:14px;padding:10px;min-height:210px;scroll-snap-align:start}.weekcol.todaycol{border-color:#c49a7d;background:#f4eee7}.weekcolhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.weekcolhead b{font-size:12px}.weekcolhead small{display:block;color:var(--muted);font-size:10px}.weektask{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px;margin:7px 0;box-shadow:var(--shadow)}.weektasktop{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:7px}.weektasktop input{grid-column:1;grid-row:1;margin:2px 0 0;accent-color:#a9866e}.weektaskname{grid-column:2;grid-row:1;min-width:0;font-size:11px;overflow-wrap:anywhere;word-break:normal;line-height:1.4}.weektasktop .row-action,.weektasktop .priority{grid-row:2;justify-self:start}.weektasktop .row-action:first-of-type{grid-column:1}.weektasktop .row-action:nth-of-type(2){grid-column:2}.weektasktop .priority{grid-column:1/-1;grid-row:3}.weektask.done .weektaskname{text-decoration:line-through;color:#aaa}.priority{font-size:9px;border-radius:20px;padding:2px 6px;background:#eee9e0;color:#746b60}.priority.high{background:#f1dfd8;color:#8d594a}.priority.low{background:#e5ecdf;color:#62745d}.weektask select{width:100%;margin-top:7px;border:1px solid var(--line);border-radius:7px;background:#fffefa;padding:5px;font-size:10px;color:#777}.weekadd{display:flex;gap:5px;margin-top:9px}.weekadd input{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px;font-size:10px;background:#fffefa}.weekadd button{border:0;border-radius:8px;background:#292923;color:white;padding:0 10px}.weekinbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}.weekinbox .weektask{margin:0}.weektools{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.weektools select{border:1px solid var(--line);border-radius:8px;background:#fffefa;padding:6px;font-size:10px;max-width:100%}.weekstats{display:flex;gap:18px;flex-wrap:wrap}.weekstats strong{font:500 22px Georgia,serif;display:block}.weekstats span{font-size:10px;color:var(--muted)}
 .calday{font-family:inherit;text-align:left;cursor:pointer;color:var(--ink);width:100%;border:1px solid var(--line);transition:background .18s ease,border-color .18s ease,outline-color .18s ease}.calday.selected{outline:2px solid #c49a7d;outline-offset:-2px;background:#f4eee7}.calday.muted{cursor:default;pointer-events:none}.calday small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Daylight dashboard refresh */
@@ -231,19 +256,151 @@ input,textarea{font-size:16px!important}select{font-size:max(16px,1em)!important
  .money-manage-sub{min-width:0;flex-wrap:wrap}
  .money-manage-sub>span{min-width:90px;overflow-wrap:anywhere}
 }
+
+/* Daylight motion system — quiet, lightweight, and palette-aware */
+:root{--motion-fast:140ms;--motion-base:220ms;--motion-slow:320ms;--motion-ease:cubic-bezier(.2,.75,.25,1)}
+button,.field,.addrow input,.weekadd input,.calday{transition:background-color var(--motion-base) var(--motion-ease),color var(--motion-base) var(--motion-ease),border-color var(--motion-base) var(--motion-ease),box-shadow var(--motion-base) var(--motion-ease),transform var(--motion-fast) var(--motion-ease)}
+button:focus-visible,.field:focus-visible,.addrow input:focus-visible{outline:2px solid #c49a7d;outline-offset:2px}
+.primary:hover,.add:hover{background:#48443d;box-shadow:0 4px 12px #29292318}
+.secondary:hover{background:#f4eee7;border-color:#d8c8b8;color:var(--ink)}
+.primary:active,.secondary:active,.add:active,nav button:active{transform:scale(.975)}
+.field:focus,.addrow input:focus,.weekadd input:focus{box-shadow:0 0 0 3px #d7a78d2b}
+#view.motion-enter{animation:daylightViewEnter var(--motion-slow) var(--motion-ease) both}
+@keyframes daylightViewEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.auth-card{animation:daylightAuthEnter 420ms var(--motion-ease) both}
+@keyframes daylightAuthEnter{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+#appShell.motion-enter .app{animation:daylightAppEnter 360ms var(--motion-ease) both}
+@keyframes daylightAppEnter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.task input:checked{accent-color:#a9866e}
 </style></head>
 <body>
-<section id="authPanel" style="display:none;min-height:100vh;place-items:center;padding:22px;background:var(--bg)">
-  <div class="card" style="width:min(420px,100%);padding:26px">
-    <div class="brand" style="margin-bottom:8px"><div class="mark"><img src="/daylight-logo.svg" alt=""></div>daylight <span style="font-weight:400;color:#a39b8e">/ life OS</span></div>
-    <h2 class="sectiontitle">Your space, everywhere.</h2><p class="sectiondesc">Sign in to sync your planner privately across your devices.</p>
-    <label class="tiny" for="authEmail">Email</label><input id="authEmail" class="field" type="email" autocomplete="email" placeholder="you@example.com" style="margin:6px 0 12px">
-    <label class="tiny" for="authPassword">Password</label><input id="authPassword" class="field" type="password" autocomplete="current-password" placeholder="At least 6 characters" style="margin:6px 0 14px">
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" onclick="signInOrCreate('signin')">Sign in</button><button class="secondary" onclick="signInOrCreate('signup')">Create account</button></div>
-    <p id="authMessage" class="sub" style="margin-top:14px;min-height:18px"></p>
-    <p class="tiny">Your planner data is private to your account. Use the same login on each device.</p>
+<style>
+#authPanel.auth-layout{display:none;min-height:100vh;grid-template-columns:minmax(0,1.08fr) minmax(360px,.92fr);align-items:stretch;gap:clamp(24px,5vw,72px);padding:clamp(20px,5vw,64px);background:var(--bg)}
+.auth-showcase{position:relative;min-height:560px;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;border:1px solid #e8e1d6;border-radius:28px;background:radial-gradient(ellipse at 50% 43%,#e7e2d8 0%,#f0ede6 43%,#f6f3ed 78%);padding:34px;text-align:center}
+.auth-showcase:before,.auth-showcase:after{content:"";position:absolute;border:1px solid #cdbda955;border-radius:50%;width:390px;height:390px;pointer-events:none;animation:authOrbit 24s linear infinite}
+.auth-showcase:after{width:500px;height:500px;animation-direction:reverse;opacity:.5}
+@keyframes authOrbit{to{transform:rotate(360deg)}}
+.auth-ai-character{--orb-size:clamp(130px,18vw,205px);width:var(--orb-size);height:var(--orb-size);margin:0 auto 34px;position:relative;z-index:1;filter:drop-shadow(0 18px 25px #29292322)}
+.auth-ai-character .dl-orb{width:100%;height:100%;animation:authOrbFloat 4.2s ease-in-out infinite}
+@keyframes authOrbFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-9px) scale(1.025)}}
+.auth-showcase h1{position:relative;z-index:1;max-width:520px;font:500 clamp(32px,4vw,50px)/1.08 Georgia,serif;letter-spacing:-.045em;margin:0 0 14px;color:var(--ink)}
+.auth-showcase p{position:relative;z-index:1;max-width:390px;color:#77736a;font-size:14px;line-height:1.7;margin:0}
+.auth-ai-caption{position:relative;z-index:1;margin-top:26px;border:1px solid #ded6c9;background:#fffefa99;border-radius:30px;padding:8px 14px;color:#786c5e;font-size:11px;letter-spacing:.03em}
+.auth-form-wrap{display:grid;place-items:center;min-width:0}
+.auth-card{width:min(440px,100%);padding:clamp(24px,3vw,38px);border-radius:24px;background:var(--paper);box-shadow:0 18px 55px #4c43320d}
+.auth-card .brand{margin-bottom:32px}
+.auth-card .sectiontitle{font-size:32px;margin:0 0 8px}
+.auth-card .sectiondesc{font-size:13px;line-height:1.6;margin-bottom:28px}
+.auth-card label{display:block;color:#77736a;font-size:11px;font-weight:650;letter-spacing:.03em}
+.auth-card .field{margin:7px 0 17px!important;padding:13px 14px;border-radius:11px;font-size:13px!important;transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+.auth-card .field:focus{border-color:#b99a80;background:#fff;box-shadow:0 0 0 4px #d7a78d30}
+.auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:5px}
+.auth-actions button{min-height:44px;border-radius:11px;transition:transform .18s ease,box-shadow .2s ease,background .2s ease}
+.auth-actions .primary:hover{box-shadow:0 7px 16px #29292324;transform:translateY(-1px)}
+.auth-card .tiny{line-height:1.65}
+.auth-privacy{display:flex;gap:8px;align-items:flex-start;margin-top:25px;padding-top:17px;border-top:1px solid var(--line);color:#85847b;font-size:10px;line-height:1.6}
+.auth-privacy span{color:#9a806a;font-size:14px}
+@media(max-width:760px){#authPanel.auth-layout{grid-template-columns:1fr;gap:16px;padding:14px;align-content:start}.auth-showcase{min-height:260px;padding:20px 16px;border-radius:20px}.auth-showcase:before{width:220px;height:220px}.auth-showcase:after{width:280px;height:280px}.auth-ai-character{--orb-size:92px;margin-bottom:12px}.auth-showcase h1{font-size:27px;margin-bottom:7px}.auth-showcase p{font-size:11px;max-width:300px}.auth-ai-caption{margin-top:11px;font-size:10px;padding:6px 11px}.auth-form-wrap{padding-bottom:12px}.auth-card{padding:23px;border-radius:20px}.auth-card .brand{margin-bottom:20px}.auth-card .sectiontitle{font-size:27px}.auth-card .sectiondesc{margin-bottom:20px}}
+@media(prefers-reduced-motion:reduce){.auth-showcase:before,.auth-showcase:after,.auth-ai-character .dl-orb{animation:none!important}}
+</style>
+<section id="authPanel" class="auth-layout">
+  <div class="auth-showcase">
+    <div class="auth-ai-character auth-orbit-core" aria-label="Daylight animated assistant">
+      <span class="auth-orbit auth-orbit-one" aria-hidden="true"><i></i><b></b></span>
+      <span class="auth-orbit auth-orbit-two" aria-hidden="true"><i></i><b></b></span>
+      <span class="auth-orbit auth-orbit-three" aria-hidden="true"><i></i></span>
+      <span class="auth-orbit-dot auth-dot-a" aria-hidden="true"></span><span class="auth-orbit-dot auth-dot-b" aria-hidden="true"></span><span class="auth-orbit-dot auth-dot-c" aria-hidden="true"></span>
+      <span class="dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-mouth"></span><span class="dl-orb-listener"></span></span>
+    </div>
+    <h1>A calmer space to make progress.</h1>
+    <p>Your thoughtful little companion for planning, reflecting and keeping life in balance.</p>
+    <div class="auth-ai-caption">Meet your Daylight companion</div>
+  </div>
+  <div class="auth-form-wrap">
+    <div class="card auth-card">
+      <div class="brand"><div class="mark"><img src="/daylight-logo.svg" alt=""></div>daylight <span style="font-weight:400;color:#a39b8e">/ life OS</span></div>
+      <h2 class="sectiontitle">Welcome back.</h2><p class="sectiondesc">Sign in to continue your day, wherever you are.</p>
+      <label for="authEmail">Email address</label><input id="authEmail" class="field" type="email" autocomplete="username" placeholder="you@example.com">
+      <label for="authPassword">Password</label><input id="authPassword" class="field" type="password" autocomplete="current-password" placeholder="Enter your password">
+      <div class="auth-actions"><button type="button" class="primary" onclick="signInOrCreate('signin')">Sign in</button><button type="button" class="secondary" onclick="signInOrCreate('signup')">Create account</button></div>
+      <p id="authMessage" class="sub" role="status" aria-live="polite" style="margin-top:14px;min-height:18px"></p>
+      <div class="auth-privacy"><span>✧</span><div>Your planner data stays private to your account. Use the same login on each device to keep everything in sync.</div></div>
+    </div>
   </div>
 </section>
+<style>
+/* Password-guard expression: the companion politely covers its eyes, then peeks */
+.auth-ai-character.auth-cover-eyes .dl-orb-eyes{top:48%!important;transform:translate(-50%,-50%)!important}
+.auth-ai-character.auth-cover-eyes .dl-eye{height:3px!important;width:34%!important;border-radius:50%!important;transform:rotate(-4deg) scaleY(.16)!important;animation:none!important}
+.auth-ai-character.auth-cover-eyes .dl-orb-mouth{width:9%!important;height:5px!important;opacity:.85!important}
+.auth-ai-character.auth-peeking .dl-orb-eyes{top:44%!important;transform:translate(-50%,-50%) translateX(5px) rotate(8deg)!important}
+.auth-ai-character.auth-peeking .dl-eye:first-child{height:7px!important;transform:rotate(-20deg) scaleY(.55)!important}
+.auth-ai-character.auth-peeking .dl-eye:last-child{height:14px!important;transform:rotate(-18deg)!important}
+.auth-ai-character.auth-peeking .dl-orb-mouth{width:5px!important;height:5px!important;border:2px solid #f7f7f5!important;border-radius:50%!important}
+/* Jarvis-inspired orbital assistant: warm holographic rings and moving particles */
+.auth-orbit-core{isolation:isolate;display:grid;place-items:center}
+.auth-orbit-core:before{content:"";position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle,#cbb69a42 0, #b8abc52b 48%,transparent 72%);filter:blur(13px);animation:authCorePulse 3.8s ease-in-out infinite}
+@keyframes authCorePulse{0%,100%{transform:scale(.88);opacity:.45}50%{transform:scale(1.12);opacity:.9}}
+.auth-orbit-core .dl-orb{position:relative;z-index:3;width:66%;height:66%;animation:authOrbFloat 3.6s ease-in-out infinite,authOrbGlow 4s ease-in-out infinite}
+.auth-orbit{position:absolute;left:50%;top:50%;width:132%;height:54%;border:1px solid #9e826b99;border-radius:50%;transform-style:preserve-3d;pointer-events:none;z-index:2}
+.auth-orbit-one{transform:translate(-50%,-50%) rotate(-28deg) rotateX(63deg);animation:authRingSpin 8s linear infinite}
+.auth-orbit-two{width:145%;height:68%;border-color:#9c91b6a8;transform:translate(-50%,-50%) rotate(58deg) rotateX(66deg);animation:authRingSpin 11s linear infinite reverse}
+.auth-orbit-three{width:118%;height:118%;border:1px dashed #b39b7c99;transform:translate(-50%,-50%) rotateX(68deg) rotate(20deg);animation:authRingSpin 18s linear infinite}
+.auth-orbit i,.auth-orbit b{position:absolute;display:block;width:10px;height:10px;border-radius:50%;top:50%;left:-5px;margin-top:-5px;background:#a88768;box-shadow:0 0 10px #a88768aa,0 0 22px #a8876866}
+.auth-orbit b{left:auto;right:-5px;width:7px;height:7px;background:#a69abb;box-shadow:0 0 12px #a69abb}
+.auth-orbit-two i{width:8px;height:8px;background:#a69abb;box-shadow:0 0 13px #a69abb}
+.auth-orbit-two b{width:5px;height:5px;background:#a7ad98}
+.auth-orbit-three i{width:6px;height:6px;background:#a7ad98;box-shadow:0 0 12px #a7ad98}
+@keyframes authRingSpin{from{rotate:0deg}to{rotate:360deg}}
+.auth-orbit-dot{position:absolute;z-index:4;width:5px;height:5px;border-radius:50%;background:#b18d6e;box-shadow:0 0 12px #b18d6e;pointer-events:none}
+.auth-dot-a{top:8%;left:50%;animation:authDotFloat 3s ease-in-out infinite}
+.auth-dot-b{right:5%;top:48%;background:#a69abb;box-shadow:0 0 12px #a69abb;animation:authDotFloat 3.7s ease-in-out infinite reverse}
+.auth-dot-c{left:15%;bottom:14%;background:#a7ad98;box-shadow:0 0 12px #a7ad98;animation:authDotFloat 4.2s ease-in-out infinite}
+@keyframes authDotFloat{0%,100%{transform:translate3d(0,0,0) scale(.8);opacity:.5}50%{transform:translate3d(5px,-10px,0) scale(1.35);opacity:1}}
+.auth-ai-character.auth-attentive .auth-orbit-one{animation-duration:3.2s}
+.auth-ai-character.auth-attentive .auth-orbit-two{animation-duration:4.4s}
+.auth-ai-character.auth-welcome .auth-orbit{animation-duration:2.2s}
+.auth-ai-character.auth-welcome .auth-orbit-dot{animation-duration:1.2s}
+@media(max-width:760px){.auth-orbit-core .dl-orb{width:64%;height:64%}.auth-orbit{width:135%;height:56%}.auth-orbit-two{width:145%;height:70%}}
+@media(prefers-reduced-motion:reduce){.auth-orbit,.auth-orbit-dot,.auth-orbit-core:before{animation:none!important}}
+/* Livelier Daylight welcome experience */
+#authPanel.auth-layout{position:relative;isolation:isolate;grid-template-columns:minmax(0,1.12fr) minmax(380px,.88fr);gap:clamp(22px,4vw,58px);padding:clamp(18px,3.5vw,52px);background:radial-gradient(ellipse at 12% 12%,#e8d8c9 0,transparent 35%),radial-gradient(ellipse at 88% 88%,#d9d4e6 0,transparent 32%),var(--bg)}
+#authPanel.auth-layout:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(125deg,#ffffff55,transparent 42%,#d8c9b522);pointer-events:none}
+.auth-showcase{min-height:600px;border:1px solid #d9cbb9;background:radial-gradient(ellipse at 50% 38%,#fffaf0 0%,#eee5d9 45%,#e7e0d6 100%);box-shadow:inset 0 1px 0 #fff,0 24px 70px #4b3c2810}
+.auth-showcase:before,.auth-showcase:after{border-color:#b99a8050;box-shadow:0 0 45px #c5a88a14,inset 0 0 35px #c5a88a10}
+.auth-showcase:after{border-style:dashed;opacity:.45}
+.auth-ai-character{--orb-size:clamp(170px,21vw,250px);margin-bottom:40px;filter:drop-shadow(0 22px 28px #51412b30)}
+.auth-ai-character:before,.auth-ai-character:after{content:"";position:absolute;inset:-19%;border:1px solid #b99a8066;border-radius:50%;pointer-events:none;animation:authHalo 7s ease-in-out infinite}
+.auth-ai-character:after{inset:-30%;border-color:#a99bbd66;border-style:dashed;animation:authHalo 10s ease-in-out infinite reverse}
+@keyframes authHalo{0%,100%{transform:scale(.96) rotate(0);opacity:.35}50%{transform:scale(1.04) rotate(9deg);opacity:.85}}
+.auth-ai-character .dl-orb{animation:authOrbFloat 3.6s ease-in-out infinite,authOrbGlow 4s ease-in-out infinite}
+@keyframes authOrbGlow{0%,100%{filter:brightness(1);box-shadow:0 8px 26px #29292322}50%{filter:brightness(1.13);box-shadow:0 12px 42px #b99a8045}}
+.auth-showcase h1{font-size:clamp(36px,4.5vw,56px);max-width:560px;line-height:1.03}
+.auth-showcase p{font-size:15px;max-width:430px;color:#6f685f}
+.auth-ai-caption{background:#fffaf0d9;border-color:#cdbba7;color:#78604c;box-shadow:0 5px 18px #4b3c2810}
+.auth-card{border:1px solid #e7dfd4;box-shadow:0 24px 70px #51412b12,0 2px 8px #51412b08}
+.auth-card .brand{margin-bottom:38px}
+.auth-card .sectiontitle{font-size:36px;letter-spacing:-.04em}
+.auth-card .sectiondesc{font-size:14px;color:#7e786e}
+.auth-card .field{background:#fffdfa;border:1px solid #e5ddd1}
+.auth-actions .primary{box-shadow:0 5px 14px #29292318}
+.auth-actions .secondary{background:#f4efe7}
+.auth-privacy{color:#777168}
+.auth-ai-character .dl-orb{border-color:#a58b72!important;box-shadow:0 8px 26px #29292322,inset 0 1px 3px #ffffff28!important}
+.auth-ai-character .dl-orb-eyes{top:46%!important}
+.auth-ai-character .dl-orb-mouth{opacity:1!important;top:64%!important;width:18%!important;height:10px!important;border:0!important;border-bottom:3px solid #f7f7f5!important;border-radius:0 0 50% 50%!important}
+.auth-ai-character .dl-eye{animation:dl-blob-blink 4.8s infinite}
+.auth-ai-character .dl-orb-listener{border-color:#c5a98c!important}
+.auth-ai-character.auth-attentive .dl-orb-eyes{transform:translate(-50%,-50%) scale(1.13)!important}
+.auth-ai-character.auth-attentive .dl-orb-mouth{width:22%!important}
+.auth-ai-character.auth-welcome .dl-orb{animation:authOrbFloat 1.8s ease-in-out infinite,authOrbGlow 2s ease-in-out infinite}
+.auth-ai-character.auth-welcome .dl-orb-eyes{transform:translate(-50%,-50%) scale(1.16)!important}
+@media(max-width:760px){#authPanel.auth-layout{gap:12px;padding:12px;background:radial-gradient(ellipse at 10% 0%,#e8d8c9 0,transparent 45%),var(--bg)}.auth-showcase{min-height:300px;padding:22px 15px}.auth-ai-character{--orb-size:112px;margin-bottom:17px}.auth-showcase h1{font-size:29px}.auth-showcase p{font-size:12px}.auth-card .brand{margin-bottom:22px}.auth-card .sectiontitle{font-size:29px}}
+@media(prefers-reduced-motion:reduce){.auth-ai-character:before,.auth-ai-character:after,.auth-ai-character .dl-orb{animation:none!important}}
+</style>
+<script>
+(()=>{const character=document.querySelector('.auth-ai-character');const email=document.getElementById('authEmail'),password=document.getElementById('authPassword');if(!character||!email||!password)return;let peekTimer;[email,password].forEach(field=>{field.addEventListener('focus',()=>{character.classList.add('auth-attentive');character.classList.remove('auth-welcome')});field.addEventListener('blur',()=>character.classList.remove('auth-attentive'))});password.addEventListener('focus',()=>{clearTimeout(peekTimer);character.classList.add('auth-cover-eyes');character.classList.remove('auth-peeking')});password.addEventListener('input',()=>{character.classList.add('auth-cover-eyes');character.classList.remove('auth-peeking');clearTimeout(peekTimer);if(password.value)peekTimer=setTimeout(()=>{character.classList.remove('auth-cover-eyes');character.classList.add('auth-peeking')},650)});password.addEventListener('blur',()=>{clearTimeout(peekTimer);character.classList.remove('auth-cover-eyes','auth-peeking')});document.querySelectorAll('.auth-actions button').forEach(button=>button.addEventListener('click',()=>{character.classList.add('auth-welcome');setTimeout(()=>character.classList.remove('auth-welcome'),1500)}));[email,password].forEach(field=>field.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();signInOrCreate('signin')}}));})();
+</script>
 <div id="appShell" style="display:none"><div class="app">
 <header class="top"><div class="brand"><div class="mark"><img src="/daylight-logo.svg" alt=""></div>daylight <span style="font-weight:400;color:#a39b8e">/ life OS</span></div><div class="topright"><span class="date" id="topDate"></span><div class="avatar">A</div></div></header>
 <nav id="nav"></nav><main id="view"></main><div class="foot">A little progress, every day. · Your planner syncs privately across your devices.<br><span id="cloudStatus">Connecting…</span> · <button class="secondary" onclick="signOutPlanner()" style="padding:4px 8px">Sign out</button></div>
@@ -332,6 +489,9 @@ async function startCloudSession(user){
   cloudUser=user;
   document.getElementById('authPanel').style.display='none';
   document.getElementById('appShell').style.display='block';
+  document.getElementById('appShell').classList.remove('motion-enter');
+  void document.getElementById('appShell').offsetWidth;
+  document.getElementById('appShell').classList.add('motion-enter');
   setCloudStatus('Connecting to your private planner…');
   const {data:row,error}=await cloudClient.from('planner_data').select('data,updated_at').eq('user_id',user.id).maybeSingle();
   if(error){setCloudStatus('Cloud connection error · '+error.message);return;}
@@ -352,18 +512,25 @@ async function startCloudSession(user){
   }).subscribe();
   setCloudStatus('All changes synced · '+user.email);
 }
+let authRequestPending=false;
 async function signInOrCreate(mode){
+  if(authRequestPending)return;
   const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
   const msg=document.getElementById('authMessage');
   if(!email||!password){msg.textContent='Enter your email and password.';return;}
   if(password.length<6){msg.textContent='Use a password with at least 6 characters.';return;}
+  authRequestPending=true;
+  const buttons=document.querySelectorAll('.auth-actions button');buttons.forEach(button=>button.disabled=true);
   msg.textContent=mode==='signup'?'Creating your account…':'Signing in…';
-  const result=mode==='signup'?await cloudClient.auth.signUp({email,password}):await cloudClient.auth.signInWithPassword({email,password});
-  if(result.error){msg.textContent=result.error.message;return;}
-  if(mode==='signup'&&!result.data.session){msg.textContent='Account created. Check your email to confirm, then return here and sign in.';return;}
-  if(result.data.user)await startCloudSession(result.data.user);
+  try{
+    const result=mode==='signup'?await cloudClient.auth.signUp({email,password}):await cloudClient.auth.signInWithPassword({email,password});
+    if(result.error){msg.textContent=result.error.message;return;}
+    if(mode==='signup'&&!result.data.session){msg.textContent='Account created. Check your email to confirm, then return here and sign in.';return;}
+    if(result.data.user)await startCloudSession(result.data.user);
+  }catch(error){msg.textContent=error?.message||'Unable to sign in. Please try again.';}
+  finally{authRequestPending=false;buttons.forEach(button=>button.disabled=false);}
 }
-async function signOutPlanner(){await cloudClient.auth.signOut();cloudUser=null;if(cloudChannel)await cloudClient.removeChannel(cloudChannel);document.getElementById('appShell').style.display='none';document.getElementById('authPanel').style.display='grid';setCloudStatus('Signed out');}
+async function signOutPlanner(){await cloudClient.auth.signOut();cloudUser=null;if(cloudChannel)await cloudClient.removeChannel(cloudChannel);document.getElementById('appShell').style.display='none';document.getElementById('appShell').classList.remove('motion-enter');document.getElementById('authPanel').style.display='grid';setCloudStatus('Signed out');}
 async function bootCloudAuth(){
   const {data}=await cloudClient.auth.getSession();
   if(data.session)await startCloudSession(data.session.user);
@@ -400,10 +567,17 @@ function go(t){
   active=t;
   const nextHash='#/'+pageSlug(t);
   if(location.hash!==nextHash)history.pushState({page:t},'',nextHash);
-  nav();render();
+  nav();render();animateView();
 }
-window.addEventListener('hashchange',()=>{const next=pageFromHash();if(next!==active){active=next;nav();render()}});
-window.addEventListener('popstate',()=>{const next=pageFromHash();if(next!==active){active=next;nav();render()}});
+function animateView(){
+  const view=document.getElementById('view');
+  view.classList.remove('motion-enter');
+  void view.offsetWidth;
+  view.classList.add('motion-enter');
+  view.addEventListener('animationend',()=>view.classList.remove('motion-enter'),{once:true});
+}
+window.addEventListener('hashchange',()=>{const next=pageFromHash();if(next!==active){active=next;nav();render();animateView()}});
+window.addEventListener('popstate',()=>{const next=pageFromHash();if(next!==active){active=next;nav();render();animateView()}});
 function dayRecord(date){if(!completionByDate[date]||typeof completionByDate[date]!=='object')completionByDate[date]={tasks:[],habits:[]};if(!Array.isArray(completionByDate[date].tasks))completionByDate[date].tasks=[];if(!Array.isArray(completionByDate[date].habits))completionByDate[date].habits=[];return completionByDate[date]}
 function taskIsDone(task,date=task.dueDate||key){return !!task.id&&dayRecord(date).tasks.includes(task.id)}
 function habitIsDone(habit,date=key){return !!habit.id&&dayRecord(date).habits.includes(habit.id)}
@@ -413,10 +587,10 @@ function newTaskId(){return 'task_'+Date.now().toString(36)+'_'+Math.random().to
 function newHabitId(){return 'habit_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,9)}
 function ensureTaskIds(){let changed=false;tasks.forEach(task=>{if(!task.id){task.id=newTaskId();changed=true}});if(changed)save(store.tasks,tasks)}
 function migrateLegacyCompletions(){let taskChanged=false,habitChanged=false,completionChanged=false;tasks.forEach((task,i)=>{if(!task.id){task.id='task_'+Date.now().toString(36)+'_'+i.toString(36)+'_'+Math.random().toString(36).slice(2,8);taskChanged=true}if(task.done){const date=/^\d{4}-\d{2}-\d{2}$/.test(task.doneOn||'')?task.doneOn:(/^\d{4}-\d{2}-\d{2}$/.test(task.dueDate||'')?task.dueDate:key);const record=dayRecord(date);if(!record.tasks.includes(task.id)){record.tasks.push(task.id);completionChanged=true}task.done=false;taskChanged=true}});habits.forEach((habit,i)=>{if(!habit.id){habit.id='habit_'+i+'_'+String(habit.t||'').toLowerCase().replace(/[^a-z0-9]+/g,'_');habitChanged=true}if(habit.done){const date=/^\d{4}-\d{2}-\d{2}$/.test(habitDay||'')?habitDay:key;const record=dayRecord(date);if(!record.habits.includes(habit.id)){record.habits.push(habit.id);completionChanged=true}habit.done=false;habitChanged=true}});Object.entries(habitHistory||{}).forEach(([date,ids])=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Array.isArray(ids))return;const record=dayRecord(date);ids.forEach(id=>{if(!record.habits.includes(id)){record.habits.push(id);completionChanged=true}})});if(taskChanged)save(store.tasks,tasks);if(habitChanged)save(store.habits,habits);if(completionChanged||taskChanged||habitChanged)save('dl_completion_by_date',completionByDate)}
-function taskRows(arr,kind){return arr.map(x=>{const i=tasks.indexOf(x),done=taskIsDone(x,x.dueDate||key);return `<div class="task ${done?'done':''}"><input type="checkbox" ${done?'checked':''} onchange="${kind}Toggle(${i})"><span>${esc(x.t)}</span><small>${esc(x.cat||'')}</small><button type="button" class="secondary row-action" onclick="editTask(${i})" aria-label="Edit task">Edit</button><button type="button" class="secondary row-action" onclick="deleteTask(${i})" aria-label="Delete task">×</button></div>`}).join('')}
+function taskRows(arr,kind){return arr.map(x=>{const i=tasks.indexOf(x),done=taskIsDone(x,x.dueDate||key);return `<div class="task ${done?'done':''}" data-task-id="${esc(x.id||'')}"><input type="checkbox" ${done?'checked':''} onchange="${kind}Toggle(${i})"><span>${esc(x.t)}</span><small>${esc(x.cat||'')}</small><button type="button" class="secondary row-action" onclick="editTask(${i})" aria-label="Edit task">Edit</button><button type="button" class="secondary row-action" onclick="deleteTask(${i})" aria-label="Delete task">×</button></div>`}).join('')}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function addTask(inputId,cat){let el=document.getElementById(inputId),v=el.value.trim();if(!v)return;tasks.push({id:newTaskId(),t:v,cat,done:false});save(store.tasks,tasks);render()}
-function taskToggle(i){const task=tasks[i];if(!task)return;const date=task.dueDate||key,record=dayRecord(date),index=record.tasks.indexOf(task.id);if(index>=0)record.tasks.splice(index,1);else record.tasks.push(task.id);save('dl_completion_by_date',completionByDate);render()}
+let pendingTaskMotion=null;function taskToggle(i){const task=tasks[i];if(!task)return;const date=task.dueDate||key,record=dayRecord(date),index=record.tasks.indexOf(task.id),completed=index<0;if(index>=0)record.tasks.splice(index,1);else record.tasks.push(task.id);pendingTaskMotion=completed?{id:task.id,done:true}:null;save('dl_completion_by_date',completionByDate);render()}
 function editTask(i){const task=tasks[i];if(!task)return;const next=prompt('Edit task name:',task.t);if(next===null)return;const title=next.trim();if(!title){alert('Task name cannot be empty.');return}task.t=title;save(store.tasks,tasks);render()}
 function deleteTask(i){if(!tasks[i]||!confirm('Delete this task? This cannot be undone.'))return;tasks.splice(i,1);save(store.tasks,tasks);render()}
 function habitToggle(i){const habit=habits[i];if(!habit)return;const record=dayRecord(key),index=record.habits.indexOf(habit.id);if(index>=0){record.habits.splice(index,1);habit.done=false}else{record.habits.push(habit.id);habit.done=true}save(store.habits,habits);save('dl_completion_by_date',completionByDate);render()}
@@ -474,7 +648,7 @@ function todayView(){const p=todayProgress(),doneTasks=p.doneTasks,doneHabits=p.
 function workView(){return `<h2 class="sectiontitle">Work & business</h2><p class="sectiondesc">Keep operations moving without losing sight of the bigger picture.</p><div class="grid">${taskCard('Business task list','Business')}<section class="card"><div class="cardhead"><h3>Business pulse</h3><span class="pill">Manual snapshot</span></div><div class="metric">${tasks.filter(x=>x.cat==='Business'&&!taskIsDone(x,x.dueDate||key)).length}</div><div class="sub">Open business tasks</div><div class="bar"><i style="width:${tasks.filter(x=>x.cat==='Business').length?tasks.filter(x=>x.cat==='Business'&&taskIsDone(x,x.dueDate||key)).length/tasks.filter(x=>x.cat==='Business').length*100:0}%"></i></div><div class="minirow"><span>Completed business tasks</span><b>${tasks.filter(x=>x.cat==='Business'&&taskIsDone(x,x.dueDate||key)).length}</b></div></section><section class="card"><div class="cardhead"><h3>Business priorities</h3></div><div class="listitem"><span>Marketplace orders & dispatch</span><span class="tag">Operations</span></div><div class="listitem"><span>Inventory & sourcing</span><span class="tag">Stock</span></div><div class="listitem"><span>Listings, creatives & ads</span><span class="tag">Growth</span></div><div class="listitem"><span>Settlements, costs & GST</span><span class="tag">Finance</span></div></section><section class="card"><div class="cardhead"><h3>Projects / brands</h3><span class="tiny">Your workspace</span></div>${['ONS FAST FREIGHT','The Ashly','Fornest','Aquanest','Vistora','Aquashine Pro'].map(x=>`<div class="listitem"><span>${x}</span><span class="tag">Project</span></div>`).join('')}</section></div>`}
 let weekOffset=0;
 function getWeekDates(offset=weekOffset){const start=new Date(today);start.setDate(today.getDate()-((today.getDay()+6)%7)+offset*7);start.setHours(12,0,0,0);return Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);return d})}
-function weekTaskCard(task,index,dates){const date=task.dueDate||'',done=taskIsDone(task,date||key);return `<div class="weektask ${done?'done':''}"><div class="weektasktop"><input type="checkbox" ${done?'checked':''} onchange="taskToggle(${index})"><span class="weektaskname">${esc(task.t)}</span><button type="button" class="secondary row-action" onclick="editTask(${index})">Edit</button><button type="button" class="secondary row-action" onclick="deleteTask(${index})">×</button><span class="priority ${task.priority||'normal'}">${task.priority==='high'?'High':task.priority==='low'?'Low':'Normal'}</span></div><div class="weektools"><select aria-label="Move task to day" onchange="weekMoveTask(${index},this.value)"><option value="">${date?'Move to…':'Schedule…'}</option>${dates.map(d=>`<option value="${iso(d)}" ${date===iso(d)?'selected':''}>${d.toLocaleDateString('en',{weekday:'short',day:'numeric'})}</option>`).join('')}<option value="__clear">Unscheduled</option></select><select aria-label="Task priority" onchange="weekSetPriority(${index},this.value)"><option value="normal" ${(!task.priority||task.priority==='normal')?'selected':''}>Normal</option><option value="high" ${task.priority==='high'?'selected':''}>High priority</option><option value="low" ${task.priority==='low'?'selected':''}>Low priority</option></select></div></div>`}
+function weekTaskCard(task,index,dates){const date=task.dueDate||'',done=taskIsDone(task,date||key);return `<div class="weektask ${done?'done':''}" data-task-id="${esc(task.id||'')}"><div class="weektasktop"><input type="checkbox" ${done?'checked':''} onchange="taskToggle(${index})"><span class="weektaskname">${esc(task.t)}</span><button type="button" class="secondary row-action" onclick="editTask(${index})">Edit</button><button type="button" class="secondary row-action" onclick="deleteTask(${index})">×</button><span class="priority ${task.priority||'normal'}">${task.priority==='high'?'High':task.priority==='low'?'Low':'Normal'}</span></div><div class="weektools"><select aria-label="Move task to day" onchange="weekMoveTask(${index},this.value)"><option value="">${date?'Move to…':'Schedule…'}</option>${dates.map(d=>`<option value="${iso(d)}" ${date===iso(d)?'selected':''}>${d.toLocaleDateString('en',{weekday:'short',day:'numeric'})}</option>`).join('')}<option value="__clear">Unscheduled</option></select><select aria-label="Task priority" onchange="weekSetPriority(${index},this.value)"><option value="normal" ${(!task.priority||task.priority==='normal')?'selected':''}>Normal</option><option value="high" ${task.priority==='high'?'selected':''}>High priority</option><option value="low" ${task.priority==='low'?'selected':''}>Low priority</option></select></div></div>`}
 function weekMoveTask(index,date){if(!tasks[index])return;tasks[index].dueDate=date==='__clear'?'':date;save(store.tasks,tasks);render()}
 function weekSetPriority(index,priority){if(!tasks[index])return;tasks[index].priority=priority;save(store.tasks,tasks);render()}
 function addWeekTask(date,inputId,categoryId,priorityId){const input=document.getElementById(inputId),value=input.value.trim();if(!value)return;const category=document.getElementById(categoryId).value,priority=document.getElementById(priorityId).value;tasks.push({id:newTaskId(),t:value,cat:category,done:false,dueDate:date,priority});save(store.tasks,tasks);render()}
@@ -596,7 +770,7 @@ function showSubscriptionReminders(){const due=subscriptions.filter(x=>x.status=
 
 function rulesView(){return `<h2 class="sectiontitle">My rules</h2><p class="sectiondesc">A few reminders to keep your days intentional.</p><div class="grid"><section class="card"><div class="quote">“Consistency over intensity.”</div><div class="listitem">Protect your peace and attention.</div><div class="listitem">Track the money, not just the sales.</div><div class="listitem">Finish the important thing first.</div><div class="listitem">Make time for health and people.</div><div class="listitem">Review, learn, improve, repeat.</div></section><section class="card"><div class="cardhead"><h3>Add your own rule</h3></div><div class="addrow"><input id="ruleNew" placeholder="A rule to live by…"><button class="add" onclick="addRule()">+</button></div><div id="customRules"></div></section></div>`}
 let rules=load('dl_rules',[]);function addRule(){let e=document.getElementById('ruleNew'),v=e.value.trim();if(!v)return;rules.push(v);save('dl_rules',rules);render()}
-function render(){refreshDayContext();let map={'Today':todayView,'Week':weekView,'Work':workView,'Calendar':calendarView,'Groceries':groceriesView,'Self-care':selfcareView,'Fitness':fitnessView,'Notebook':notebookView,'Notes':notesView,'Money':moneyView,'Rules':rulesView};document.getElementById('view').innerHTML=map[active]();if(active==='Money'){const saveButton=document.getElementById('moneySaveButton');if(saveButton)saveButton.addEventListener('click',addMoney)}if(active==='Notebook'){document.getElementById('notes').addEventListener('input',e=>{notes=e.target.value;save(store.notes,notes);document.getElementById('noteStatus').textContent='Saved just now'})}if(active==='Notes'){const title=document.getElementById('ideaTitle'),content=document.getElementById('ideaContent');title?.addEventListener('input',e=>updateIdeaNote('title',e.target.value));content?.addEventListener('input',e=>updateIdeaNote('content',e.target.value))}if(active==='Rules')document.getElementById('customRules').innerHTML=rules.map(x=>`<div class="listitem">${esc(x)}</div>`).join('');if(active==='Money')showSubscriptionReminders()}
+function render(){refreshDayContext();let map={'Today':todayView,'Week':weekView,'Work':workView,'Calendar':calendarView,'Groceries':groceriesView,'Self-care':selfcareView,'Fitness':fitnessView,'Notebook':notebookView,'Notes':notesView,'Money':moneyView,'Rules':rulesView};document.getElementById('view').innerHTML=map[active]();if(pendingTaskMotion){const target=[...document.querySelectorAll('#view [data-task-id]')].find(el=>el.dataset.taskId===pendingTaskMotion.id);if(target)target.classList.add(active==='Week'?'weektask-complete-pop':'task-complete-pop');pendingTaskMotion=null}if(active==='Money'){const saveButton=document.getElementById('moneySaveButton');if(saveButton)saveButton.addEventListener('click',addMoney)}if(active==='Notebook'){document.getElementById('notes').addEventListener('input',e=>{notes=e.target.value;save(store.notes,notes);document.getElementById('noteStatus').textContent='Saved just now'})}if(active==='Notes'){const title=document.getElementById('ideaTitle'),content=document.getElementById('ideaContent');title?.addEventListener('input',e=>updateIdeaNote('title',e.target.value));content?.addEventListener('input',e=>updateIdeaNote('content',e.target.value))}if(active==='Rules')document.getElementById('customRules').innerHTML=rules.map(x=>`<div class="listitem">${esc(x)}</div>`).join('');if(active==='Money')showSubscriptionReminders()}
 // Day rollover is scheduled for the next midnight in Asia/Kolkata below.
 let dayRolloverTimer=null;
 function scheduleDayRollover(){clearTimeout(dayRolloverTimer);const delay=window.DaylightDailyProgress.msUntilNextIndiaMidnight(new Date());dayRolloverTimer=setTimeout(()=>{const previous=key;refreshDayContext();if(key!==previous||lastDay!==key||habitDay!==key)render();scheduleDayRollover()},delay+50)}

@@ -151,6 +151,22 @@
   @keyframes dl-touch-shy{0%,100%{transform:scale(1)}25%{transform:translateX(-3px) rotate(-5deg) scale(.96)}55%{transform:translateX(2px) rotate(4deg) scale(1.03)}}
   @keyframes dl-touch-happy{0%,100%{transform:scale(1)}35%{transform:translateY(-7px) scale(1.08)}65%{transform:translateY(1px) scale(.98)}}
   @keyframes dl-touch-annoyed{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-3px) rotate(-3deg)}40%,80%{transform:translateX(3px) rotate(3deg)}}
+
+  /* Calm chat motion: quick entrance, gentle message arrival, clear button feedback. */
+  #dl-chat-launcher{transition:filter .2s ease,transform .2s cubic-bezier(.2,.75,.25,1)}
+  #dl-chat-launcher:hover{transform:translateY(-2px);filter:drop-shadow(0 10px 19px #0004)}
+  #dl-chat-launcher:active{transform:scale(.96)}
+  #dl-chat-panel.open{animation:dl-chat-panel-in .24s cubic-bezier(.2,.75,.25,1) both;transform-origin:bottom right}
+  @keyframes dl-chat-panel-in{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .dl-chat-row{animation:dl-chat-message-in .2s cubic-bezier(.2,.75,.25,1) both}
+  @keyframes dl-chat-message-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+  #dl-chat-panel button{transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .14s ease}
+  #dl-chat-panel button:active{transform:scale(.97)}
+  #dl-chat-panel button:focus-visible{outline:2px solid #c49a7d;outline-offset:2px}
+  @media(prefers-reduced-motion:reduce){
+    #dl-chat-launcher,#dl-chat-panel.open,.dl-chat-row,#dl-chat-panel button{animation:none!important;transition:none!important}
+    #dl-chat-launcher:hover,#dl-chat-launcher:active,#dl-chat-panel button:active{transform:none!important}
+  }
   `;
   const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
 
