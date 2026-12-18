@@ -15,6 +15,31 @@ nav button{transition:background .22s ease,color .22s ease,transform .22s ease}n
 #view .card,#view .hero{animation:none}
 .task input{transition:transform .18s ease}.task input:checked{transform:scale(1.08)}.row-action{padding:4px 7px!important;font-size:10px!important;flex:none}.task{flex-wrap:wrap;transition:background .2s ease,border-color .2s ease}.task span{min-width:65px}.task:focus-within{background:#faf7f0}.task-complete-pop{animation:taskCompletePop .34s ease-out}.weektask{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.weektask:focus-within{border-color:#c49a7d}.weektask-complete-pop{animation:taskCompletePop .34s ease-out}@keyframes taskCompletePop{0%{transform:scale(1);background:#fffefa}45%{transform:scale(1.012);background:#edf2e9}100%{transform:scale(1);background:#fffefa}}@media(hover:hover){.weektask:hover{transform:translateY(-2px);box-shadow:0 9px 22px #4c433214}.task:hover{background:#faf8f3}}
 @keyframes pageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+
+/* Dashboard polish: quiet depth, responsive motion, and clear interaction feedback */
+#view .card{position:relative;transition:transform .24s cubic-bezier(.2,.7,.2,1),box-shadow .24s ease,border-color .24s ease}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  #view .card:hover{transform:translateY(-2px);box-shadow:0 13px 32px #4c433214;border-color:#dfd5c8}
+  #view .hero:hover{box-shadow:0 14px 36px #4c433214}
+}
+#view .hero{position:relative;overflow:hidden;transition:box-shadow .25s ease}
+#view .hero:after{content:"";position:absolute;right:-65px;top:-100px;width:270px;height:270px;border-radius:50%;background:radial-gradient(circle,#d9d4e855 0, #d7a78d22 42%,transparent 70%);pointer-events:none}
+#view .hero>*{position:relative;z-index:1}
+#view .brief-card{position:relative;overflow:hidden;transition:box-shadow .25s ease,transform .25s ease}
+#view .brief-card:after{content:"";position:absolute;width:180px;height:180px;right:-75px;bottom:-105px;border-radius:50%;background:radial-gradient(circle,#cbd8c477,transparent 70%);pointer-events:none}
+#view .focus-item{transition:transform .2s ease,background .2s ease,border-color .2s ease}
+@media(hover:hover){#view .focus-item:hover{transform:translateX(3px);background:#fbf8f2;border-color:#e2d7c8}}
+#view .metric{transition:color .2s ease}
+#view .bar i{transform-origin:left center;transition:width .55s cubic-bezier(.2,.7,.2,1)}
+#view .ring{transition:background .55s ease}
+#view .primary,#view .secondary,#view .add,#view .weeknav button{transition:transform .18s ease,box-shadow .2s ease,background .2s ease}
+#view .primary:active,#view .secondary:active,#view .add:active{transform:scale(.97)}
+#view.motion-enter>.card,#view.motion-enter>.hero,#view.motion-enter>.today-stack>* ,#view.motion-enter>.grid>*{animation:cardIn .34s both}
+#view.motion-enter>.today-stack>*:nth-child(2),#view.motion-enter>.grid>*:nth-child(2){animation-delay:35ms}
+#view.motion-enter>.today-stack>*:nth-child(3),#view.motion-enter>.grid>*:nth-child(3){animation-delay:70ms}
+#view.motion-enter>.today-stack>*:nth-child(4),#view.motion-enter>.grid>*:nth-child(4){animation-delay:105ms}
+@media(prefers-reduced-motion:reduce){#view .card,#view .hero,#view .brief-card,#view .focus-item,#view .bar i,#view .ring{transition:none!important}#view.motion-enter>*{animation:none!important}}
+
 @keyframes cardIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 .weekplanner-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.weeknav{display:flex;gap:7px;align-items:center}.weekboard{display:grid;grid-template-columns:repeat(7,minmax(145px,1fr));gap:9px;overflow-x:auto;padding:2px 1px 10px;scroll-snap-type:x proximity}.weekcol{background:#f2efe8;border:1px solid var(--line);border-radius:14px;padding:10px;min-height:210px;scroll-snap-align:start}.weekcol.todaycol{border-color:#c49a7d;background:#f4eee7}.weekcolhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.weekcolhead b{font-size:12px}.weekcolhead small{display:block;color:var(--muted);font-size:10px}.weektask{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px;margin:7px 0;box-shadow:var(--shadow)}.weektasktop{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:7px}.weektasktop input{grid-column:1;grid-row:1;margin:2px 0 0;accent-color:#a9866e}.weektaskname{grid-column:2;grid-row:1;min-width:0;font-size:11px;overflow-wrap:anywhere;word-break:normal;line-height:1.4}.weektasktop .row-action,.weektasktop .priority{grid-row:2;justify-self:start}.weektasktop .row-action:first-of-type{grid-column:1}.weektasktop .row-action:nth-of-type(2){grid-column:2}.weektasktop .priority{grid-column:1/-1;grid-row:3}.weektask.done .weektaskname{text-decoration:line-through;color:#aaa}.priority{font-size:9px;border-radius:20px;padding:2px 6px;background:#eee9e0;color:#746b60}.priority.high{background:#f1dfd8;color:#8d594a}.priority.low{background:#e5ecdf;color:#62745d}.weektask select{width:100%;margin-top:7px;border:1px solid var(--line);border-radius:7px;background:#fffefa;padding:5px;font-size:10px;color:#777}.weekadd{display:flex;gap:5px;margin-top:9px}.weekadd input{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px;font-size:10px;background:#fffefa}.weekadd button{border:0;border-radius:8px;background:#292923;color:white;padding:0 10px}.weekinbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}.weekinbox .weektask{margin:0}.weektools{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.weektools select{border:1px solid var(--line);border-radius:8px;background:#fffefa;padding:6px;font-size:10px;max-width:100%}.weekstats{display:flex;gap:18px;flex-wrap:wrap}.weekstats strong{font:500 22px Georgia,serif;display:block}.weekstats span{font-size:10px;color:var(--muted)}
