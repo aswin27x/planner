@@ -231,10 +231,26 @@ input,textarea{font-size:16px!important}select{font-size:max(16px,1em)!important
  .money-manage-sub{min-width:0;flex-wrap:wrap}
  .money-manage-sub>span{min-width:90px;overflow-wrap:anywhere}
 }
+
+/* Daylight motion system — quiet, lightweight, and palette-aware */
+:root{--motion-fast:140ms;--motion-base:220ms;--motion-slow:320ms;--motion-ease:cubic-bezier(.2,.75,.25,1)}
+button,.field,.addrow input,.weekadd input,.calday{transition:background-color var(--motion-base) var(--motion-ease),color var(--motion-base) var(--motion-ease),border-color var(--motion-base) var(--motion-ease),box-shadow var(--motion-base) var(--motion-ease),transform var(--motion-fast) var(--motion-ease)}
+button:focus-visible,.field:focus-visible,.addrow input:focus-visible{outline:2px solid #c49a7d;outline-offset:2px}
+.primary:hover,.add:hover{background:#48443d;box-shadow:0 4px 12px #29292318}
+.secondary:hover{background:#f4eee7;border-color:#d8c8b8;color:var(--ink)}
+.primary:active,.secondary:active,.add:active,nav button:active{transform:scale(.975)}
+.field:focus,.addrow input:focus,.weekadd input:focus{box-shadow:0 0 0 3px #d7a78d2b}
+#view.motion-enter{animation:daylightViewEnter var(--motion-slow) var(--motion-ease) both}
+@keyframes daylightViewEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.auth-card{animation:daylightAuthEnter 420ms var(--motion-ease) both}
+@keyframes daylightAuthEnter{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+#appShell.motion-enter .app{animation:daylightAppEnter 360ms var(--motion-ease) both}
+@keyframes daylightAppEnter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.task input:checked{accent-color:#a9866e}
 </style></head>
 <body>
 <section id="authPanel" style="display:none;min-height:100vh;place-items:center;padding:22px;background:var(--bg)">
-  <div class="card" style="width:min(420px,100%);padding:26px">
+  <div class="card auth-card" style="width:min(420px,100%);padding:26px">
     <div class="brand" style="margin-bottom:8px"><div class="mark"><img src="/daylight-logo.svg" alt=""></div>daylight <span style="font-weight:400;color:#a39b8e">/ life OS</span></div>
     <h2 class="sectiontitle">Your space, everywhere.</h2><p class="sectiondesc">Sign in to sync your planner privately across your devices.</p>
     <label class="tiny" for="authEmail">Email</label><input id="authEmail" class="field" type="email" autocomplete="email" placeholder="you@example.com" style="margin:6px 0 12px">
@@ -332,6 +348,9 @@ async function startCloudSession(user){
   cloudUser=user;
   document.getElementById('authPanel').style.display='none';
   document.getElementById('appShell').style.display='block';
+  document.getElementById('appShell').classList.remove('motion-enter');
+  void document.getElementById('appShell').offsetWidth;
+  document.getElementById('appShell').classList.add('motion-enter');
   setCloudStatus('Connecting to your private planner…');
   const {data:row,error}=await cloudClient.from('planner_data').select('data,updated_at').eq('user_id',user.id).maybeSingle();
   if(error){setCloudStatus('Cloud connection error · '+error.message);return;}
@@ -363,7 +382,7 @@ async function signInOrCreate(mode){
   if(mode==='signup'&&!result.data.session){msg.textContent='Account created. Check your email to confirm, then return here and sign in.';return;}
   if(result.data.user)await startCloudSession(result.data.user);
 }
-async function signOutPlanner(){await cloudClient.auth.signOut();cloudUser=null;if(cloudChannel)await cloudClient.removeChannel(cloudChannel);document.getElementById('appShell').style.display='none';document.getElementById('authPanel').style.display='grid';setCloudStatus('Signed out');}
+async function signOutPlanner(){await cloudClient.auth.signOut();cloudUser=null;if(cloudChannel)await cloudClient.removeChannel(cloudChannel);document.getElementById('appShell').style.display='none';document.getElementById('appShell').classList.remove('motion-enter');document.getElementById('authPanel').style.display='grid';setCloudStatus('Signed out');}
 async function bootCloudAuth(){
   const {data}=await cloudClient.auth.getSession();
   if(data.session)await startCloudSession(data.session.user);
@@ -400,10 +419,17 @@ function go(t){
   active=t;
   const nextHash='#/'+pageSlug(t);
   if(location.hash!==nextHash)history.pushState({page:t},'',nextHash);
-  nav();render();
+  nav();render();animateView();
 }
-window.addEventListener('hashchange',()=>{const next=pageFromHash();if(next!==active){active=next;nav();render()}});
-window.addEventListener('popstate',()=>{const next=pageFromHash();if(next!==active){active=next;nav();render()}});
+function animateView(){
+  const view=document.getElementById('view');
+  view.classList.remove('motion-enter');
+  void view.offsetWidth;
+  view.classList.add('motion-enter');
+  view.addEventListener('animationend',()=>view.classList.remove('motion-enter'),{once:true});
+}
+window.addEventListener('hashchange',()=>{const next=pageFromHash();if(next!==active){active=next;nav();render();animateView()}});
+window.addEventListener('popstate',()=>{const next=pageFromHash();if(next!==active){active=next;nav();render();animateView()}});
 function dayRecord(date){if(!completionByDate[date]||typeof completionByDate[date]!=='object')completionByDate[date]={tasks:[],habits:[]};if(!Array.isArray(completionByDate[date].tasks))completionByDate[date].tasks=[];if(!Array.isArray(completionByDate[date].habits))completionByDate[date].habits=[];return completionByDate[date]}
 function taskIsDone(task,date=task.dueDate||key){return !!task.id&&dayRecord(date).tasks.includes(task.id)}
 function habitIsDone(habit,date=key){return !!habit.id&&dayRecord(date).habits.includes(habit.id)}
