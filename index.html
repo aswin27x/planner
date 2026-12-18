@@ -249,15 +249,54 @@ button:focus-visible,.field:focus-visible,.addrow input:focus-visible{outline:2p
 .task input:checked{accent-color:#a9866e}
 </style></head>
 <body>
-<section id="authPanel" style="display:none;min-height:100vh;place-items:center;padding:22px;background:var(--bg)">
-  <div class="card auth-card" style="width:min(420px,100%);padding:26px">
-    <div class="brand" style="margin-bottom:8px"><div class="mark"><img src="/daylight-logo.svg" alt=""></div>daylight <span style="font-weight:400;color:#a39b8e">/ life OS</span></div>
-    <h2 class="sectiontitle">Your space, everywhere.</h2><p class="sectiondesc">Sign in to sync your planner privately across your devices.</p>
-    <label class="tiny" for="authEmail">Email</label><input id="authEmail" class="field" type="email" autocomplete="email" placeholder="you@example.com" style="margin:6px 0 12px">
-    <label class="tiny" for="authPassword">Password</label><input id="authPassword" class="field" type="password" autocomplete="current-password" placeholder="At least 6 characters" style="margin:6px 0 14px">
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" onclick="signInOrCreate('signin')">Sign in</button><button class="secondary" onclick="signInOrCreate('signup')">Create account</button></div>
-    <p id="authMessage" class="sub" style="margin-top:14px;min-height:18px"></p>
-    <p class="tiny">Your planner data is private to your account. Use the same login on each device.</p>
+<style>
+#authPanel.auth-layout{display:none;min-height:100vh;grid-template-columns:minmax(0,1.08fr) minmax(360px,.92fr);align-items:stretch;gap:clamp(24px,5vw,72px);padding:clamp(20px,5vw,64px);background:var(--bg)}
+.auth-showcase{position:relative;min-height:560px;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;border:1px solid #e8e1d6;border-radius:28px;background:radial-gradient(ellipse at 50% 43%,#e7e2d8 0%,#f0ede6 43%,#f6f3ed 78%);padding:34px;text-align:center}
+.auth-showcase:before,.auth-showcase:after{content:"";position:absolute;border:1px solid #cdbda955;border-radius:50%;width:390px;height:390px;pointer-events:none;animation:authOrbit 24s linear infinite}
+.auth-showcase:after{width:500px;height:500px;animation-direction:reverse;opacity:.5}
+@keyframes authOrbit{to{transform:rotate(360deg)}}
+.auth-ai-character{--orb-size:clamp(130px,18vw,205px);width:var(--orb-size);height:var(--orb-size);margin:0 auto 34px;position:relative;z-index:1;filter:drop-shadow(0 18px 25px #29292322)}
+.auth-ai-character .dl-orb{width:100%;height:100%;animation:authOrbFloat 4.2s ease-in-out infinite}
+@keyframes authOrbFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-9px) scale(1.025)}}
+.auth-showcase h1{position:relative;z-index:1;max-width:520px;font:500 clamp(32px,4vw,50px)/1.08 Georgia,serif;letter-spacing:-.045em;margin:0 0 14px;color:var(--ink)}
+.auth-showcase p{position:relative;z-index:1;max-width:390px;color:#77736a;font-size:14px;line-height:1.7;margin:0}
+.auth-ai-caption{position:relative;z-index:1;margin-top:26px;border:1px solid #ded6c9;background:#fffefa99;border-radius:30px;padding:8px 14px;color:#786c5e;font-size:11px;letter-spacing:.03em}
+.auth-form-wrap{display:grid;place-items:center;min-width:0}
+.auth-card{width:min(440px,100%);padding:clamp(24px,3vw,38px);border-radius:24px;background:var(--paper);box-shadow:0 18px 55px #4c43320d}
+.auth-card .brand{margin-bottom:32px}
+.auth-card .sectiontitle{font-size:32px;margin:0 0 8px}
+.auth-card .sectiondesc{font-size:13px;line-height:1.6;margin-bottom:28px}
+.auth-card label{display:block;color:#77736a;font-size:11px;font-weight:650;letter-spacing:.03em}
+.auth-card .field{margin:7px 0 17px!important;padding:13px 14px;border-radius:11px;font-size:13px!important;transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+.auth-card .field:focus{border-color:#b99a80;background:#fff;box-shadow:0 0 0 4px #d7a78d30}
+.auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:5px}
+.auth-actions button{min-height:44px;border-radius:11px;transition:transform .18s ease,box-shadow .2s ease,background .2s ease}
+.auth-actions .primary:hover{box-shadow:0 7px 16px #29292324;transform:translateY(-1px)}
+.auth-card .tiny{line-height:1.65}
+.auth-privacy{display:flex;gap:8px;align-items:flex-start;margin-top:25px;padding-top:17px;border-top:1px solid var(--line);color:#85847b;font-size:10px;line-height:1.6}
+.auth-privacy span{color:#9a806a;font-size:14px}
+@media(max-width:760px){#authPanel.auth-layout{grid-template-columns:1fr;gap:16px;padding:14px;align-content:start}.auth-showcase{min-height:260px;padding:20px 16px;border-radius:20px}.auth-showcase:before{width:220px;height:220px}.auth-showcase:after{width:280px;height:280px}.auth-ai-character{--orb-size:92px;margin-bottom:12px}.auth-showcase h1{font-size:27px;margin-bottom:7px}.auth-showcase p{font-size:11px;max-width:300px}.auth-ai-caption{margin-top:11px;font-size:10px;padding:6px 11px}.auth-form-wrap{padding-bottom:12px}.auth-card{padding:23px;border-radius:20px}.auth-card .brand{margin-bottom:20px}.auth-card .sectiontitle{font-size:27px}.auth-card .sectiondesc{margin-bottom:20px}}
+@media(prefers-reduced-motion:reduce){.auth-showcase:before,.auth-showcase:after,.auth-ai-character .dl-orb{animation:none!important}}
+</style>
+<section id="authPanel" class="auth-layout">
+  <div class="auth-showcase">
+    <div class="auth-ai-character" aria-label="Daylight animated assistant">
+      <span class="dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-mouth"></span><span class="dl-orb-listener"></span></span>
+    </div>
+    <h1>A calmer space to make progress.</h1>
+    <p>Your thoughtful little companion for planning, reflecting and keeping life in balance.</p>
+    <div class="auth-ai-caption">Meet your Daylight companion</div>
+  </div>
+  <div class="auth-form-wrap">
+    <div class="card auth-card">
+      <div class="brand"><div class="mark"><img src="/daylight-logo.svg" alt=""></div>daylight <span style="font-weight:400;color:#a39b8e">/ life OS</span></div>
+      <h2 class="sectiontitle">Welcome back.</h2><p class="sectiondesc">Sign in to continue your day, wherever you are.</p>
+      <label for="authEmail">Email address</label><input id="authEmail" class="field" type="email" autocomplete="email" placeholder="you@example.com">
+      <label for="authPassword">Password</label><input id="authPassword" class="field" type="password" autocomplete="current-password" placeholder="Enter your password">
+      <div class="auth-actions"><button class="primary" onclick="signInOrCreate('signin')">Sign in</button><button class="secondary" onclick="signInOrCreate('signup')">Create account</button></div>
+      <p id="authMessage" class="sub" style="margin-top:14px;min-height:18px"></p>
+      <div class="auth-privacy"><span>✧</span><div>Your planner data stays private to your account. Use the same login on each device to keep everything in sync.</div></div>
+    </div>
   </div>
 </section>
 <div id="appShell" style="display:none"><div class="app">
