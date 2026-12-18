@@ -299,6 +299,45 @@ button:focus-visible,.field:focus-visible,.addrow input:focus-visible{outline:2p
     </div>
   </div>
 </section>
+<style>
+/* Livelier Daylight welcome experience */
+#authPanel.auth-layout{position:relative;isolation:isolate;grid-template-columns:minmax(0,1.12fr) minmax(380px,.88fr);gap:clamp(22px,4vw,58px);padding:clamp(18px,3.5vw,52px);background:radial-gradient(ellipse at 12% 12%,#e8d8c9 0,transparent 35%),radial-gradient(ellipse at 88% 88%,#d9d4e6 0,transparent 32%),var(--bg)}
+#authPanel.auth-layout:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(125deg,#ffffff55,transparent 42%,#d8c9b522);pointer-events:none}
+.auth-showcase{min-height:600px;border:1px solid #d9cbb9;background:radial-gradient(ellipse at 50% 38%,#fffaf0 0%,#eee5d9 45%,#e7e0d6 100%);box-shadow:inset 0 1px 0 #fff,0 24px 70px #4b3c2810}
+.auth-showcase:before,.auth-showcase:after{border-color:#b99a8050;box-shadow:0 0 45px #c5a88a14,inset 0 0 35px #c5a88a10}
+.auth-showcase:after{border-style:dashed;opacity:.45}
+.auth-ai-character{--orb-size:clamp(170px,21vw,250px);margin-bottom:40px;filter:drop-shadow(0 22px 28px #51412b30)}
+.auth-ai-character:before,.auth-ai-character:after{content:"";position:absolute;inset:-19%;border:1px solid #b99a8066;border-radius:50%;pointer-events:none;animation:authHalo 7s ease-in-out infinite}
+.auth-ai-character:after{inset:-30%;border-color:#a99bbd66;border-style:dashed;animation:authHalo 10s ease-in-out infinite reverse}
+@keyframes authHalo{0%,100%{transform:scale(.96) rotate(0);opacity:.35}50%{transform:scale(1.04) rotate(9deg);opacity:.85}}
+.auth-ai-character .dl-orb{animation:authOrbFloat 3.6s ease-in-out infinite,authOrbGlow 4s ease-in-out infinite}
+@keyframes authOrbGlow{0%,100%{filter:brightness(1);box-shadow:0 8px 26px #29292322}50%{filter:brightness(1.13);box-shadow:0 12px 42px #b99a8045}}
+.auth-showcase h1{font-size:clamp(36px,4.5vw,56px);max-width:560px;line-height:1.03}
+.auth-showcase p{font-size:15px;max-width:430px;color:#6f685f}
+.auth-ai-caption{background:#fffaf0d9;border-color:#cdbba7;color:#78604c;box-shadow:0 5px 18px #4b3c2810}
+.auth-card{border:1px solid #e7dfd4;box-shadow:0 24px 70px #51412b12,0 2px 8px #51412b08}
+.auth-card .brand{margin-bottom:38px}
+.auth-card .sectiontitle{font-size:36px;letter-spacing:-.04em}
+.auth-card .sectiondesc{font-size:14px;color:#7e786e}
+.auth-card .field{background:#fffdfa;border:1px solid #e5ddd1}
+.auth-actions .primary{box-shadow:0 5px 14px #29292318}
+.auth-actions .secondary{background:#f4efe7}
+.auth-privacy{color:#777168}
+.auth-ai-character .dl-orb{border-color:#a58b72!important;box-shadow:0 8px 26px #29292322,inset 0 1px 3px #ffffff28!important}
+.auth-ai-character .dl-orb-eyes{top:46%!important}
+.auth-ai-character .dl-orb-mouth{opacity:1!important;top:64%!important;width:18%!important;height:10px!important;border:0!important;border-bottom:3px solid #f7f7f5!important;border-radius:0 0 50% 50%!important}
+.auth-ai-character .dl-eye{animation:dl-blob-blink 4.8s infinite}
+.auth-ai-character .dl-orb-listener{border-color:#c5a98c!important}
+.auth-ai-character.auth-attentive .dl-orb-eyes{transform:translate(-50%,-50%) scale(1.13)!important}
+.auth-ai-character.auth-attentive .dl-orb-mouth{width:22%!important}
+.auth-ai-character.auth-welcome .dl-orb{animation:authOrbFloat 1.8s ease-in-out infinite,authOrbGlow 2s ease-in-out infinite}
+.auth-ai-character.auth-welcome .dl-orb-eyes{transform:translate(-50%,-50%) scale(1.16)!important}
+@media(max-width:760px){#authPanel.auth-layout{gap:12px;padding:12px;background:radial-gradient(ellipse at 10% 0%,#e8d8c9 0,transparent 45%),var(--bg)}.auth-showcase{min-height:300px;padding:22px 15px}.auth-ai-character{--orb-size:112px;margin-bottom:17px}.auth-showcase h1{font-size:29px}.auth-showcase p{font-size:12px}.auth-card .brand{margin-bottom:22px}.auth-card .sectiontitle{font-size:29px}}
+@media(prefers-reduced-motion:reduce){.auth-ai-character:before,.auth-ai-character:after,.auth-ai-character .dl-orb{animation:none!important}}
+</style>
+<script>
+(()=>{const character=document.querySelector('.auth-ai-character');if(!character)return;const email=document.getElementById('authEmail'),password=document.getElementById('authPassword');[email,password].forEach(field=>{field?.addEventListener('focus',()=>{character.classList.add('auth-attentive');character.classList.remove('auth-welcome')});field?.addEventListener('blur',()=>character.classList.remove('auth-attentive'))});document.querySelectorAll('.auth-actions button').forEach(button=>button.addEventListener('click',()=>{character.classList.add('auth-welcome');setTimeout(()=>character.classList.remove('auth-welcome'),1500)}));})();
+</script>
 <div id="appShell" style="display:none"><div class="app">
 <header class="top"><div class="brand"><div class="mark"><img src="/daylight-logo.svg" alt=""></div>daylight <span style="font-weight:400;color:#a39b8e">/ life OS</span></div><div class="topright"><span class="date" id="topDate"></span><div class="avatar">A</div></div></header>
 <nav id="nav"></nav><main id="view"></main><div class="foot">A little progress, every day. · Your planner syncs privately across your devices.<br><span id="cloudStatus">Connecting…</span> · <button class="secondary" onclick="signOutPlanner()" style="padding:4px 8px">Sign out</button></div>
