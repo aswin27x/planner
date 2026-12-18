@@ -280,7 +280,11 @@ button:focus-visible,.field:focus-visible,.addrow input:focus-visible{outline:2p
 </style>
 <section id="authPanel" class="auth-layout">
   <div class="auth-showcase">
-    <div class="auth-ai-character" aria-label="Daylight animated assistant">
+    <div class="auth-ai-character auth-orbit-core" aria-label="Daylight animated assistant">
+      <span class="auth-orbit auth-orbit-one" aria-hidden="true"><i></i><b></b></span>
+      <span class="auth-orbit auth-orbit-two" aria-hidden="true"><i></i><b></b></span>
+      <span class="auth-orbit auth-orbit-three" aria-hidden="true"><i></i></span>
+      <span class="auth-orbit-dot auth-dot-a" aria-hidden="true"></span><span class="auth-orbit-dot auth-dot-b" aria-hidden="true"></span><span class="auth-orbit-dot auth-dot-c" aria-hidden="true"></span>
       <span class="dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-mouth"></span><span class="dl-orb-listener"></span></span>
     </div>
     <h1>A calmer space to make progress.</h1>
@@ -300,6 +304,32 @@ button:focus-visible,.field:focus-visible,.addrow input:focus-visible{outline:2p
   </div>
 </section>
 <style>
+/* Jarvis-inspired orbital assistant: warm holographic rings and moving particles */
+.auth-orbit-core{isolation:isolate;display:grid;place-items:center}
+.auth-orbit-core:before{content:"";position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle,#cbb69a42 0, #b8abc52b 48%,transparent 72%);filter:blur(13px);animation:authCorePulse 3.8s ease-in-out infinite}
+@keyframes authCorePulse{0%,100%{transform:scale(.88);opacity:.45}50%{transform:scale(1.12);opacity:.9}}
+.auth-orbit-core .dl-orb{position:relative;z-index:3;width:66%;height:66%;animation:authOrbFloat 3.6s ease-in-out infinite,authOrbGlow 4s ease-in-out infinite}
+.auth-orbit{position:absolute;left:50%;top:50%;width:132%;height:54%;border:1px solid #9e826b99;border-radius:50%;transform-style:preserve-3d;pointer-events:none;z-index:2}
+.auth-orbit-one{transform:translate(-50%,-50%) rotate(-28deg) rotateX(63deg);animation:authRingSpin 8s linear infinite}
+.auth-orbit-two{width:145%;height:68%;border-color:#9c91b6a8;transform:translate(-50%,-50%) rotate(58deg) rotateX(66deg);animation:authRingSpin 11s linear infinite reverse}
+.auth-orbit-three{width:118%;height:118%;border:1px dashed #b39b7c99;transform:translate(-50%,-50%) rotateX(68deg) rotate(20deg);animation:authRingSpin 18s linear infinite}
+.auth-orbit i,.auth-orbit b{position:absolute;display:block;width:10px;height:10px;border-radius:50%;top:50%;left:-5px;margin-top:-5px;background:#a88768;box-shadow:0 0 10px #a88768aa,0 0 22px #a8876866}
+.auth-orbit b{left:auto;right:-5px;width:7px;height:7px;background:#a69abb;box-shadow:0 0 12px #a69abb}
+.auth-orbit-two i{width:8px;height:8px;background:#a69abb;box-shadow:0 0 13px #a69abb}
+.auth-orbit-two b{width:5px;height:5px;background:#a7ad98}
+.auth-orbit-three i{width:6px;height:6px;background:#a7ad98;box-shadow:0 0 12px #a7ad98}
+@keyframes authRingSpin{from{rotate:0deg}to{rotate:360deg}}
+.auth-orbit-dot{position:absolute;z-index:4;width:5px;height:5px;border-radius:50%;background:#b18d6e;box-shadow:0 0 12px #b18d6e;pointer-events:none}
+.auth-dot-a{top:8%;left:50%;animation:authDotFloat 3s ease-in-out infinite}
+.auth-dot-b{right:5%;top:48%;background:#a69abb;box-shadow:0 0 12px #a69abb;animation:authDotFloat 3.7s ease-in-out infinite reverse}
+.auth-dot-c{left:15%;bottom:14%;background:#a7ad98;box-shadow:0 0 12px #a7ad98;animation:authDotFloat 4.2s ease-in-out infinite}
+@keyframes authDotFloat{0%,100%{transform:translate3d(0,0,0) scale(.8);opacity:.5}50%{transform:translate3d(5px,-10px,0) scale(1.35);opacity:1}}
+.auth-ai-character.auth-attentive .auth-orbit-one{animation-duration:3.2s}
+.auth-ai-character.auth-attentive .auth-orbit-two{animation-duration:4.4s}
+.auth-ai-character.auth-welcome .auth-orbit{animation-duration:2.2s}
+.auth-ai-character.auth-welcome .auth-orbit-dot{animation-duration:1.2s}
+@media(max-width:760px){.auth-orbit-core .dl-orb{width:64%;height:64%}.auth-orbit{width:135%;height:56%}.auth-orbit-two{width:145%;height:70%}}
+@media(prefers-reduced-motion:reduce){.auth-orbit,.auth-orbit-dot,.auth-orbit-core:before{animation:none!important}}
 /* Livelier Daylight welcome experience */
 #authPanel.auth-layout{position:relative;isolation:isolate;grid-template-columns:minmax(0,1.12fr) minmax(380px,.88fr);gap:clamp(22px,4vw,58px);padding:clamp(18px,3.5vw,52px);background:radial-gradient(ellipse at 12% 12%,#e8d8c9 0,transparent 35%),radial-gradient(ellipse at 88% 88%,#d9d4e6 0,transparent 32%),var(--bg)}
 #authPanel.auth-layout:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(125deg,#ffffff55,transparent 42%,#d8c9b522);pointer-events:none}
