@@ -295,15 +295,23 @@ button:focus-visible,.field:focus-visible,.addrow input:focus-visible{outline:2p
     <div class="card auth-card">
       <div class="brand"><div class="mark"><img src="/daylight-logo.svg" alt=""></div>daylight <span style="font-weight:400;color:#a39b8e">/ life OS</span></div>
       <h2 class="sectiontitle">Welcome back.</h2><p class="sectiondesc">Sign in to continue your day, wherever you are.</p>
-      <label for="authEmail">Email address</label><input id="authEmail" class="field" type="email" autocomplete="email" placeholder="you@example.com">
+      <label for="authEmail">Email address</label><input id="authEmail" class="field" type="email" autocomplete="username" placeholder="you@example.com">
       <label for="authPassword">Password</label><input id="authPassword" class="field" type="password" autocomplete="current-password" placeholder="Enter your password">
-      <div class="auth-actions"><button class="primary" onclick="signInOrCreate('signin')">Sign in</button><button class="secondary" onclick="signInOrCreate('signup')">Create account</button></div>
-      <p id="authMessage" class="sub" style="margin-top:14px;min-height:18px"></p>
+      <div class="auth-actions"><button type="button" class="primary" onclick="signInOrCreate('signin')">Sign in</button><button type="button" class="secondary" onclick="signInOrCreate('signup')">Create account</button></div>
+      <p id="authMessage" class="sub" role="status" aria-live="polite" style="margin-top:14px;min-height:18px"></p>
       <div class="auth-privacy"><span>✧</span><div>Your planner data stays private to your account. Use the same login on each device to keep everything in sync.</div></div>
     </div>
   </div>
 </section>
 <style>
+/* Password-guard expression: the companion politely covers its eyes, then peeks */
+.auth-ai-character.auth-cover-eyes .dl-orb-eyes{top:48%!important;transform:translate(-50%,-50%)!important}
+.auth-ai-character.auth-cover-eyes .dl-eye{height:3px!important;width:34%!important;border-radius:50%!important;transform:rotate(-4deg) scaleY(.16)!important;animation:none!important}
+.auth-ai-character.auth-cover-eyes .dl-orb-mouth{width:9%!important;height:5px!important;opacity:.85!important}
+.auth-ai-character.auth-peeking .dl-orb-eyes{top:44%!important;transform:translate(-50%,-50%) translateX(5px) rotate(8deg)!important}
+.auth-ai-character.auth-peeking .dl-eye:first-child{height:7px!important;transform:rotate(-20deg) scaleY(.55)!important}
+.auth-ai-character.auth-peeking .dl-eye:last-child{height:14px!important;transform:rotate(-18deg)!important}
+.auth-ai-character.auth-peeking .dl-orb-mouth{width:5px!important;height:5px!important;border:2px solid #f7f7f5!important;border-radius:50%!important}
 /* Jarvis-inspired orbital assistant: warm holographic rings and moving particles */
 .auth-orbit-core{isolation:isolate;display:grid;place-items:center}
 .auth-orbit-core:before{content:"";position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle,#cbb69a42 0, #b8abc52b 48%,transparent 72%);filter:blur(13px);animation:authCorePulse 3.8s ease-in-out infinite}
@@ -366,7 +374,7 @@ button:focus-visible,.field:focus-visible,.addrow input:focus-visible{outline:2p
 @media(prefers-reduced-motion:reduce){.auth-ai-character:before,.auth-ai-character:after,.auth-ai-character .dl-orb{animation:none!important}}
 </style>
 <script>
-(()=>{const character=document.querySelector('.auth-ai-character');if(!character)return;const email=document.getElementById('authEmail'),password=document.getElementById('authPassword');[email,password].forEach(field=>{field?.addEventListener('focus',()=>{character.classList.add('auth-attentive');character.classList.remove('auth-welcome')});field?.addEventListener('blur',()=>character.classList.remove('auth-attentive'))});document.querySelectorAll('.auth-actions button').forEach(button=>button.addEventListener('click',()=>{character.classList.add('auth-welcome');setTimeout(()=>character.classList.remove('auth-welcome'),1500)}));})();
+(()=>{const character=document.querySelector('.auth-ai-character');const email=document.getElementById('authEmail'),password=document.getElementById('authPassword');if(!character||!email||!password)return;let peekTimer;[email,password].forEach(field=>{field.addEventListener('focus',()=>{character.classList.add('auth-attentive');character.classList.remove('auth-welcome')});field.addEventListener('blur',()=>character.classList.remove('auth-attentive'))});password.addEventListener('focus',()=>{clearTimeout(peekTimer);character.classList.add('auth-cover-eyes');character.classList.remove('auth-peeking')});password.addEventListener('input',()=>{character.classList.add('auth-cover-eyes');character.classList.remove('auth-peeking');clearTimeout(peekTimer);if(password.value)peekTimer=setTimeout(()=>{character.classList.remove('auth-cover-eyes');character.classList.add('auth-peeking')},650)});password.addEventListener('blur',()=>{clearTimeout(peekTimer);character.classList.remove('auth-cover-eyes','auth-peeking')});document.querySelectorAll('.auth-actions button').forEach(button=>button.addEventListener('click',()=>{character.classList.add('auth-welcome');setTimeout(()=>character.classList.remove('auth-welcome'),1500)}));[email,password].forEach(field=>field.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();signInOrCreate('signin')}}));})();
 </script>
 <div id="appShell" style="display:none"><div class="app">
 <header class="top"><div class="brand"><div class="mark"><img src="/daylight-logo.svg" alt=""></div>daylight <span style="font-weight:400;color:#a39b8e">/ life OS</span></div><div class="topright"><span class="date" id="topDate"></span><div class="avatar">A</div></div></header>
@@ -479,16 +487,23 @@ async function startCloudSession(user){
   }).subscribe();
   setCloudStatus('All changes synced · '+user.email);
 }
+let authRequestPending=false;
 async function signInOrCreate(mode){
+  if(authRequestPending)return;
   const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
   const msg=document.getElementById('authMessage');
   if(!email||!password){msg.textContent='Enter your email and password.';return;}
   if(password.length<6){msg.textContent='Use a password with at least 6 characters.';return;}
+  authRequestPending=true;
+  const buttons=document.querySelectorAll('.auth-actions button');buttons.forEach(button=>button.disabled=true);
   msg.textContent=mode==='signup'?'Creating your account…':'Signing in…';
-  const result=mode==='signup'?await cloudClient.auth.signUp({email,password}):await cloudClient.auth.signInWithPassword({email,password});
-  if(result.error){msg.textContent=result.error.message;return;}
-  if(mode==='signup'&&!result.data.session){msg.textContent='Account created. Check your email to confirm, then return here and sign in.';return;}
-  if(result.data.user)await startCloudSession(result.data.user);
+  try{
+    const result=mode==='signup'?await cloudClient.auth.signUp({email,password}):await cloudClient.auth.signInWithPassword({email,password});
+    if(result.error){msg.textContent=result.error.message;return;}
+    if(mode==='signup'&&!result.data.session){msg.textContent='Account created. Check your email to confirm, then return here and sign in.';return;}
+    if(result.data.user)await startCloudSession(result.data.user);
+  }catch(error){msg.textContent=error?.message||'Unable to sign in. Please try again.';}
+  finally{authRequestPending=false;buttons.forEach(button=>button.disabled=false);}
 }
 async function signOutPlanner(){await cloudClient.auth.signOut();cloudUser=null;if(cloudChannel)await cloudClient.removeChannel(cloudChannel);document.getElementById('appShell').style.display='none';document.getElementById('appShell').classList.remove('motion-enter');document.getElementById('authPanel').style.display='grid';setCloudStatus('Signed out');}
 async function bootCloudAuth(){
