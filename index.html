@@ -617,6 +617,14 @@ async function pushCloudData(){
       if(JSON.stringify(currentPlannerData())!==lastCloudJson)cloudSaveQueued=true;
       else setCloudStatus('All changes synced');
     }while(cloudSaveQueued);
+  }catch(error){
+    // Network failures reject the Supabase request instead of returning result.error.
+    // Keep the local-first data intact, show a useful status, and let the online
+    // listener or the next local edit schedule a safe retry.
+    console.error('Daylight cloud sync failed:',error);
+    if(saveGeneration===cloudSessionGeneration&&cloudUser?.id===saveUser.id){
+      setCloudStatus('Sync paused · your changes are saved on this device. Reconnect to retry.');
+    }
   }finally{
     cloudSaveInFlight=false;
     if(cloudSaveQueued&&cloudUser&&!applyingCloud){cloudSaveQueued=false;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{cloudTimer=null;pushCloudData()},0);}
