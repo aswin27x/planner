@@ -174,6 +174,18 @@ test('planner backup import restores a valid JSON snapshot',async({page})=>{
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dl_tasks')||'[]')[0]?.t)).toBe('Restored QA task');
 });
 
+test('rejected cloud sync requests keep local data and show a recoverable status',async({page})=>{
+ await boot(page);
+ await page.evaluate(async()=>{
+  tasks.push({t:'Offline-safe local task',cat:'Personal',done:false});
+  cloudClient.from=()=>({update(){return {eq(){return {eq(){return {select(){return Promise.reject(new Error('network unavailable'))}}}}}}}});
+  await pushCloudData();
+ });
+ await expect(page.locator('#cloudStatus')).toContainText('Sync paused');
+ await expect(page.locator('#cloudStatus')).toContainText('saved on this device');
+ await expect.poll(()=>page.evaluate(()=>tasks.some(x=>x.t==='Offline-safe local task'))).toBeTruthy();
+});
+
 test('offline and reconnect events provide clear cloud sync feedback',async({page})=>{
  await boot(page);
  await page.evaluate(()=>window.dispatchEvent(new Event('offline')));
