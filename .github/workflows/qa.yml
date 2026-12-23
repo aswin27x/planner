@@ -1,7 +1,9 @@
 name: Daylight QA
 on:
+  push:
+    branches: [feat/daylight-phase-2-ai, feat/daylight-phase-3-life-os]
   pull_request:
-    branches: [main]
+    branches: [main, fix/daylight-reliability-audit, feat/daylight-phase-2-ai]
 jobs:
   qa:
     timeout-minutes: 12
