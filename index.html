@@ -472,7 +472,7 @@ function applyPlannerData(data){
 }
 function setCloudStatus(message){const el=document.getElementById('cloudStatus');if(el)el.textContent=message;}
 let cloudSaveInFlight=false,cloudSaveQueued=false;
-function scheduleCloudSave(){if(!cloudUser||applyingCloud)return;clearTimeout(cloudTimer);setCloudStatus('Syncing…');cloudTimer=setTimeout(pushCloudData,650);}
+function scheduleCloudSave(){if(!cloudUser||applyingCloud)return;clearTimeout(cloudTimer);setCloudStatus('Syncing…');cloudTimer=setTimeout(()=>{cloudTimer=null;pushCloudData()},650);}
 async function pushCloudData(){
   if(!cloudUser||applyingCloud)return;
   // Never allow two snapshots from this browser to write concurrently: a slower,
@@ -505,7 +505,7 @@ async function pushCloudData(){
     cloudSaveInFlight=false;
     // A save can be queued in the tiny interval between the final comparison and
     // releasing the lock. Schedule one more pass rather than losing that update.
-    if(cloudSaveQueued&&cloudUser&&!applyingCloud){cloudSaveQueued=false;clearTimeout(cloudTimer);cloudTimer=setTimeout(pushCloudData,0);}
+    if(cloudSaveQueued&&cloudUser&&!applyingCloud){cloudSaveQueued=false;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{cloudTimer=null;pushCloudData()},0);}
   }
 }
 let cloudSessionGeneration=0;
