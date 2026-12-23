@@ -468,7 +468,49 @@ function applyPlannerData(data){
   applyingCloud=false;
   migrateLegacyCompletions();
 }
-function setCloudStatus(message){const el=document.getElementById('cloudStatus');if(el)el.textContent=message;}
+let cloudConflict=null;
+function setCloudStatus(message){
+  const el=document.getElementById('cloudStatus');if(!el)return;
+  if(cloudConflict){
+    el.textContent=message+' · ';
+    const keep=document.createElement('button');keep.className='secondary';keep.textContent='Keep this device';keep.style.marginLeft='6px';keep.onclick=()=>resolveCloudConflict('local');
+    const use=document.createElement('button');use.className='secondary';use.textContent='Use cloud version';use.style.marginLeft='6px';use.onclick=()=>resolveCloudConflict('remote');
+    el.append(keep,use);
+  }else el.textContent=message;
+}
+function storeCloudConflict(localData,message){
+  cloudConflict={userId:cloudUser?.id||null,localData:JSON.parse(JSON.stringify(localData)),message,createdAt:new Date().toISOString()};
+  try{localStorage.setItem('dl_cloud_conflict_backup',JSON.stringify(cloudConflict))}catch(error){console.error('Could not persist cloud conflict backup',error)}
+  setCloudStatus(message);
+}
+async function resolveCloudConflict(choice){
+  if(!cloudConflict||!cloudUser)return;
+  const conflict=cloudConflict;
+  if(conflict.userId&&conflict.userId!==cloudUser.id){setCloudStatus('Conflict belongs to a different account. Sign in to that account to recover it.');return}
+  setCloudStatus('Resolving cloud conflict…');
+  const {data:row,error}=await cloudClient.from('planner_data').select('data,updated_at').eq('user_id',cloudUser.id).maybeSingle();
+  if(error){setCloudStatus('Could not load the latest cloud version · '+error.message);return}
+  if(choice==='remote'){
+    if(row?.data){applyPlannerData(row.data);lastCloudJson=JSON.stringify(row.data);cloudUpdatedAt=row.updated_at||null;nav();render()}
+    else{setCloudStatus('No cloud version exists to restore. Your local backup is still safe.');return}
+  }else{
+    if(row?.data){cloudUpdatedAt=row.updated_at||null;lastCloudJson=JSON.stringify(row.data)}
+    else{cloudUpdatedAt=null;lastCloudJson=''}
+    // Restore the exact local snapshot saved at conflict time before retrying CAS.
+    applyPlannerData(conflict.localData);
+    lastCloudJson=choice==='local'?(row?.data?JSON.stringify(row.data):''):'';
+    cloudConflict=null;
+    try{localStorage.removeItem('dl_cloud_conflict_backup')}catch{}
+    await pushCloudData();
+    if(cloudConflict)return;
+    nav();render();
+    return;
+  }
+  cloudConflict=null;
+  try{localStorage.removeItem('dl_cloud_conflict_backup')}catch{}
+  setCloudStatus('Using the cloud version · changes synced');
+}
+
 let cloudSaveInFlight=false,cloudSaveQueued=false;
 function scheduleCloudSave(){if(!cloudUser||applyingCloud)return;clearTimeout(cloudTimer);setCloudStatus('Syncing…');cloudTimer=setTimeout(()=>{cloudTimer=null;pushCloudData()},650);}
 async function pushCloudData(){
@@ -495,12 +537,12 @@ async function pushCloudData(){
       }
       if(result.error){
         const duplicate=/duplicate|unique/i.test(result.error.message||'');
-        setCloudStatus(duplicate?'Sync conflict · another device created your cloud planner. Reload to compare.':'Sync paused · '+result.error.message);
+        if(duplicate)storeCloudConflict(data,'Sync conflict · another device created your cloud planner. Choose which version to keep.');else setCloudStatus('Sync paused · '+result.error.message);
         break;
       }
       const saved=Array.isArray(result.data)?result.data[0]:null;
       if(!saved){
-        setCloudStatus('Sync conflict · your cloud planner changed on another device. Your local edits are preserved; reload before continuing.');
+        storeCloudConflict(data,'Sync conflict · choose which version to keep.');
         break;
       }
       cloudUpdatedAt=saved.updated_at||now;
