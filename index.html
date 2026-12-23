@@ -471,19 +471,42 @@ function applyPlannerData(data){
   migrateLegacyCompletions();
 }
 function setCloudStatus(message){const el=document.getElementById('cloudStatus');if(el)el.textContent=message;}
+let cloudSaveInFlight=false,cloudSaveQueued=false;
 function scheduleCloudSave(){if(!cloudUser||applyingCloud)return;clearTimeout(cloudTimer);setCloudStatus('Syncing…');cloudTimer=setTimeout(pushCloudData,650);}
 async function pushCloudData(){
   if(!cloudUser||applyingCloud)return;
-  const data=currentPlannerData(), serialized=JSON.stringify(data);
-  if(serialized===lastCloudJson){setCloudStatus('All changes synced');return;}
-  // Mark this snapshot before the network write so our own Realtime echo is ignored.
-  // Otherwise the echo can arrive before the upsert promise resolves and render() replaces
-  // the active textarea, dropping focus/cursor while the user is typing.
-  const previousCloudJson=lastCloudJson;
-  lastCloudJson=serialized;
-  const {error}=await cloudClient.from('planner_data').upsert({user_id:cloudUser.id,data,updated_at:new Date().toISOString()},{onConflict:'user_id'});
-  if(error){if(lastCloudJson===serialized)lastCloudJson=previousCloudJson;setCloudStatus('Sync paused · '+error.message);return;}
-  setCloudStatus('All changes synced');
+  // Never allow two snapshots from this browser to write concurrently: a slower,
+  // older request must not finish after a newer request and overwrite it.
+  if(cloudSaveInFlight){cloudSaveQueued=true;return;}
+  cloudSaveInFlight=true;
+  try{
+    do{
+      cloudSaveQueued=false;
+      if(!cloudUser||applyingCloud)return;
+      const data=currentPlannerData(),serialized=JSON.stringify(data);
+      if(serialized===lastCloudJson){setCloudStatus('All changes synced');break;}
+      // Mark this snapshot before the network write so our own Realtime echo is ignored.
+      // Otherwise the echo can arrive before the upsert promise resolves and render()
+      // replaces the active textarea, dropping focus/cursor while the user is typing.
+      const previousCloudJson=lastCloudJson;
+      lastCloudJson=serialized;
+      const {error}=await cloudClient.from('planner_data').upsert({user_id:cloudUser.id,data,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+      if(error){
+        if(lastCloudJson===serialized)lastCloudJson=previousCloudJson;
+        setCloudStatus('Sync paused · '+error.message);
+        break;
+      }
+      // If the user edited while the request was in flight, immediately send the
+      // latest snapshot rather than leaving the newer local changes unsynced.
+      if(JSON.stringify(currentPlannerData())!==lastCloudJson)cloudSaveQueued=true;
+      else setCloudStatus('All changes synced');
+    }while(cloudSaveQueued);
+  }finally{
+    cloudSaveInFlight=false;
+    // A save can be queued in the tiny interval between the final comparison and
+    // releasing the lock. Schedule one more pass rather than losing that update.
+    if(cloudSaveQueued&&cloudUser&&!applyingCloud){cloudSaveQueued=false;clearTimeout(cloudTimer);cloudTimer=setTimeout(pushCloudData,0);}
+  }
 }
 async function startCloudSession(user){
   cloudUser=user;
