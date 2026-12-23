@@ -23,7 +23,7 @@
   if(win.__daylightPhase3Installed)return;win.__daylightPhase3Installed=true;
   const doc=win.document,$=id=>doc.getElementById(id),safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=v=>'₹'+num(v).toLocaleString('en-IN',{maximumFractionDigits:2}),read=(k,d)=>{try{return JSON.parse(win.localStorage.getItem(k))??d}catch{return d}};
   let weightHistory=read('dl_weight_history',[]),fitnessSessions=read('dl_fitness_sessions',[]);if(!Array.isArray(weightHistory))weightHistory=[];if(!Array.isArray(fitnessSessions))fitnessSessions=[];
-  win.cloudKeys=win.cloudKeys||[];['dl_weight_history','dl_fitness_sessions'].forEach(k=>{if(!win.cloudKeys.includes(k))win.cloudKeys.push(k)});
+  if(typeof cloudKeys!=='undefined')['dl_weight_history','dl_fitness_sessions'].forEach(k=>{if(!cloudKeys.includes(k))cloudKeys.push(k)});
   const oldCurrent=win.currentPlannerData,oldApply=win.applyPlannerData;
   if(typeof oldCurrent==='function')win.currentPlannerData=function(){const d=oldCurrent();d.dl_weight_history=weightHistory;d.dl_fitness_sessions=fitnessSessions;return d};
   if(typeof oldApply==='function')win.applyPlannerData=function(d){oldApply(d);weightHistory=Array.isArray(d?.dl_weight_history)?d.dl_weight_history:read('dl_weight_history',[]);fitnessSessions=Array.isArray(d?.dl_fitness_sessions)?d.dl_fitness_sessions:read('dl_fitness_sessions',[]);win.localStorage.setItem('dl_weight_history',JSON.stringify(weightHistory));win.localStorage.setItem('dl_fitness_sessions',JSON.stringify(fitnessSessions))};
