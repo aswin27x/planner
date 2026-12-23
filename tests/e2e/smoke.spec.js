@@ -345,7 +345,7 @@ test('Today ritual progress rolls to zero at midnight IST',async({page})=>{
  const history=await page.evaluate(()=>JSON.parse(localStorage.getItem('dl_completion_by_date')));
  expect(history['2026-12-14'].habits).toHaveLength(5);
  expect(history['2026-12-15'].habits).toEqual([]);
- await expect(page.locator('.progressmeta')).toContainText('0 / 5 rituals completed');
+ await expect(page.locator('.today-progress-copy')).toContainText('0 of 5 rituals done');
  expect(errors).toEqual([]);
 });
 
