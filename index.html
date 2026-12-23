@@ -496,9 +496,11 @@ async function resolveCloudConflict(choice){
   }else{
     if(row?.data){cloudUpdatedAt=row.updated_at||null;lastCloudJson=JSON.stringify(row.data)}
     else{cloudUpdatedAt=null;lastCloudJson=''}
-    // Restore the exact local snapshot saved at conflict time before retrying CAS.
-    applyPlannerData(conflict.localData);
-    lastCloudJson=choice==='local'?(row?.data?JSON.stringify(row.data):''):'';
+    // Preserve the latest local state, including edits made while the conflict
+    // prompt was open; scheduleCloudSave keeps this snapshot backed up.
+    const latestLocalData=currentPlannerData();
+    applyPlannerData(latestLocalData);
+    lastCloudJson=row?.data?JSON.stringify(row.data):'';
     cloudConflict=null;
     try{localStorage.removeItem('dl_cloud_conflict_backup')}catch{}
     await pushCloudData();
@@ -512,7 +514,18 @@ async function resolveCloudConflict(choice){
 }
 
 let cloudSaveInFlight=false,cloudSaveQueued=false;
-function scheduleCloudSave(){if(!cloudUser||applyingCloud)return;clearTimeout(cloudTimer);setCloudStatus('Syncing…');cloudTimer=setTimeout(()=>{cloudTimer=null;pushCloudData()},650);}
+function scheduleCloudSave(){
+  if(!cloudUser||applyingCloud)return;
+  if(cloudConflict){
+    // Keep backing up edits made while the conflict dialog is open; the recovery
+    // choice must preserve the latest local state, not only the first conflict snapshot.
+    cloudConflict.localData=currentPlannerData();
+    try{localStorage.setItem('dl_cloud_conflict_backup',JSON.stringify(cloudConflict))}catch(error){console.error('Could not update cloud conflict backup',error)}
+    setCloudStatus(cloudConflict.message||'Sync conflict · your local edits are backed up.');
+    return;
+  }
+  clearTimeout(cloudTimer);setCloudStatus('Syncing…');cloudTimer=setTimeout(()=>{cloudTimer=null;pushCloudData()},650);
+}
 async function pushCloudData(){
   if(!cloudUser||applyingCloud||cloudConflict)return;
   if(cloudSaveInFlight){cloudSaveQueued=true;return;}
