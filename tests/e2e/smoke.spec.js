@@ -46,8 +46,11 @@ test('planner subscribes to realtime INSERT and UPDATE and applies clean remote 
  expect(registered).toContain('INSERT');
  expect(registered).toContain('UPDATE');
  await page.evaluate(()=>{
+  const baseline=currentPlannerData();
+  window.__plannerRow.data=baseline;
+  lastCloudJson=JSON.stringify(baseline);
   const handler=window.__daylightRealtimeHandlers.find(x=>x.filter?.event==='INSERT').handler;
-  handler({new:{data:{dl_tasks:[{t:'Remote task',cat:'Personal',done:false}]}}});
+  handler({new:{data:{...baseline,dl_tasks:[{t:'Remote task',cat:'Personal',done:false}]}}});
  });
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dl_tasks')||'[]').map(({t,cat,done})=>({t,cat,done})))).toEqual([{t:'Remote task',cat:'Personal',done:false}]);
  expect(errors).toEqual([]);
@@ -56,9 +59,12 @@ test('planner subscribes to realtime INSERT and UPDATE and applies clean remote 
 test('planner realtime UPDATE applies a clean remote snapshot',async({page})=>{
  const errors=await boot(page);
  await page.evaluate(()=>{
+  const baseline=currentPlannerData();
+  window.__plannerRow.data=baseline;
+  lastCloudJson=JSON.stringify(baseline);
   const handler=window.__daylightRealtimeHandlers.find(x=>x.filter?.event==='UPDATE').handler;
-  const remote={dl_tasks:[{t:'Remote update',cat:'Business',done:false}]};
-  handler({new:{data:remote}});
+  const remote={...baseline,dl_tasks:[{t:'Remote update',cat:'Business',done:false}]};
+  handler({new:{data:remote,updated_at:'2026-12-23T15:00:00.000Z'}});
  });
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dl_tasks')||'[]').map(({t,cat,done})=>({t,cat,done})))).toEqual([{t:'Remote update',cat:'Business',done:false}]);
  expect(errors).toEqual([]);
@@ -67,9 +73,10 @@ test('planner realtime UPDATE applies a clean remote snapshot',async({page})=>{
 test('planner realtime updates preserve dirty local data',async({page})=>{
  await boot(page);
  await page.evaluate(()=>{
-  window.save('dl_tasks',[{t:'Local unsaved task',cat:'Personal',done:false}]);
+  tasks=[{t:'Local unsaved task',cat:'Personal',done:false}];
+  window.save('dl_tasks',tasks);
   const handler=window.__daylightRealtimeHandlers.find(x=>x.filter?.event==='UPDATE').handler;
-  handler({new:{data:{dl_tasks:[{t:'Remote stale task',cat:'Personal',done:false}]}}});
+  handler({new:{data:{...currentPlannerData(),dl_tasks:[{t:'Remote stale task',cat:'Personal',done:false}]}}});
  });
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dl_tasks')||'[]'))).toEqual([{t:'Local unsaved task',cat:'Personal',done:false}]);
 });
@@ -77,8 +84,9 @@ test('planner realtime updates preserve dirty local data',async({page})=>{
 test('planner compare-and-swap preserves local edits when another device saves first',async({page})=>{
  await boot(page);
  await page.evaluate(()=>{
-  window.save('dl_tasks',[{t:'My local edit',cat:'Personal',done:false}]);
-  window.__plannerRow.data={dl_tasks:[{t:'Other device edit',cat:'Work',done:false}]};
+  tasks=[{t:'My local edit',cat:'Personal',done:false}];
+  window.save('dl_tasks',tasks);
+  window.__plannerRow.data={...currentPlannerData(),dl_tasks:[{t:'Other device edit',cat:'Work',done:false}]};
   window.__plannerRow.updated_at='2026-12-23T14:00:00.000Z';
   const handler=window.__daylightRealtimeHandlers.find(x=>x.filter?.event==='UPDATE').handler;
   handler({new:window.__plannerRow});
@@ -90,8 +98,9 @@ test('planner compare-and-swap preserves local edits when another device saves f
 test('cloud conflict recovery can restore the latest cloud version',async({page})=>{
  await boot(page);
  await page.evaluate(()=>{
-  window.save('dl_tasks',[{t:'Local copy',cat:'Personal',done:false}]);
-  window.__plannerRow.data={dl_tasks:[{t:'Cloud copy',cat:'Business',done:false}]};
+  tasks=[{t:'Local copy',cat:'Personal',done:false}];
+  window.save('dl_tasks',tasks);
+  window.__plannerRow.data={...currentPlannerData(),dl_tasks:[{t:'Cloud copy',cat:'Business',done:false}]};
   window.__plannerRow.updated_at='2026-12-23T15:00:00.000Z';
   window.__daylightRealtimeHandlers.find(x=>x.filter?.event==='UPDATE').handler({new:window.__plannerRow});
  });
@@ -104,13 +113,14 @@ test('cloud conflict recovery can restore the latest cloud version',async({page}
 test('cloud conflict recovery can keep this device and retry the save',async({page})=>{
  await boot(page);
  await page.evaluate(()=>{
-  window.save('dl_tasks',[{t:'Local copy',cat:'Personal',done:false}]);
-  window.__plannerRow.data={dl_tasks:[{t:'Cloud copy',cat:'Business',done:false}]};
+  tasks=[{t:'Local copy',cat:'Personal',done:false}];
+  window.save('dl_tasks',tasks);
+  window.__plannerRow.data={...currentPlannerData(),dl_tasks:[{t:'Cloud copy',cat:'Business',done:false}]};
   window.__plannerRow.updated_at='2026-12-23T15:01:00.000Z';
   window.__daylightRealtimeHandlers.find(x=>x.filter?.event==='UPDATE').handler({new:window.__plannerRow});
  });
  await expect(page.locator('#cloudStatus')).toContainText('Sync conflict');
- await page.evaluate(()=>window.save('dl_tasks',[{t:'Latest local edit',cat:'Personal',done:false}]));
+ await page.evaluate(()=>{tasks=[{t:'Latest local edit',cat:'Personal',done:false}];window.save('dl_tasks',tasks)});
  await page.getByRole('button',{name:'Keep this device'}).click();
  await expect.poll(()=>page.evaluate(()=>window.__plannerRow.data.dl_tasks.map(({t,cat,done})=>({t,cat,done})))).toEqual([{t:'Latest local edit',cat:'Personal',done:false}]);
  await expect(page.locator('#cloudStatus')).toContainText('All changes synced');
