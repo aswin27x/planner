@@ -148,6 +148,38 @@ test('Daylight AI hides internal thought parts and always clears its thinking in
  expect(chat).toContain('if(timeoutId)clearTimeout(timeoutId);');
 });
 
+test('Daylight AI exposes Gemini and local Ollama provider modes with account persistence',async({page})=>{
+ const errors=await boot(page);
+ await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
+ const provider=page.locator('#dl-ai-provider');
+ await expect(provider).toBeVisible();
+ await expect(provider.locator('option')).toHaveCount(2);
+ await expect(provider.locator('option').nth(0)).toHaveText('Gemini Cloud');
+ await expect(provider.locator('option').nth(1)).toHaveText('Local Ollama');
+ await provider.selectOption('local');
+ await expect(page.locator('#dl-chat-status')).toContainText('read-only');
+ await expect.poll(()=>page.evaluate(()=>localStorage.getItem('dl_ai_provider_qa-user'))).toBe('local');
+ await provider.selectOption('gemini');
+ await expect(page.locator('#dl-chat-status')).toContainText('Gemini Cloud is ready');
+ expect(errors).toEqual([]);
+});
+
+test('Daylight AI supports daily overview and confirmed checklist actions',async()=>{
+ const fs=require('fs');
+ const path=require('path');
+ const source=fs.readFileSync(path.join(process.cwd(),'supabase/functions/daylight-chat/index.ts'),'utf8');
+ expect(source).toContain('name: "get_day_overview"');
+ expect(source).toContain('name: "get_checklist"');
+ expect(source).toContain('name: "propose_add_checklist_item"');
+ expect(source).toContain('name: "propose_complete_checklist_item"');
+ expect(source).toContain('name: "propose_remove_checklist_item"');
+ expect(source).toContain('action.type === "add_checklist_item"');
+ expect(source).toContain('action.type === "complete_checklist_item" || action.type === "remove_checklist_item"');
+ expect(source).toContain('That checklist item already exists. No changes were made.');
+ expect(source).toContain("I couldn't find exactly one matching checklist item. No changes were made.");
+ expect(source).toContain('data.dl_groceries.push({ t: item, done: false })');
+});
+
 test('Today dashboard shows daily command centre and responsive summary',async({page})=>{
  await boot(page);
  await expect(page.locator('.today-hero')).toBeVisible();
