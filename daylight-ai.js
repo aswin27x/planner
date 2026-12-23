@@ -448,6 +448,7 @@
     if(typeof cloudClient==='undefined'){setStatus('Planner is still connecting. Please wait a moment.');return}
     sending=true;$('dl-chat-send').disabled=true;
     setStatus('Connecting securely to Daylight…');setOrbState('thinking');
+    let typingRow=null,timeoutId=null;
     try{
       const {data:{session},error:sessionError}=await cloudClient.auth.getSession();
       if(sessionError)throw new Error('Could not verify your sign-in. Please try again.');
@@ -455,10 +456,10 @@
       const userId=session.user.id,history=getHistory(userId);
       history.push({id:'msg-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),role:'user',content:message});setHistory(userId,history);
       addMessageRow(history[history.length-1],history.length-1);input.value='';
-      let typingRow=addTypingRow();
+      typingRow=addTypingRow();
       setStatus('Daylight is thinking…');
       const invokePromise=cloudClient.functions.invoke('daylight-chat',{body:{message,history:history.slice(-12),context:plannerContext()}});
-      let timeoutId;
+      timeoutId=null;
       const timeoutPromise=new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error('Daylight AI took too long to respond. Please check your connection and try again.')),35000)});
       const {data:result,error}=await Promise.race([invokePromise,timeoutPromise]);
       clearTimeout(timeoutId);
