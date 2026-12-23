@@ -137,6 +137,18 @@ test('Daylight AI edge function rejects oversized bodies and uses real India cal
  expect(source).toContain('const today = indiaDateKey()');
 });
 
+test('Today dashboard shows daily command centre and responsive summary',async({page})=>{
+ await boot(page);
+ await expect(page.locator('.today-hero')).toBeVisible();
+ await expect(page.locator('.today-hero h1')).toBeVisible();
+ await expect(page.locator('.today-hero-stats')).toBeVisible();
+ await expect(page.getByRole('button',{name:/Quick capture/})).toBeVisible();
+ await page.setViewportSize({width:390,height:844});
+ await expect(page.locator('.today-hero-stats')).toBeVisible();
+ const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);
+ expect(overflow).toBeFalsy();
+});
+
 test('Daylight AI CORS only reflects trusted Daylight Vercel origins',async()=>{
  const fs=require('fs');
  const path=require('path');
