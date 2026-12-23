@@ -97,7 +97,11 @@ $SnapshotText
               $Messages += @{role=$Role;content=$Text.Substring(0,[Math]::Min(1200,$Text.Length))}
             }
           }
-          if ($Messages.Count -eq 1) { $Messages += @{role="user";content=$Job.prompt} }
+          # The queued prompt is the new turn; context.history contains prior turns.
+          # Always append it, otherwise every message after the first is silently ignored.
+          if (-not [string]::IsNullOrWhiteSpace([string]$Job.prompt)) {
+            $Messages += @{role="user";content=[string]$Job.prompt}
+          }
           # Laptop is a 2-core/4-thread CPU: cap output and context for quicker replies.
           $Payload = @{model=$Model;messages=$Messages;stream=$false;options=@{temperature=0.4;num_ctx=2048;num_predict=180;num_thread=4}} | ConvertTo-Json -Depth 20
           $Answer = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:11434/api/chat" -ContentType "application/json" -Body $Payload
