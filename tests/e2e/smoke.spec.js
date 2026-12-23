@@ -640,7 +640,7 @@ test('Checklist supports buy and to-do items, filters, completion and clearing w
  await page.getByLabel('New checklist item').fill('Buy detergent');
  await page.getByRole('button',{name:'Add checklist item'}).click();
  await expect(page.locator('#view')).toContainText('Buy detergent');
- await page.locator('[data-checklist-index="0"] input').check();
+ await page.locator('[data-checklist-index="0"] input').click();
  await expect(page.locator('#view')).toContainText('2 remaining · 2 completed');
  page.once('dialog',dialog=>dialog.accept());
  await page.getByRole('button',{name:'Clear completed'}).click();
