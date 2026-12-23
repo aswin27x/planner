@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs');
-const required=['index.html','daylight-logo.svg','daily-progress.js','money-core.js','daylight-upgrades.js','daylight-ai.js'];
+const required=['index.html','daylight-logo.svg','daily-progress.js','money-core.js','daylight-upgrades.js','daylight-ai.js','daylight-phase3.js'];
 for(const file of required)if(!fs.existsSync(file))throw new Error('Missing static app asset: '+file);
 const html=fs.readFileSync('index.html','utf8');
 for(const file of ['daily-progress.js','money-core.js'])if(!html.includes('/'+file))throw new Error('index.html does not load '+file);
