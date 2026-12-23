@@ -849,3 +849,41 @@ test('Daylight V2 shell uses a desktop sidebar and a compact mobile navigation',
  expect(mobile.scrollWidth).toBeLessThanOrEqual(mobile.viewport);
  expect(errors).toEqual([]);
 });
+
+test('mobile checklist filters remain readable and show a clear selected state',async({page})=>{
+ const seed={...baseSeed,dl_groceries:[{t:'Buy rice',done:false},{t:'Clear desk',done:false},{t:'Already finished',done:true}]};
+ const errors=await boot(page,seed);
+ await page.setViewportSize({width:390,height:844});
+ await page.getByRole('button',{name:'Checklist',exact:true}).click();
+ const todo=page.getByRole('button',{name:/To do/});
+ await expect(todo).toBeVisible();
+ const before=await todo.evaluate(el=>({text:getComputedStyle(el).color,bg:getComputedStyle(el).backgroundColor}));
+ expect(before.text).not.toBe(before.bg);
+ await page.getByRole('button',{name:/Completed/}).click();
+ const completed=page.getByRole('button',{name:/Completed/});
+ await expect(completed).toHaveAttribute('aria-pressed','true');
+ const active=await completed.evaluate(el=>({text:getComputedStyle(el).color,bg:getComputedStyle(el).backgroundColor}));
+ expect(active.text).not.toBe(active.bg);
+ await expect(page.locator('#view')).toContainText('Already finished');
+ expect(errors).toEqual([]);
+});
+
+test('mobile Add transaction sheet opens centered above the money shortcut',async({page})=>{
+ const errors=await boot(page);
+ await page.setViewportSize({width:390,height:844});
+ await page.getByRole('button',{name:'Money',exact:true}).click();
+ await page.locator('.money-fab').click();
+ const backdrop=page.locator('.money-sheet-backdrop'),sheet=page.locator('.money-sheet');
+ await expect(sheet).toBeVisible();
+ const layout=await page.evaluate(()=>{
+  const b=document.querySelector('.money-sheet-backdrop').getBoundingClientRect();
+  const s=document.querySelector('.money-sheet').getBoundingClientRect();
+  return {backdropTop:b.top,backdropBottom:b.bottom,sheetTop:s.top,sheetBottom:s.bottom,viewport:innerHeight,align:getComputedStyle(document.querySelector('.money-sheet-backdrop')).alignItems};
+ });
+ expect(layout.align).toBe('center');
+ expect(layout.sheetTop).toBeGreaterThanOrEqual(0);
+ expect(layout.sheetBottom).toBeLessThanOrEqual(layout.viewport+1);
+ expect(layout.sheetTop).toBeGreaterThan(layout.backdropTop);
+ await expect(sheet.getByRole('button',{name:'Close transaction form'})).toBeVisible();
+ expect(errors).toEqual([]);
+});
