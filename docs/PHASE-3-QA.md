@@ -2,10 +2,10 @@
 
 The Phase 3 branch includes unit and browser regression coverage.
 
-- Lint: pending GitHub Actions run.
-- Unit tests: pending GitHub Actions run.
-- Production build: pending GitHub Actions run.
-- Playwright browser tests: pending GitHub Actions run.
-- Exact-head Vercel preview: pending; free-plan deployment quota has previously blocked preview builds.
+- Lint: passed in the previous CI run.
+- Unit tests: two test assertions were corrected after review; the implementation returned the mathematically correct category ranking and habit check-in total.
+- Production build: awaiting a fresh CI run after the test correction.
+- Playwright browser tests: awaiting a fresh CI run after the test correction.
+- Exact-head Vercel preview: pending; the free-plan deployment quota previously blocked preview builds.
 
-The pull request is temporarily targeted at main solely to run the repository's pull_request QA workflow. It will be restored to feat/daylight-phase-2-ai after QA finishes. This is not authorization to merge or deploy to production.
+The pull request remains open and unmerged. No production deployment, database migration, or merge is part of Phase 3 development.
