@@ -149,6 +149,35 @@ test('Today dashboard shows daily command centre and responsive summary',async({
  expect(overflow).toBeFalsy();
 });
 
+test('mobile sign-in panel fits viewport without horizontal clipping',async({page})=>{
+ await boot(page);
+ await page.setViewportSize({width:390,height:844});
+ await page.evaluate(()=>{
+  document.getElementById('appShell').style.display='none';
+  document.getElementById('authPanel').style.display='grid';
+ });
+ const panel=page.locator('#authPanel'),card=page.locator('#authPanel .auth-card');
+ await expect(panel).toBeVisible();
+ await expect(card).toBeVisible();
+ const metrics=await page.evaluate(()=>{
+  const panel=document.getElementById('authPanel'),card=panel.querySelector('.auth-card');
+  return {viewport:innerWidth,document:document.documentElement.scrollWidth,panel:panel.getBoundingClientRect().width,cardRight:card.getBoundingClientRect().right,columns:getComputedStyle(panel).gridTemplateColumns};
+ });
+ expect(metrics.document).toBeLessThanOrEqual(metrics.viewport);
+ expect(metrics.cardRight).toBeLessThanOrEqual(metrics.viewport+1);
+ expect(metrics.columns.split(' ').length).toBe(1);
+});
+
+test('switching planner tabs does not replay entrance flicker',async({page})=>{
+ await boot(page);
+ await page.getByRole('button',{name:'Work',exact:true}).click();
+ await expect(page.locator('#view')).toContainText(/work/i);
+ await expect(page.locator('#view')).not.toHaveClass(/motion-enter/);
+ await page.getByRole('button',{name:'Groceries',exact:true}).click();
+ await expect(page.locator('#view')).toContainText(/grocer/i);
+ await expect(page.locator('#view')).not.toHaveClass(/motion-enter/);
+});
+
 test('Daylight AI CORS only reflects trusted Daylight Vercel origins',async()=>{
  const fs=require('fs');
  const path=require('path');
