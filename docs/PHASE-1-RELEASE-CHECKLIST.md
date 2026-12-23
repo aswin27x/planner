@@ -34,14 +34,15 @@ This checklist separates repository/CI checks from live integration checks. Do n
 - Keep Edge Function JWT verification enabled.
 - Keep write actions behind explicit user confirmation.
 - Do not deploy the Edge Function until the allowlist includes the actual production origin and excludes untrusted preview domains.
-- The latest branch preview deployment is READY on commit `d5b7e7f6406894eda7ac8ea6c683573942a31163`; the branch URL is https://daylight-life-os-git-fix-daylight-reliabil-ef851c-personal-5748.vercel.app. The project’s current production deployment remains on `main`.
-- GitHub Actions Daylight QA runs #194 and #195 passed on their respective commits. Runs #197 (Checklist browser regression coverage) and #198 (latest branch source) are in progress; do not treat them as passing until completed. Run #197: https://github.com/aswin27x/planner/actions/runs/51368493121. Run #198: https://github.com/aswin27x/planner/actions/runs/51368658577.
+- The latest branch preview deployment is READY on commit `9de128b459f54a365ba0e1cf8c95b9339f81d119`; the branch URL is https://daylight-life-os-git-fix-daylight-reliabil-ef851c-personal-5748.vercel.app. The project’s current production deployment remains on `main`.
+- GitHub Actions Daylight QA run #211 passed on exact code commit `9de128b459f54a365ba0e1cf8c95b9339f81d119`, including lint, unit tests, build, and the iPhone-viewport Playwright suite: https://github.com/aswin27x/planner/actions/runs/51371837085.
 - Vercel runtime error inspection over the last hour returned no runtime errors. Detailed runtime logs are not retained for a 24-hour window on the current Hobby plan; the supported short-window query returned no matching preview errors.
 - Supabase logs show no `daylight-chat` Edge Function invocation in the inspected 24-hour window, so production AI request behaviour cannot be inferred from those logs.
 
 ## Checklist usability change
 
 - The former Groceries tab is now Checklist. It supports items to buy and general to-do items, with To do / Completed / All filters, add, tick, remove, and clear-completed actions.
+- Both the base app renderer and the later Daylight upgrades renderer route the Checklist tab to the same checklist view.
 - Existing `dl_groceries` records are preserved and the old `#/groceries` route redirects to Checklist.
 - Daylight AI's branch source now describes this data as a checklist rather than a shopping-only list.
 
