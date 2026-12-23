@@ -302,9 +302,10 @@
   async function renderHistory(){
     const box=$('dl-chat-messages');box.replaceChildren();$('dl-chat-history-panel')?.remove();
     let userId=null;try{const {data:{session}}=await cloudClient.auth.getSession();userId=session?.user?.id||null}catch{}
-    const items=ensureMessageIds(userId?await loadConversations(userId):[]);if(userId)setHistory(userId,items);
+    activeUserId=userId;
     const providerSelect=$('dl-ai-provider');
     if(providerSelect)providerSelect.value=userId&&localStorage.getItem('dl_ai_provider_'+userId)==='local'?'local':'gemini';
+    const items=ensureMessageIds(userId?await loadConversations(userId):[]);if(userId)setHistory(userId,items);
     const canned=/^(hello!?\s*(i['’]m|it['’]s) daylight[.!]?.*|hello again!?\s*how['’]s everything going\?.*|hello!?\s*how can i help you make the most of your day today\?)$/i;
     const visible=items.filter(m=>!(m.role==='assistant'&&typeof m.content==='string'&&canned.test(m.content.trim())));
     if(!visible.length)addMessageRow({id:'welcome',role:'assistant',content:'Hello! I’m Daylight. I can help organise your day, think through decisions and understand your planner. What would you like to work on?'},-1,{actions:false});
