@@ -701,7 +701,7 @@ async function startCloudSession(user){
   if(cloudConflict)setCloudStatus(cloudConflict.message||'A cloud sync conflict needs your choice.');
   else setCloudStatus('All changes synced · '+user.email);
 }
-let authRequestPending=false;
+let authRequestPending=false,plannerSignOutInProgress=false;
 async function signInOrCreate(mode){
   if(authRequestPending)return;
   const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
@@ -742,8 +742,10 @@ async function signOutPlanner(){
   }
   cloudSessionGeneration++;
   if(cloudChannel){await cloudClient.removeChannel(cloudChannel);cloudChannel=null;}
+  plannerSignOutInProgress=true;
   const {error}=await cloudClient.auth.signOut();
-  if(error){setCloudStatus('Could not sign out: '+error.message);return;}
+  if(error){plannerSignOutInProgress=false;setCloudStatus('Could not sign out: '+error.message);return;}
+  plannerSignOutInProgress=false;
   cloudUser=null;cloudUpdatedAt=null;lastCloudJson='';cloudSaveQueued=false;cloudConflict=null;
   clearLocalPlannerData();
   // Reload to discard in-memory planner objects as well as the old account's
@@ -764,7 +766,7 @@ async function bootCloudAuth(){
       const previousChannel=cloudChannel;cloudChannel=null;
       if(previousChannel)void cloudClient.removeChannel(previousChannel);
       cloudUser=null;cloudUpdatedAt=null;lastCloudJson='';cloudConflict=null;
-      location.reload();
+      if(!plannerSignOutInProgress)location.reload();
       return;
     }
     if(event==='SIGNED_IN'&&session){
