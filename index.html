@@ -544,7 +544,7 @@ async function startCloudSession(user){
     // A remote snapshot must never replace unsaved local edits or race an in-flight
     // local write. Queue a fresh local save instead; its serialized save loop sends
     // the latest local snapshot once the current request finishes.
-    if(cloudSaveInFlight||cloudSaveQueued||cloudTimer||JSON.stringify(currentPlannerData())!==lastCloudJson){
+    if(cloudSaveInFlight||cloudSaveQueued||JSON.stringify(currentPlannerData())!==lastCloudJson){
       cloudSaveQueued=true;
       clearTimeout(cloudTimer);
       cloudTimer=setTimeout(pushCloudData,0);
