@@ -272,7 +272,7 @@ Deno.serve(async (req: Request) => {
         const note = clean(action.text, 1500);
         if (!note) return respond(400, { error: "The note is empty." });
         const old = typeof data.dl_notes === "string" ? data.dl_notes : "";
-        data.dl_notes = old ? old + "\\n\\n" + note : note;
+        data.dl_notes = old ? old + "\n\n" + note : note;
         summary = "Note saved to your Notebook.";
       } else if (action.type === "create_event") {
         const title = clean(action.title, 120), date = validDate(action.date);
