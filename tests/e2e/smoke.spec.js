@@ -173,6 +173,7 @@ test('switching planner tabs does not replay entrance flicker',async({page})=>{
  await page.getByRole('button',{name:'Work',exact:true}).click();
  await expect(page.locator('#view')).toContainText(/work/i);
  await expect(page.locator('#view')).not.toHaveClass(/motion-enter/);
+ await expect(page.locator('#view')).not.toHaveClass(/dl-enter/);
  await page.getByRole('button',{name:'Groceries',exact:true}).click();
  await expect(page.locator('#view')).toContainText(/grocer/i);
  await expect(page.locator('#view')).not.toHaveClass(/motion-enter/);
