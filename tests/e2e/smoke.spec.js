@@ -155,7 +155,7 @@ test('Daylight AI exposes Gemini and local Ollama provider modes with account pe
  await expect(provider).toBeVisible();
  await expect(provider.locator('option')).toHaveCount(2);
  await expect(provider.locator('option').nth(0)).toHaveText('Gemini Cloud');
- await expect(provider.locator('option').nth(1)).toHaveText('Local Ollama');
+ await expect(provider.locator('option').nth(1)).toHaveText('Local Ollama · read-only');
  await provider.selectOption('local');
  await expect(page.locator('#dl-chat-status')).toContainText('read-only');
  await expect.poll(()=>page.evaluate(()=>localStorage.getItem('dl_ai_provider_qa-user'))).toBe('local');
