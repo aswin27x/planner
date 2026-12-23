@@ -412,7 +412,7 @@
       tasks:read('dl_tasks',[]),calendar:read('dl_events',[]),habits:read('dl_habits',[]),
       groceries:read('dl_groceries',[]),notes:read('dl_notes',''),rules:read('dl_rules',[]),
       expenses:read('dl_expenses',[]),latestWeight:read('dl_weight',null),
-      activeSection:plannerContext().activeSection,today:new Date().toISOString().slice(0,10)
+      activeSection:plannerContext().activeSection,today:window.DaylightDailyProgress?.indiaDateKey(new Date())||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date())
     };
   }
   async function sendLocal(message,history){
