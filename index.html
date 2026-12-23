@@ -422,7 +422,7 @@ function save(k,v){localStorage.setItem(k,JSON.stringify(v));scheduleCloudSave()
 const SUPABASE_URL='https://ojmybetstbcefmzkxtow.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_NejmBNIKOckfaSyM60xerg_j0roTymV';
 const cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
-let cloudUser=null, cloudChannel=null, cloudTimer=null, applyingCloud=false, lastCloudJson='';
+let cloudUser=null, cloudChannel=null, cloudTimer=null, applyingCloud=false, lastCloudJson='',cloudUpdatedAt=null;
 const cloudKeys=['dl_tasks','dl_notes','dl_expenses','dl_habits','dl_weight','dl_groceries','dl_events','dl_rules','dl_reflections','dl_money_accounts','dl_money_categories','dl_subscriptions','dl_idea_notes','dl_habit_history','dl_habit_day','dl_completion_by_date'];
 function currentPlannerData(){
   const d={};
@@ -430,7 +430,6 @@ function currentPlannerData(){
     const raw=localStorage.getItem(k);
     if(raw!==null){try{d[k]=JSON.parse(raw)}catch{d[k]=raw}}
   }
-  // Include the live in-memory values so a brand-new account gets the default planner too.
   if(typeof tasks!=='undefined')d.dl_tasks=tasks;
   if(typeof notes!=='undefined')d.dl_notes=notes;
   if(typeof expenses!=='undefined')d.dl_expenses=expenses;
@@ -450,7 +449,6 @@ function currentPlannerData(){
 function applyPlannerData(data){
   applyingCloud=true;
   for(const k of cloudKeys){if(Object.prototype.hasOwnProperty.call(data||{},k))localStorage.setItem(k,JSON.stringify(data[k]));}
-  // Keep the live in-memory app state in sync without a full-page reload.
   if(data&&Object.prototype.hasOwnProperty.call(data,'dl_tasks'))tasks=data.dl_tasks;
   if(data&&Object.prototype.hasOwnProperty.call(data,'dl_notes'))notes=data.dl_notes;
   if(data&&Object.prototype.hasOwnProperty.call(data,'dl_expenses'))expenses=data.dl_expenses;
@@ -475,8 +473,6 @@ let cloudSaveInFlight=false,cloudSaveQueued=false;
 function scheduleCloudSave(){if(!cloudUser||applyingCloud)return;clearTimeout(cloudTimer);setCloudStatus('Syncing…');cloudTimer=setTimeout(()=>{cloudTimer=null;pushCloudData()},650);}
 async function pushCloudData(){
   if(!cloudUser||applyingCloud)return;
-  // Never allow two snapshots from this browser to write concurrently: a slower,
-  // older request must not finish after a newer request and overwrite it.
   if(cloudSaveInFlight){cloudSaveQueued=true;return;}
   cloudSaveInFlight=true;
   try{
@@ -485,30 +481,38 @@ async function pushCloudData(){
       if(!cloudUser||applyingCloud)return;
       const data=currentPlannerData(),serialized=JSON.stringify(data);
       if(serialized===lastCloudJson){setCloudStatus('All changes synced');break;}
-      // Mark this snapshot before the network write so our own Realtime echo is ignored.
-      // Otherwise the echo can arrive before the upsert promise resolves and render()
-      // replaces the active textarea, dropping focus/cursor while the user is typing.
-      const previousCloudJson=lastCloudJson;
-      lastCloudJson=serialized;
-      const {error}=await cloudClient.from('planner_data').upsert({user_id:cloudUser.id,data,updated_at:new Date().toISOString()},{onConflict:'user_id'});
-      if(error){
-        if(lastCloudJson===serialized)lastCloudJson=previousCloudJson;
-        setCloudStatus('Sync paused · '+error.message);
+      const now=new Date().toISOString();
+      let result;
+      if(cloudUpdatedAt){
+        // Compare-and-swap: update only the exact cloud version this device last read.
+        // If another device saved first, zero rows are returned and local data is kept.
+        result=await cloudClient.from('planner_data').update({data,updated_at:now})
+          .eq('user_id',cloudUser.id).eq('updated_at',cloudUpdatedAt).select('updated_at');
+      }else{
+        // First-device bootstrap: INSERT rather than upsert, so a competing first
+        // login cannot silently replace the row created by another device.
+        result=await cloudClient.from('planner_data').insert({user_id:cloudUser.id,data,updated_at:now}).select('updated_at');
+      }
+      if(result.error){
+        const duplicate=/duplicate|unique/i.test(result.error.message||'');
+        setCloudStatus(duplicate?'Sync conflict · another device created your cloud planner. Reload to compare.':'Sync paused · '+result.error.message);
         break;
       }
-      // If the user edited while the request was in flight, immediately send the
-      // latest snapshot rather than leaving the newer local changes unsynced.
+      const saved=Array.isArray(result.data)?result.data[0]:null;
+      if(!saved){
+        setCloudStatus('Sync conflict · your cloud planner changed on another device. Your local edits are preserved; reload before continuing.');
+        break;
+      }
+      cloudUpdatedAt=saved.updated_at||now;
+      lastCloudJson=serialized;
       if(JSON.stringify(currentPlannerData())!==lastCloudJson)cloudSaveQueued=true;
       else setCloudStatus('All changes synced');
     }while(cloudSaveQueued);
   }finally{
     cloudSaveInFlight=false;
-    // A save can be queued in the tiny interval between the final comparison and
-    // releasing the lock. Schedule one more pass rather than losing that update.
     if(cloudSaveQueued&&cloudUser&&!applyingCloud){cloudSaveQueued=false;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{cloudTimer=null;pushCloudData()},0);}
   }
 }
-let cloudSessionGeneration=0;
 async function startCloudSession(user){
   const generation=++cloudSessionGeneration;
   cloudUser=user;
