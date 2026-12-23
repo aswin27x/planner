@@ -49,12 +49,24 @@ Write-Host ""
 
 while ($true) {
   try {
-    if (((Get-Date) - $LastRefresh).TotalMinutes -ge 45 -and $RefreshToken) {
-      $Renewed = Invoke-RestMethod -Method Post -Uri "$SupabaseUrl/auth/v1/token?grant_type=refresh_token" -Headers $Headers -Body (@{refresh_token=$RefreshToken} | ConvertTo-Json)
-      $Token = $Renewed.access_token
-      $RefreshToken = $Renewed.refresh_token
-      $AuthHeaders.Authorization = "Bearer $Token"
-      $LastRefresh = Get-Date
+    if (((Get-Date) - $LastRefresh).TotalMinutes -ge 45) {
+      if ([string]::IsNullOrWhiteSpace([string]$RefreshToken)) {
+        Write-Host "Your Daylight session has expired. Restart this script and sign in again." -ForegroundColor Red
+        break
+      }
+      try {
+        $Renewed = Invoke-RestMethod -Method Post -Uri "$SupabaseUrl/auth/v1/token?grant_type=refresh_token" -Headers $Headers -Body (@{refresh_token=$RefreshToken} | ConvertTo-Json)
+        if ([string]::IsNullOrWhiteSpace([string]$Renewed.access_token) -or [string]::IsNullOrWhiteSpace([string]$Renewed.refresh_token)) {
+          throw "Supabase did not return a complete refreshed session."
+        }
+        $Token = $Renewed.access_token
+        $RefreshToken = $Renewed.refresh_token
+        $AuthHeaders.Authorization = "Bearer $Token"
+        $LastRefresh = Get-Date
+      } catch {
+        Write-Host ("Daylight session refresh failed. Stop the worker and sign in again by restarting the script. " + $_.Exception.Message) -ForegroundColor Red
+        break
+      }
     }
     # Parse the REST response explicitly. In Windows PowerShell 5.1, an empty
     # JSON array can become $null; wrapping that in @() creates one null item.
