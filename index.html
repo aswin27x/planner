@@ -706,7 +706,36 @@ async function signInOrCreate(mode){
   }catch(error){msg.textContent=error?.message||'Unable to sign in. Please try again.';}
   finally{authRequestPending=false;buttons.forEach(button=>button.disabled=false);}
 }
-async function signOutPlanner(){cloudSessionGeneration++;clearTimeout(cloudTimer);cloudTimer=null;cloudUpdatedAt=null;lastCloudJson='';cloudSaveQueued=false;cloudConflict=null;await cloudClient.auth.signOut();cloudUser=null;if(cloudChannel)await cloudClient.removeChannel(cloudChannel);document.getElementById('appShell').style.display='none';document.getElementById('appShell').classList.remove('motion-enter');document.getElementById('authPanel').style.display='grid';setCloudStatus('Signed out');}
+function clearLocalPlannerData(){
+  // Planner records are stored in browser localStorage for offline-first use.
+  // Clear only planner keys after a confirmed sign-out so another account on
+  // this browser can never inherit the previous account's unsynced local data.
+  for(const key of cloudKeys)localStorage.removeItem(key);
+  localStorage.removeItem('dl_cloud_conflict_backup');
+}
+async function signOutPlanner(){
+  if(!cloudUser){await cloudClient.auth.signOut();location.reload();return;}
+  clearTimeout(cloudTimer);cloudTimer=null;
+  if(cloudConflict){setCloudStatus('Resolve the cloud sync conflict before signing out so neither version is lost.');return;}
+  if(cloudSaveInFlight){setCloudStatus('A cloud save is still finishing. Wait for “All changes synced”, then sign out.');return;}
+  const unsaved=cloudSaveQueued||JSON.stringify(currentPlannerData())!==lastCloudJson;
+  if(unsaved){
+    setCloudStatus('Saving your latest changes before signing out…');
+    try{await pushCloudData()}catch(error){setCloudStatus('Sign-out paused because the latest changes could not be saved. Check your connection and try again.');return;}
+    if(cloudConflict||cloudSaveInFlight||JSON.stringify(currentPlannerData())!==lastCloudJson){
+      setCloudStatus('Sign-out paused: your latest changes are not confirmed in the cloud. Resolve sync before signing out.');return;
+    }
+  }
+  cloudSessionGeneration++;
+  if(cloudChannel){await cloudClient.removeChannel(cloudChannel);cloudChannel=null;}
+  const {error}=await cloudClient.auth.signOut();
+  if(error){setCloudStatus('Could not sign out: '+error.message);return;}
+  cloudUser=null;cloudUpdatedAt=null;lastCloudJson='';cloudSaveQueued=false;cloudConflict=null;
+  clearLocalPlannerData();
+  // Reload to discard in-memory planner objects as well as the old account's
+  // local cache before the next person signs in on this device.
+  location.reload();
+}
 async function bootCloudAuth(){
   const {data}=await cloudClient.auth.getSession();
   if(data.session)await startCloudSession(data.session.user);
