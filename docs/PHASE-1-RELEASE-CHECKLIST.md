@@ -51,6 +51,10 @@ This checklist separates repository/CI checks from live integration checks. Do n
 - Existing `dl_groceries` records are preserved and the old `#/groceries` route redirects to Checklist.
 - Daylight AI's branch source now describes this data as a checklist rather than a shopping-only list.
 
+## Controlled release runbook
+
+- The production-only preflight, AI-memory DELETE migration verification/rollback, Edge Function rollout/rollback, and real integration test sequence are documented in [PHASE-1-CONTROLLED-RELEASE-RUNBOOK.md](./PHASE-1-CONTROLLED-RELEASE-RUNBOOK.md). Production changes remain gated on explicit approval.
+
 ## Release decision
 
 Phase 1 is not fully signed off until all remaining live release gates above have evidence. A passing CI run alone is not a production-readiness certification. The latest exact-commit preview is also pending because no deployment was found for the current branch head.
