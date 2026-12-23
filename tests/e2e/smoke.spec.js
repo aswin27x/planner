@@ -137,6 +137,17 @@ test('Daylight AI edge function rejects oversized bodies and uses real India cal
  expect(source).toContain('const today = indiaDateKey()');
 });
 
+test('Daylight AI hides internal thought parts and always clears its thinking indicator',async()=>{
+ const fs=require('fs');
+ const path=require('path');
+ const edge=fs.readFileSync(path.join(process.cwd(),'supabase/functions/daylight-chat/index.ts'),'utf8');
+ const chat=fs.readFileSync(path.join(process.cwd(),'daylight-ai.js'),'utf8');
+ expect(edge).toContain('parts.filter((part: any) => part.thought !== true)');
+ expect(chat).toContain("setStatus('Daylight is thinking…')");
+ expect(chat).toContain('typingRow?.remove();typingRow=null;');
+ expect(chat).toContain('if(timeoutId)clearTimeout(timeoutId);');
+});
+
 test('Today dashboard shows daily command centre and responsive summary',async({page})=>{
  await boot(page);
  await expect(page.locator('.today-hero')).toBeVisible();
