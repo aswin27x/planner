@@ -1000,6 +1000,13 @@ function render(){refreshDayContext();let map={'Today':todayView,'Week':weekView
 let dayRolloverTimer=null;
 function scheduleDayRollover(){clearTimeout(dayRolloverTimer);const delay=window.DaylightDailyProgress.msUntilNextIndiaMidnight(new Date());dayRolloverTimer=setTimeout(()=>{const previous=key;refreshDayContext();if(key!==previous||lastDay!==key||habitDay!==key)render();scheduleDayRollover()},delay+50)}
 function checkDayRollover(){const previous=key;refreshDayContext();if(key!==previous||lastDay!==key||habitDay!==key)render();scheduleDayRollover()}
+window.addEventListener('offline',()=>setCloudStatus('Offline · changes stay on this device until you reconnect'));
+window.addEventListener('online',()=>{
+  if(cloudUser){
+    if(JSON.stringify(currentPlannerData())!==lastCloudJson)scheduleCloudSave();
+    else setCloudStatus('Connection restored · all changes synced');
+  }
+});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDayRollover()});
 window.addEventListener('focus',checkDayRollover);
 if(!location.hash)history.replaceState({page:active},'','#/'+pageSlug(active));
