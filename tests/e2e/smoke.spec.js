@@ -765,3 +765,138 @@ test('Checklist supports buy and to-do items, filters, completion and clearing w
  expect(saved).toEqual([{t:'Clear desk',done:false},{t:'Buy detergent',done:false}]);
  expect(errors).toEqual([]);
 });
+
+
+test('Phase 3 adds weekly pulse, self-care consistency and weekly plan health',async({page})=>{
+ const errors=await boot(page);
+ await page.getByRole('button',{name:'Today',exact:true}).click();
+ await expect(page.locator('.p3-pulse')).toBeVisible();
+ await expect(page.locator('.p3-pulse')).toContainText('Habit consistency');
+ await page.getByRole('button',{name:'Self-care',exact:true}).click();
+ await expect(page.locator('.p3-habit-review')).toBeVisible();
+ await expect(page.locator('.p3-habit-days .p3-habit-day')).toHaveCount(7);
+ await page.getByRole('button',{name:'Week',exact:true}).click();
+ await expect(page.locator('.p3-week-summary')).toBeVisible();
+ expect(errors).toEqual([]);
+});
+
+test('Phase 3 fitness logs weight history and manual movement records',async({page})=>{
+ const errors=await boot(page);
+ await page.getByRole('button',{name:'Fitness',exact:true}).click();
+ await page.locator('#weightNew').fill('78.4');
+ await page.getByRole('button',{name:'Log',exact:true}).click();
+ await expect(page.locator('.p3-weight-chart')).toContainText('78.4 kg');
+ await page.locator('#fitnessMinutes').fill('30');
+ await page.getByRole('button',{name:'Save activity'}).click();
+ await expect(page.locator('#view')).toContainText('Walk');
+ await expect(page.locator('#view')).toContainText('30 min');
+ const saved=await page.evaluate(()=>({
+  weight:JSON.parse(localStorage.getItem('dl_weight_history')||'[]'),
+  sessions:JSON.parse(localStorage.getItem('dl_fitness_sessions')||'[]'),
+  cloudKeys:cloudKeys.filter(x=>['dl_weight_history','dl_fitness_sessions'].includes(x)),
+  snapshot:currentPlannerData()
+ }));
+ expect(saved.weight).toHaveLength(1);
+ expect(saved.weight[0].weight).toBe(78.4);
+ expect(saved.sessions).toHaveLength(1);
+ expect(saved.sessions[0].minutes).toBe(30);
+ expect(saved.cloudKeys).toEqual(['dl_weight_history','dl_fitness_sessions']);
+ expect(saved.snapshot.dl_weight_history).toHaveLength(1);
+ expect(saved.snapshot.dl_fitness_sessions).toHaveLength(1);
+ expect(errors).toEqual([]);
+});
+
+test('Phase 3 Money Insights includes monthly comparison and downloadable CSV report',async({page})=>{
+ const now=new Date(),month=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+ const seed={...baseSeed,dl_expenses:[
+  {id:'p3-income',date:month+'-02',type:'Income',amount:1000,category:'Salary',accountId:'cash'},
+  {id:'p3-expense',date:month+'-03',type:'Expense',amount:250,category:'Food',accountId:'cash',desc:'Groceries'},
+  {id:'p3-transfer',date:month+'-04',type:'Transfer',amount:500,fromAccountId:'cash',toAccountId:'upi',category:'Transfer'}
+ ]};
+ const errors=await boot(page,seed);
+ await page.getByRole('button',{name:'Money',exact:true}).click();
+ await page.getByRole('button',{name:'Insights',exact:true}).click();
+ await expect(page.locator('.p3-money-report')).toBeVisible();
+ await expect(page.locator('.p3-money-report')).toContainText('₹750');
+ await expect(page.locator('.p3-money-report')).toContainText('Transfers are excluded');
+ const downloadPromise=page.waitForEvent('download');
+ await page.getByRole('button',{name:'Export CSV'}).click();
+ const download=await downloadPromise;
+ expect(download.suggestedFilename()).toBe('daylight-money-'+month+'.csv');
+ expect(errors).toEqual([]);
+});
+
+
+test('Daylight V2 shell uses a desktop sidebar and a compact mobile navigation',async({page})=>{
+ const errors=await boot(page);
+ await page.setViewportSize({width:1440,height:900});
+ const desktop=await page.evaluate(()=>{
+  const nav=document.querySelector('#appShell nav');
+  const app=document.querySelector('#appShell .app');
+  return {position:getComputedStyle(nav).position,direction:getComputedStyle(nav).flexDirection,width:nav.getBoundingClientRect().width,paddingLeft:getComputedStyle(app).paddingLeft};
+ });
+ expect(desktop.position).toBe('fixed');
+ expect(desktop.direction).toBe('column');
+ expect(desktop.width).toBeGreaterThanOrEqual(170);
+ expect(Number.parseFloat(desktop.paddingLeft)).toBeGreaterThanOrEqual(220);
+ await page.setViewportSize({width:390,height:844});
+ const mobile=await page.evaluate(()=>{
+  const nav=document.querySelector('#appShell nav');
+  return {position:getComputedStyle(nav).position,direction:getComputedStyle(nav).flexDirection,scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth};
+ });
+ expect(mobile.position).toBe('sticky');
+ expect(mobile.direction).toBe('row');
+ expect(mobile.scrollWidth).toBeLessThanOrEqual(mobile.viewport);
+ expect(errors).toEqual([]);
+});
+
+test('mobile checklist filters remain readable and show a clear selected state',async({page})=>{
+ const seed={...baseSeed,dl_groceries:[{t:'Buy rice',done:false},{t:'Clear desk',done:false},{t:'Already finished',done:true}]};
+ const errors=await boot(page,seed);
+ await page.setViewportSize({width:390,height:844});
+ await page.getByRole('button',{name:'Checklist',exact:true}).click();
+ const todo=page.getByRole('button',{name:/To do/});
+ await expect(todo).toBeVisible();
+ const before=await todo.evaluate(el=>({text:getComputedStyle(el).color,bg:getComputedStyle(el).backgroundColor}));
+ expect(before.text).not.toBe(before.bg);
+ await page.getByRole('button',{name:/Completed/}).click();
+ const completed=page.getByRole('button',{name:/Completed/});
+ await expect(completed).toHaveAttribute('aria-pressed','true');
+ const active=await completed.evaluate(el=>({text:getComputedStyle(el).color,bg:getComputedStyle(el).backgroundColor}));
+ expect(active.text).not.toBe(active.bg);
+ await expect(page.locator('#view')).toContainText('Already finished');
+ expect(errors).toEqual([]);
+});
+
+test('mobile Add transaction sheet opens centered above the money shortcut',async({page})=>{
+ const errors=await boot(page);
+ await page.setViewportSize({width:390,height:844});
+ await page.getByRole('button',{name:'Money',exact:true}).click();
+ await page.locator('.money-fab').click();
+ const backdrop=page.locator('.money-sheet-backdrop'),sheet=page.locator('.money-sheet');
+ await expect(sheet).toBeVisible();
+ const layout=await page.evaluate(()=>{
+  const b=document.querySelector('.money-sheet-backdrop').getBoundingClientRect();
+  const s=document.querySelector('.money-sheet').getBoundingClientRect();
+  return {backdropTop:b.top,backdropBottom:b.bottom,sheetTop:s.top,sheetBottom:s.bottom,viewport:innerHeight,align:getComputedStyle(document.querySelector('.money-sheet-backdrop')).alignItems};
+ });
+ expect(layout.align).toBe('center');
+ expect(layout.sheetTop).toBeGreaterThanOrEqual(0);
+ expect(layout.sheetBottom).toBeLessThanOrEqual(layout.viewport+1);
+ expect(layout.sheetTop).toBeGreaterThan(layout.backdropTop);
+ await expect(sheet.getByRole('button',{name:'Close transaction form'})).toBeVisible();
+ expect(errors).toEqual([]);
+});
+
+test('editing an existing Money transaction refreshes the body-level dialog with its values',async({page})=>{
+ const now=new Date(),month=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+ const seed={...baseSeed,dl_expenses:[{id:'edit-seed',date:month+'-03',type:'Expense',amount:42,category:'Food',desc:'Lunch',accountId:'cash'}]};
+ const errors=await boot(page,seed);
+ await page.getByRole('button',{name:'Money',exact:true}).click();
+ await page.locator('.money-tx').first().click();
+ const portal=page.locator('#moneyPortal');
+ await expect(portal.locator('.money-sheet-head')).toContainText('Edit entry');
+ await expect(portal.locator('.money-amount-display strong')).toHaveText('42');
+ await expect(portal.locator('.money-note')).toHaveValue('Lunch');
+ expect(errors).toEqual([]);
+});
