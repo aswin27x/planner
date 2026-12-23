@@ -137,6 +137,18 @@ test('Daylight AI edge function rejects oversized bodies and uses real India cal
  expect(source).toContain('const today = indiaDateKey()');
 });
 
+test('Daylight AI CORS only reflects trusted Daylight Vercel origins',async()=>{
+ const fs=require('fs');
+ const path=require('path');
+ const source=fs.readFileSync(path.join(process.cwd(),'supabase/functions/daylight-chat/index.ts'),'utf8');
+ expect(source).not.toContain('"Access-Control-Allow-Origin": "*"');
+ expect(source).toContain('function isAllowedOrigin(origin: string): boolean');
+ expect(source).toContain('allowedExactOrigins.has(origin)');
+ expect(source).toContain('daylight-life-[a-z0-9]+-personal-5748');
+ expect(source).toContain('if (origin && !isAllowedOrigin(origin))');
+ expect(source).toContain('Access-Control-Allow-Origin": origin');
+});
+
 test('local AI worker prompt is appended after prior conversation turns',async()=>{
  const fs=require('fs');
  const path=require('path');
