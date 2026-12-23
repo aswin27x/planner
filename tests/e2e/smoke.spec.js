@@ -624,6 +624,7 @@ test('Checklist supports buy and to-do items, filters, completion and clearing w
  const errors=await boot(page,seed);
  await page.locator('#nav').getByRole('button',{name:'Checklist',exact:true}).click();
  const navState=await page.evaluate(()=>({hash:location.hash,nav:document.querySelector('#nav button.active')?.textContent,view:document.querySelector('#view')?.textContent||''}));
+ console.log('Checklist navigation diagnostic',JSON.stringify(navState));
  expect(navState).toMatchObject({hash:'#/checklist',nav:'Checklist'});
  expect(errors).toEqual([]);
  await expect(page.locator('#view')).toContainText('My checklist');
