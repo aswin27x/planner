@@ -36,6 +36,17 @@ Automated coverage includes:
 
 The full GitHub QA workflow is required before calling the code complete: lint, unit tests, production build, and iPhone viewport browser tests.
 
+## Acceptance checklist
+
+- [ ] QA workflow passes on the exact Phase 2 head.
+- [ ] Gemini Cloud is selected by default and answers using the signed-in user's planner data.
+- [ ] Daily overview correctly distinguishes overdue tasks, today's tasks/events, completed habits, and remaining Checklist items.
+- [ ] Adding, completing, and removing Checklist items always shows a confirmation proposal first.
+- [ ] Duplicate Checklist additions and ambiguous/missing item matches are rejected without writing.
+- [ ] Local Ollama selection persists for the signed-in account and shows its read-only limitation.
+- [ ] Local Ollama completes a real request with the Windows agent running.
+- [ ] Exact-head Vercel preview is READY and tested on phone and desktop.
+
 ## Remaining real-device / rollout gates
 
 - Local Ollama requires a real Windows laptop with the local agent running; this environment cannot certify that device workflow.
