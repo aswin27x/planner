@@ -594,7 +594,7 @@ async function startCloudSession(user){
   if(cloudChannel)await cloudClient.removeChannel(cloudChannel);
   if(generation!==cloudSessionGeneration||cloudUser?.id!==user.id)return;
   const applyRemotePayload=payload=>{
-    if(generation!==cloudSessionGeneration||cloudUser?.id!==user.id)return;
+    if(generation!==cloudSessionGeneration||cloudUser?.id!==user.id||cloudConflict)return;
     const incoming=payload.new&&payload.new.data;
     if(!incoming)return;
     const serialized=JSON.stringify(incoming);
