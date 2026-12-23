@@ -248,6 +248,7 @@ test('Daylight AI CORS only reflects trusted Daylight Vercel origins',async()=>{
  expect(source).not.toContain('"Access-Control-Allow-Origin": "*"');
  expect(source).toContain('function isAllowedOrigin(origin: string): boolean');
  expect(source).toContain('allowedExactOrigins.has(origin)');
+ for(const productionOrigin of ['https://daylight-life-os-aswin.vercel.app','https://daylight-life-os-gules.vercel.app','https://daylight-life-os-git-main-personal-5748.vercel.app']) expect(source).toContain(productionOrigin);
  expect(source).toContain('daylight-life-[a-z0-9]+-personal-5748');
  expect(source).toContain('daylight-life-os-git-[a-z0-9-]+-personal-5748');
  const trustedPreview = /^https:\/\/daylight-life-os-git-[a-z0-9-]+-personal-5748\.vercel\.app$/;
