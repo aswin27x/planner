@@ -15,7 +15,9 @@ const allowedExactOrigins = new Set([
 
 function isAllowedOrigin(origin: string): boolean {
   return allowedExactOrigins.has(origin) ||
-    /^https:\/\/daylight-life-[a-z0-9]+-personal-5748\.vercel\.app$/.test(origin);
+    /^https:\/\/daylight-life-[a-z0-9]+-personal-5748\.vercel\.app$/.test(origin) ||
+    // Vercel branch previews include the project slug, git branch name and deployment hash.
+    /^https:\/\/daylight-life-os-git-[a-z0-9-]+-personal-5748\.vercel\.app$/.test(origin);
 }
 
 function corsHeadersForOrigin(origin: string | null): Record<string, string> {
