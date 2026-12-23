@@ -149,6 +149,15 @@ test('Today dashboard shows daily command centre and responsive summary',async({
  expect(overflow).toBeFalsy();
 });
 
+test('offline and reconnect events provide clear cloud sync feedback',async({page})=>{
+ await boot(page);
+ await page.evaluate(()=>window.dispatchEvent(new Event('offline')));
+ await expect(page.locator('#cloudStatus')).toContainText('Offline');
+ await expect(page.locator('#cloudStatus')).toContainText('this device');
+ await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+ await expect(page.locator('#cloudStatus')).toContainText(/Connection restored|Syncing|All changes synced/);
+});
+
 test('sign-out cleanup removes only planner data from the local browser cache',async({page})=>{
  await boot(page);
  await page.evaluate(()=>clearLocalPlannerData());
