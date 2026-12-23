@@ -86,6 +86,11 @@ const functionDeclarations = [
     parameters: { type: "OBJECT", properties: {} }
   },
   {
+    name: "get_checklist",
+    description: "Read the user's Checklist, including items to buy and tasks to do, and identify completed versus remaining items.",
+    parameters: { type: "OBJECT", properties: {} }
+  },
+  {
     name: "propose_add_checklist_item",
     description: "Propose adding one item to the user's Checklist. Never claim it is saved until the user confirms.",
     parameters: { type: "OBJECT", properties: { item: { type: "STRING", description: "A concise checklist item." } }, required: ["item"] }
