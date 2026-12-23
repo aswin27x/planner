@@ -514,7 +514,7 @@ async function resolveCloudConflict(choice){
 let cloudSaveInFlight=false,cloudSaveQueued=false;
 function scheduleCloudSave(){if(!cloudUser||applyingCloud)return;clearTimeout(cloudTimer);setCloudStatus('Syncing…');cloudTimer=setTimeout(()=>{cloudTimer=null;pushCloudData()},650);}
 async function pushCloudData(){
-  if(!cloudUser||applyingCloud)return;
+  if(!cloudUser||applyingCloud||cloudConflict)return;
   if(cloudSaveInFlight){cloudSaveQueued=true;return;}
   cloudSaveInFlight=true;
   try{
@@ -565,11 +565,21 @@ async function startCloudSession(user){
   void document.getElementById('appShell').offsetWidth;
   document.getElementById('appShell').classList.add('motion-enter');
   setCloudStatus('Connecting to your private planner…');
+  try{
+    const savedConflict=JSON.parse(localStorage.getItem('dl_cloud_conflict_backup')||'null');
+    if(savedConflict&&savedConflict.userId===user.id&&savedConflict.localData){
+      cloudConflict=savedConflict;
+      applyPlannerData(savedConflict.localData);
+      lastCloudJson=JSON.stringify(savedConflict.localData);
+      setCloudStatus(savedConflict.message||'A previous sync conflict needs your choice.');
+    }
+  }catch(error){console.error('Could not restore cloud conflict backup',error)}
   const {data:row,error}=await cloudClient.from('planner_data').select('data,updated_at').eq('user_id',user.id).maybeSingle();
   if(generation!==cloudSessionGeneration||cloudUser?.id!==user.id)return;
   if(error){setCloudStatus('Cloud connection error · '+error.message);return;}
   cloudUpdatedAt=row?.updated_at||null;
-  if(row&&row.data&&Object.keys(row.data).length){
+  if(cloudConflict){cloudUpdatedAt=row?.updated_at||null;setCloudStatus(cloudConflict.message||'A previous sync conflict needs your choice.');}
+  else if(row&&row.data&&Object.keys(row.data).length){
     const remote=JSON.stringify(row.data);
     const local=JSON.stringify(currentPlannerData());
     if(remote!==local){applyPlannerData(row.data);lastCloudJson=remote;nav();render();}
