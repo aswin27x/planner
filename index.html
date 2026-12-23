@@ -45,6 +45,28 @@ nav button{transition:background .22s ease,color .22s ease,transform .22s ease}n
 .weekplanner-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.weeknav{display:flex;gap:7px;align-items:center}.weekboard{display:grid;grid-template-columns:repeat(7,minmax(145px,1fr));gap:9px;overflow-x:auto;padding:2px 1px 10px;scroll-snap-type:x proximity}.weekcol{background:#f2efe8;border:1px solid var(--line);border-radius:14px;padding:10px;min-height:210px;scroll-snap-align:start}.weekcol.todaycol{border-color:#c49a7d;background:#f4eee7}.weekcolhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.weekcolhead b{font-size:12px}.weekcolhead small{display:block;color:var(--muted);font-size:10px}.weektask{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px;margin:7px 0;box-shadow:var(--shadow)}.weektasktop{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:7px}.weektasktop input{grid-column:1;grid-row:1;margin:2px 0 0;accent-color:#a9866e}.weektaskname{grid-column:2;grid-row:1;min-width:0;font-size:11px;overflow-wrap:anywhere;word-break:normal;line-height:1.4}.weektasktop .row-action,.weektasktop .priority{grid-row:2;justify-self:start}.weektasktop .row-action:first-of-type{grid-column:1}.weektasktop .row-action:nth-of-type(2){grid-column:2}.weektasktop .priority{grid-column:1/-1;grid-row:3}.weektask.done .weektaskname{text-decoration:line-through;color:#aaa}.priority{font-size:9px;border-radius:20px;padding:2px 6px;background:#eee9e0;color:#746b60}.priority.high{background:#f1dfd8;color:#8d594a}.priority.low{background:#e5ecdf;color:#62745d}.weektask select{width:100%;margin-top:7px;border:1px solid var(--line);border-radius:7px;background:#fffefa;padding:5px;font-size:10px;color:#777}.weekadd{display:flex;gap:5px;margin-top:9px}.weekadd input{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px;font-size:10px;background:#fffefa}.weekadd button{border:0;border-radius:8px;background:#292923;color:white;padding:0 10px}.weekinbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}.weekinbox .weektask{margin:0}.weektools{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.weektools select{border:1px solid var(--line);border-radius:8px;background:#fffefa;padding:6px;font-size:10px;max-width:100%}.weekstats{display:flex;gap:18px;flex-wrap:wrap}.weekstats strong{font:500 22px Georgia,serif;display:block}.weekstats span{font-size:10px;color:var(--muted)}
 .calday{font-family:inherit;text-align:left;cursor:pointer;color:var(--ink);width:100%;border:1px solid var(--line);transition:background .18s ease,border-color .18s ease,outline-color .18s ease}.calday.selected{outline:2px solid #c49a7d;outline-offset:-2px;background:#f4eee7}.calday.muted{cursor:default;pointer-events:none}.calday small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* Today dashboard — daily command centre */
+.today-hero{grid-template-columns:minmax(0,1.25fr) minmax(240px,.75fr);gap:20px 26px;padding:26px 28px;background:linear-gradient(125deg,#fffefa 0%,#f4efe7 58%,#ecebe4 100%);border-color:#e6ddd1}
+.today-hero:before{content:"";position:absolute;width:300px;height:300px;border:1px solid #cdbba633;border-radius:50%;right:16%;top:-205px;box-shadow:0 0 0 24px #cdbba610,0 0 0 48px #cdbba608;pointer-events:none}
+.today-hero-copy{min-width:0}.today-hero .eyebrow{display:flex;align-items:center;gap:8px;letter-spacing:.14em;font-size:9px}
+.today-live-dot{width:7px;height:7px;border-radius:50%;background:#91a184;box-shadow:0 0 0 4px #91a18420}
+.today-hero h1{font-size:clamp(34px,4.5vw,49px);margin:12px 0 8px}.today-hero-period{color:#b58d72}.today-hero p{font-size:12px}.today-hero-separator{color:#b69a81;padding:0 5px}
+.today-hero-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:20px}
+.today-hero-action{border:0;border-radius:10px;padding:10px 13px;background:#292923;color:#fff;font-size:11px;cursor:pointer;box-shadow:0 4px 12px #29292318}
+.today-hero-link{border:0;background:transparent;color:#756c60;font-size:11px;cursor:pointer;padding:8px 0}.today-hero-link span{color:#a17c61;margin-left:4px}
+.today-hero-side{display:flex;align-items:center;justify-content:flex-end;gap:14px;position:relative;z-index:1}
+.today-progress-ring{width:92px;height:92px;flex:none;background:conic-gradient(#a9876d var(--p),#e7e0d5 0)}
+.today-progress-ring:before{background:#f8f5ef}.today-progress-ring strong{font-size:21px}
+.today-progress-copy{display:grid;gap:5px;max-width:160px;font-size:10px;color:#77736a}
+.today-progress-copy b{font-size:12px;color:#34332e}.today-progress-copy small{color:#9b816c;margin-top:2px}
+.today-hero-stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #ded5c9;padding-top:15px;gap:10px}
+.today-hero-stats>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;padding:0 14px;border-right:1px solid #ded5c9}
+.today-hero-stats>div:first-child{padding-left:0}.today-hero-stats>div:last-child{border:0}
+.today-hero-stats span{font-size:10px;color:#80776c}.today-hero-stats strong{grid-column:2;grid-row:1/3;font:500 26px Georgia,serif;color:#39372f}
+.today-hero-stats small{font-size:9px;color:#a49a8e}
+@media(max-width:650px){.today-hero{grid-template-columns:1fr;padding:19px;gap:17px}.today-hero-side{justify-content:flex-start}.today-hero-stats{gap:4px;padding-top:12px}.today-hero-stats>div{padding:0 7px}.today-hero-stats strong{font-size:22px}.today-hero-stats span{font-size:9px}.today-hero-actions{margin-top:15px}}
+@media(max-width:370px){.today-hero-stats{grid-template-columns:1fr}.today-hero-stats>div{grid-template-columns:1fr auto;padding:8px 0;border-right:0;border-bottom:1px solid #ded5c9}.today-hero-stats>div:last-child{border-bottom:0}.today-hero-stats strong{grid-column:2;grid-row:1/3}}
+
 /* Daylight dashboard refresh */
 .today-stack{display:grid;gap:14px}.today-topgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.85fr);gap:14px}
 .brief-card{background:linear-gradient(135deg,#fffefa,#f3eee5);border:1px solid #e9e0d4;border-radius:19px;padding:18px 20px}
@@ -734,7 +756,29 @@ function taskCard(title,cat='Personal',todayOnly=false){let arr=tasks.filter(x=>
 function habitCard(){return `<section class="card"><div class="cardhead"><h3>Daily rituals</h3><span class="pill">${habits.filter(h=>habitIsDone(h)).length}/${habits.length}</span></div>${habits.map((h,i)=>{const done=habitIsDone(h);return `<div class="task ${done?'done':''}"><input type="checkbox" ${done?'checked':''} onchange="habitToggle(${i})"><span>${esc(h.t)} <small class="tiny">${habitStreak(h)} day streak</small></span><button type="button" class="secondary row-action" onclick="editHabit(${i})" aria-label="Edit routine">Edit</button><button type="button" class="secondary row-action" onclick="deleteHabit(${i})" aria-label="Delete routine">Delete</button></div>`}).join('')+habitHistorySummary()}<div class="addrow"><input id="newHabit" placeholder="Add a habit…" onkeydown="if(event.key==='Enter')addHabit()"><button class="add" onclick="addHabit()">+</button></div></section>`}
 function addHabit(){let e=document.getElementById('newHabit'),v=e.value.trim();if(!v)return;habits.push({id:newHabitId(),t:v,done:false});save(store.habits,habits);render()}
 function week(){let start=new Date(today);start.setDate(today.getDate()-((today.getDay()+6)%7));return Array.from({length:7},(_,i)=>{let d=new Date(start);d.setDate(start.getDate()+i);return `<div class="day ${iso(d)===key?'today':''}"><b>${d.toLocaleDateString('en',{weekday:'short'})}</b><strong>${d.getDate()}</strong>${iso(d)===key?'<em></em>':''}</div>`}).join('')}
-function hero(){const p=todayProgress();return `<section class="hero"><div><div class="eyebrow">Your personal space · ${today.toLocaleDateString('en',{month:'long',year:'numeric'})}</div><h1>${today.toLocaleDateString('en',{weekday:'long'})}</h1><p>${dateLabel(today)} &nbsp;·&nbsp; Make today count, one small step at a time.</p></div><div class="progressbox"><div class="ring" style="--p:${p.percent*3.6}deg"><strong>${p.percent}%</strong></div><div class="progressmeta"><b>Daily progress</b><br>${p.totalTasks?`${p.doneTasks} of ${p.totalTasks} tasks completed`:(p.totalHabits?'No tasks scheduled today':'No tasks today')}<br>${p.doneHabits} / ${p.totalHabits} rituals completed<br><span>Keep your own pace ✳</span></div></div></section>`}
+function hero(){
+ const p=todayProgress();
+ const openTasks=tasks.filter(x=>x.dueDate===key&&!taskIsDone(x,key)).length;
+ const todayEvents=events.filter(e=>e.date===key).length;
+ const remainingHabits=Math.max(0,p.totalHabits-p.doneHabits);
+ return `<section class="hero today-hero">
+  <div class="today-hero-copy">
+   <div class="eyebrow"><span class="today-live-dot"></span> DAYLIGHT · YOUR DAILY SPACE · ${today.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</div>
+   <h1>${today.toLocaleDateString('en',{weekday:'long'})}<span class="today-hero-period">.</span></h1>
+   <p>${dateLabel(today)} <span class="today-hero-separator">/</span> Make room for what matters.</p>
+   <div class="today-hero-actions"><button class="today-hero-action" onclick="document.getElementById('captureText')?.focus()">＋ Quick capture</button><button class="today-hero-link" onclick="go('Week')">Plan your week <span>↗</span></button></div>
+  </div>
+  <div class="today-hero-side">
+   <div class="today-progress-ring ring" style="--p:${p.percent*3.6}deg"><strong>${p.percent}%</strong></div>
+   <div class="today-progress-copy"><b>Daily progress</b><span>${p.doneTasks} of ${p.totalTasks} tasks done</span><span>${p.doneHabits} of ${p.totalHabits} rituals done</span><small>${p.percent===100?'A beautiful finish. Well done.':'Small steps add up.'}</small></div>
+  </div>
+  <div class="today-hero-stats">
+   <div><span>Tasks to do</span><strong>${openTasks}</strong><small>Due today</small></div>
+   <div><span>Rituals left</span><strong>${remainingHabits}</strong><small>Daily habits</small></div>
+   <div><span>On your calendar</span><strong>${todayEvents}</strong><small>Events today</small></div>
+  </div>
+ </section>`;
+}
 function todayFocus(){
  const pending=tasks.filter(x=>x.dueDate===key&&!taskIsDone(x,key)).slice(0,3);
  return pending.length?pending.map((x,i)=>`<div class="focus-item"><span class="focus-num">${i+1}</span><span>${esc(x.t)}</span><small>${esc(x.cat||'Personal')}</small></div>`).join(''):'<p class="sub">Everything is checked off. Enjoy the breathing room ✳</p>';
