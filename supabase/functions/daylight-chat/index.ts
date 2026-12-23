@@ -196,7 +196,16 @@ Deno.serve(async (req: Request) => {
     if (!user?.id) return json(401, { error: "Please sign in to use Daylight AI." });
 
 
-    const body = await req.json().catch(() => ({}));
+    // Bound request size before parsing. Chat history is useful context, but an
+    // unbounded JSON body can consume Edge Function memory and provider tokens.
+    const contentLength = Number(req.headers.get("content-length") || 0);
+    if (contentLength > 128 * 1024) return json(413, { error: "This Daylight AI request is too large. Please shorten the conversation and try again." });
+    const rawBody = await req.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 128 * 1024) return json(413, { error: "This Daylight AI request is too large. Please shorten the conversation and try again." });
+    let body: any;
+    try { body = JSON.parse(rawBody); }
+    catch { return json(400, { error: "The Daylight AI request was not valid JSON." }); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json(400, { error: "The Daylight AI request format is invalid." });
     if (body?.confirmAction && body?.confirmed === true) {
       const action = body.confirmAction;
       const clean = (v, max=240) => typeof v === "string" ? v.trim().slice(0,max) : "";
