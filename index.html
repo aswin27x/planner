@@ -1025,7 +1025,7 @@ function moneyRenderPortal(){
 }
 function moneyOpenSheet(type='Expense',date=key){moneySheetOpen=true;moneyEntryType=type;moneyAmountExpr='';moneySelectedCategory='';moneySelectedSub='';moneySelectedAccount=moneySelectedAccount||moneyAccounts[0]?.id;moneyEntryDate=date;moneyEntryNote='';moneyEditId=null;render();moneyRenderPortal()}
 function moneyCloseSheet(){moneySheetOpen=false;render();moneyRenderPortal()}
-function moneyOpenEdit(i){const x=expenses[i];if(!x)return;moneyOpenSheet(x.type,x.date||key);moneyEditId=x.id;moneyAmountExpr=String(x.amount);moneySelectedCategory=x.category||'';moneySelectedSub=x.subcategory||'';moneySelectedAccount=x.accountId||x.fromAccountId||moneySelectedAccount;moneyTransferTo=x.toAccountId||moneyAccounts.find(a=>a.id!==moneySelectedAccount)?.id||'';moneyEntryNote=x.desc||'';render()}
+function moneyOpenEdit(i){const x=expenses[i];if(!x)return;moneyOpenSheet(x.type,x.date||key);moneyEditId=x.id;moneyAmountExpr=String(x.amount);moneySelectedCategory=x.category||'';moneySelectedSub=x.subcategory||'';moneySelectedAccount=x.accountId||x.fromAccountId||moneySelectedAccount;moneyTransferTo=x.toAccountId||moneyAccounts.find(a=>a.id!==moneySelectedAccount)?.id||'';moneyEntryNote=x.desc||'';render();moneyRenderPortal()}
 function moneyKey(v){if(v==='⌫'){moneyAmountExpr=moneyAmountExpr.slice(0,-1)}else if(v==='.'){if(moneyAmountExpr.includes('.'))return;moneyAmountExpr=moneyAmountExpr?moneyAmountExpr+'.':'0.'}else if(/^\d$/.test(v)){moneyAmountExpr=moneyAmountExpr==='0'?v:moneyAmountExpr+v}else{return}moneyRefreshSheet()}
 function moneyHandleKeyboard(e){
  if(!moneySheetOpen||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
