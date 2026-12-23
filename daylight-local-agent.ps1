@@ -68,6 +68,12 @@ while ($true) {
         break
       }
     }
+    # Recover jobs left in processing after a laptop shutdown or Ollama crash.
+    # A 15-minute lease avoids reclaiming a normally running local inference.
+    $StaleBefore = [Uri]::EscapeDataString((Get-Date).ToUniversalTime().AddMinutes(-15).ToString("o"))
+    $RecoveryHeaders = @{} + $AuthHeaders
+    $RecoveryHeaders["Prefer"] = "return=minimal"
+    Invoke-RestMethod -Method Patch -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?user_id=eq.$UserId&status=eq.processing&updated_at=lt.$StaleBefore" -Headers $RecoveryHeaders -Body (@{status="pending";error="Recovered after the local agent stopped before completing this job.";updated_at=(Get-Date).ToUniversalTime().ToString("o")} | ConvertTo-Json) | Out-Null
     # Parse the REST response explicitly. In Windows PowerShell 5.1, an empty
     # JSON array can become $null; wrapping that in @() creates one null item.
     # That previously caused PATCH requests with id=eq. and repeated HTTP 400s.
