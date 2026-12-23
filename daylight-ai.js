@@ -512,7 +512,7 @@
   $('dl-chat-send').addEventListener('click',send);
   $('dl-ai-provider').addEventListener('change',()=>{
     const provider=$('dl-ai-provider').value;
-    const userId=window.cloudUser?.id;
+    const userId=activeUserId||window.cloudUser?.id;
     if(userId)localStorage.setItem('dl_ai_provider_'+userId,provider);
     setStatus(provider==='local'?'Local Ollama is read-only and needs your Windows agent running.':'Gemini Cloud is ready.');
   });
