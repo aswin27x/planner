@@ -196,10 +196,10 @@ function executeReadTool(name: string, args: any, data: Record<string, any>, tod
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin");
   const corsHeaders = corsHeadersForOrigin(origin);
-  if (origin && !isAllowedOrigin(origin)) return respond(403, { error: "This origin is not allowed to access Daylight AI." }, { "Vary": "Origin" });
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return respond(405, { error: "Method not allowed." }, corsHeaders);
   const respond = (status: number, body: Record<string, unknown>) => json(status, body, corsHeaders);
+  if (origin && !isAllowedOrigin(origin)) return json(403, { error: "This origin is not allowed to access Daylight AI." }, { "Vary": "Origin" });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return respond(405, { error: "Method not allowed." });
 
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
   if (!token) return respond(401, { error: "Please sign in to use Daylight AI." });
@@ -214,7 +214,7 @@ Deno.serve(async (req: Request) => {
       headers: { apikey: publishableKey, Authorization: "Bearer " + token },
     });
     if (!authResponse.ok) return respond(401, { error: "Your session is invalid. Please sign in again." });
-    const user = await authResponse.respond();
+    const user = await authResponse.json();
     if (!user?.id) return respond(401, { error: "Please sign in to use Daylight AI." });
 
 
@@ -240,7 +240,7 @@ Deno.serve(async (req: Request) => {
           body: JSON.stringify({ user_id: user.id, content }),
         });
         if (!response.ok) return respond(502, { error: "I couldn't save this memory securely. No success was reported." });
-        const saved = await response.respond().catch(() => []);
+        const saved = await response.json().catch(() => []);
         if (!Array.isArray(saved) || !saved.length) return respond(502, { error: "The memory save could not be verified." });
         return respond(200, { reply: "Saved to Daylight memory. I'll use it when it is relevant.", saved: true });
       }
@@ -252,7 +252,7 @@ Deno.serve(async (req: Request) => {
           headers: { apikey: publishableKey, Authorization: "Bearer " + token, Prefer: "return=representation" },
         });
         if (!response.ok) return respond(502, { error: "I couldn't delete that memory securely." });
-        const deleted = await response.respond().catch(() => []);
+        const deleted = await response.json().catch(() => []);
         if (!Array.isArray(deleted) || !deleted.length) return respond(409, { error: "That memory was not found or was already deleted." });
         return respond(200, { reply: "Removed that saved memory from Daylight.", saved: true });
       }
@@ -260,7 +260,7 @@ Deno.serve(async (req: Request) => {
         headers: { apikey: publishableKey, Authorization: "Bearer " + token },
       });
       if (!rowResponse.ok) return respond(502, { error: "Could not load your planner before saving. No changes were made." });
-      const rows = await rowResponse.respond();
+      const rows = await rowResponse.json();
       if (!Array.isArray(rows) || !rows.length) return respond(409, { error: "Your cloud planner is not initialised yet. Open the planner, wait for sync, then try again." });
       const current = rows[0];
       const data = current.data && typeof current.data === "object" ? current.data : {};
@@ -313,7 +313,7 @@ Deno.serve(async (req: Request) => {
         console.error("Confirmed planner write failed:", saveResponse.status, detail);
         return respond(saveResponse.status === 403 ? 403 : 502, { error: "I couldn't save this change securely. No success was reported. " + detail });
       }
-      const savedRows = await saveResponse.respond().catch(() => []);
+      const savedRows = await saveResponse.json().catch(() => []);
       if (!Array.isArray(savedRows) || !savedRows.length) return respond(409, { error: "Your planner changed elsewhere just now. Refresh and confirm the action again." });
       return respond(200, { reply: summary, saved: true });
     }
@@ -334,7 +334,7 @@ Deno.serve(async (req: Request) => {
       console.error("Planner read failed:", plannerResponse.status, plannerError);
       return respond(502, { error: "Planner data read failed (HTTP " + plannerResponse.status + "): " + (plannerError || "No database detail returned.") });
     }
-    const rows = await plannerResponse.respond();
+    const rows = await plannerResponse.json();
     const plannerData = rows?.[0]?.data && typeof rows[0].data === "object" ? rows[0].data : {};
     const plannerRowFound = Array.isArray(rows) && rows.length > 0;
     if (!plannerRowFound) console.warn("No cloud planner row exists for authenticated user.");
@@ -343,7 +343,7 @@ Deno.serve(async (req: Request) => {
       console.error("Approved memory read failed:", memoriesResponse.status, memoryError);
       return respond(502, { error: "Daylight could not securely load your saved memories. Please try again; no memory changes were made." });
     }
-    const memories = await memoriesResponse.respond();
+    const memories = await memoriesResponse.json();
     if (!Array.isArray(memories)) {
       console.error("Approved memory read returned an unexpected response.");
       return respond(502, { error: "Daylight received an invalid saved-memory response. Please try again." });
@@ -392,7 +392,7 @@ Deno.serve(async (req: Request) => {
           }),
         },
       );
-      const result = await aiResponse.respond().catch(() => ({}));
+      const result = await aiResponse.json().catch(() => ({}));
       if (!aiResponse.ok) {
         const providerMessage = typeof result?.error?.message === "string" ? result.error.message.slice(0, 240) : "No additional provider detail was returned.";
         console.error("Gemini API error:", aiResponse.status, result?.error?.status || "unknown", providerMessage);
