@@ -423,7 +423,7 @@ Deno.serve(async (req: Request) => {
         }
       }
       if (!calls.length) {
-        const reply = parts.map((part: any) => typeof part.text === "string" ? part.text : "").join("").trim();
+        const reply = parts.filter((part: any) => part.thought !== true).map((part: any) => typeof part.text === "string" ? part.text : "").join("").trim();
         return respond(200, { reply: reply || "I couldn't generate a response this time." });
       }
 
