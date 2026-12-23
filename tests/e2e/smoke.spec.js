@@ -249,6 +249,10 @@ test('Daylight AI CORS only reflects trusted Daylight Vercel origins',async()=>{
  expect(source).toContain('function isAllowedOrigin(origin: string): boolean');
  expect(source).toContain('allowedExactOrigins.has(origin)');
  expect(source).toContain('daylight-life-[a-z0-9]+-personal-5748');
+ expect(source).toContain('daylight-life-os-git-[a-z0-9-]+-personal-5748');
+ const trustedPreview = /^https:\/\/daylight-life-os-git-[a-z0-9-]+-personal-5748\\.vercel\\.app$/;
+ expect(trustedPreview.test('https://daylight-life-os-git-fix-daylight-reliabil-ef851c-personal-5748.vercel.app')).toBeTruthy();
+ expect(trustedPreview.test('https://untrusted.example.com')).toBeFalsy();
  expect(source).toContain('if (origin && !isAllowedOrigin(origin))');
  expect(source).toContain('Access-Control-Allow-Origin": origin');
 });
