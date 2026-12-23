@@ -586,3 +586,14 @@ test('Cancelling a Daylight memory proposal sends no confirmed action',async({pa
  expect(confirmed).toHaveLength(0);
  expect(errors).toEqual([]);
 });
+
+test('Daylight AI forget-memory has an authenticated DELETE grant protected by ownership RLS',async()=>{
+ const fs=require('fs');
+ const path=require('path');
+ const migration=fs.readFileSync(path.join(process.cwd(),'supabase/migrations/20261223160000_grant_ai_memories_authenticated_delete.sql'),'utf8');
+ const schema=fs.readFileSync(path.join(process.cwd(),'supabase/migrations/202612070001_ai_memories.sql'),'utf8');
+ expect(migration.toLowerCase()).toContain('grant delete on public.ai_memories to authenticated');
+ expect(migration.toLowerCase()).not.toContain('to anon');
+ expect(schema).toContain('for delete to authenticated');
+ expect(schema).toContain('using (auth.uid() = user_id)');
+});
