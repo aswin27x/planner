@@ -230,15 +230,15 @@ test('mobile sign-in panel fits viewport without horizontal clipping',async({pag
  expect(metrics.columns.split(' ').length).toBe(1);
 });
 
-test('switching planner tabs does not replay entrance flicker',async({page})=>{
+test('switching planner tabs restores the lightweight entrance animation',async({page})=>{
  await boot(page);
  await page.getByRole('button',{name:'Work',exact:true}).click();
  await expect(page.locator('#view')).toContainText(/work/i);
- await expect(page.locator('#view')).not.toHaveClass(/motion-enter/);
- await expect(page.locator('#view')).not.toHaveClass(/dl-enter/);
+ await expect(page.locator('#view')).toHaveClass(/motion-enter/);
+ await expect(page.locator('#view')).toHaveCSS('animation-name','daylightViewEnter');
  await page.getByRole('button',{name:'Groceries',exact:true}).click();
  await expect(page.locator('#view')).toContainText(/grocer/i);
- await expect(page.locator('#view')).not.toHaveClass(/motion-enter/);
+ await expect(page.locator('#view')).toHaveCSS('animation-name','daylightViewEnter');
 });
 
 test('Daylight AI CORS only reflects trusted Daylight Vercel origins',async()=>{
