@@ -529,11 +529,12 @@ function scheduleCloudSave(){
 async function pushCloudData(){
   if(!cloudUser||applyingCloud||cloudConflict)return;
   if(cloudSaveInFlight){cloudSaveQueued=true;return;}
+  const saveUser=cloudUser,saveGeneration=cloudSessionGeneration;
   cloudSaveInFlight=true;
   try{
     do{
       cloudSaveQueued=false;
-      if(!cloudUser||applyingCloud)return;
+      if(saveGeneration!==cloudSessionGeneration||cloudUser?.id!==saveUser.id||applyingCloud)return;
       const data=currentPlannerData(),serialized=JSON.stringify(data);
       if(serialized===lastCloudJson){setCloudStatus('All changes synced');break;}
       const now=new Date().toISOString();
@@ -542,12 +543,15 @@ async function pushCloudData(){
         // Compare-and-swap: update only the exact cloud version this device last read.
         // If another device saved first, zero rows are returned and local data is kept.
         result=await cloudClient.from('planner_data').update({data,updated_at:now})
-          .eq('user_id',cloudUser.id).eq('updated_at',cloudUpdatedAt).select('updated_at');
+          .eq('user_id',saveUser.id).eq('updated_at',cloudUpdatedAt).select('updated_at');
       }else{
         // First-device bootstrap: INSERT rather than upsert, so a competing first
         // login cannot silently replace the row created by another device.
-        result=await cloudClient.from('planner_data').insert({user_id:cloudUser.id,data,updated_at:now}).select('updated_at');
+        result=await cloudClient.from('planner_data').insert({user_id:saveUser.id,data,updated_at:now}).select('updated_at');
       }
+      // A sign-out/account switch can happen while the request is in flight.
+      // Never let the old account's response mutate the new session's version state.
+      if(saveGeneration!==cloudSessionGeneration||cloudUser?.id!==saveUser.id)break;
       if(result.error){
         const duplicate=/duplicate|unique/i.test(result.error.message||'');
         if(duplicate)storeCloudConflict(data,'Sync conflict · another device created your cloud planner. Choose which version to keep.');else setCloudStatus('Sync paused · '+result.error.message);
