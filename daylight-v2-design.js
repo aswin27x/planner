@@ -143,7 +143,7 @@
   }
   @media(max-width:600px){
    #appShell .money-sheet-backdrop{align-items:center!important}
-   #appShell .money-sheet{width:100%;max-height:calc(100dvh - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
+   #appShell .money-sheet{width:100%!important;height:auto!important;max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;min-height:0!important;box-sizing:border-box!important;flex:0 1 auto!important;overflow-y:auto!important;}
   }
  
  `;
