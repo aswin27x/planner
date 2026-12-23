@@ -623,7 +623,8 @@ test('Checklist supports buy and to-do items, filters, completion and clearing w
  const seed={...baseSeed,dl_groceries:[{t:'Buy rice',done:false},{t:'Clear desk',done:false},{t:'Already finished',done:true}]};
  const errors=await boot(page,seed);
  await page.locator('#nav').getByRole('button',{name:'Checklist',exact:true}).click();
- const navState=await page.evaluate(()=>({hash:location.hash,nav:document.querySelector('#nav button.active')?.textContent,view:document.querySelector('#view')?.textContent||''}));
+ const navState=await page.evaluate(()=>({hash:location.hash,active,nav:document.querySelector('#nav button.active')?.textContent,view:document.querySelector('#view')?.textContent||'',direct:groceriesView().slice(0,140),renderFn:String(render).slice(0,180)}));
+ console.log('Checklist navigation diagnostic',JSON.stringify(navState));
  console.log('Checklist navigation diagnostic',JSON.stringify(navState));
  expect(navState).toMatchObject({hash:'#/checklist',nav:'Checklist'});
  expect(errors).toEqual([]);
