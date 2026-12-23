@@ -9,7 +9,7 @@ const SUPABASE_MOCK=[
 "   if(table==='daylight_ai_conversations'){window.__daylightConversations=window.__daylightConversations||[];let filters={},payload=null,deleting=false;const q={select(){return q},eq(k,v){filters[k]=v;return q},order(){return q},limit:async()=>({data:window.__daylightConversations.filter(x=>x.user_id===filters.user_id).sort((a,b)=>Date.parse(b.updated_at||b.created_at)-Date.parse(a.updated_at||a.created_at)),error:null}),insert(v){payload=v;return {select(){return {single:async()=>{const row={...payload,id:'qa-conv-'+(window.__daylightConversations.length+1),created_at:new Date().toISOString(),updated_at:payload.updated_at||new Date().toISOString()};window.__daylightConversations.push(row);return {data:row,error:null}}}}}},update(v){payload=v;return q},delete(){deleting=true;return q},maybeSingle:async()=>{const row=window.__daylightConversations.find(x=>x.id===filters.id&&x.user_id===filters.user_id);if(!row)return {data:null,error:null};Object.assign(row,payload);return {data:row,error:null}},then(resolve){const index=window.__daylightConversations.findIndex(x=>x.id===filters.id&&x.user_id===filters.user_id);const row=index>=0?window.__daylightConversations[index]:null;if(deleting&&index>=0)window.__daylightConversations.splice(index,1);else if(payload&&row)Object.assign(row,payload);return Promise.resolve({data:row,error:null}).then(resolve)}};return q}",
 "   return {select(){return this},eq(){return this},maybeSingle:async()=>({data:null,error:null}),upsert:async()=>({error:null}),insert(){return {select(){return {single:async()=>({data:{id:'qa-job'},error:null})}}}},single:async()=>({data:{status:'pending',response:null,error:null,updated_at:new Date().toISOString()},error:null})};",
 "  },",
-"  channel:()=>({on(){return this},subscribe(){return this}}),removeChannel:async()=>{},",
+"  channel:()=>{const channel={handlers:[],on(event,filter,handler){this.handlers.push({event,filter,handler});window.__daylightRealtimeHandlers=this.handlers;return this},subscribe(){return this}};return channel},removeChannel:async()=>{},",
 "  functions:{invoke:async(_name,args)=>{const body=args?.body||{};window.__daylightInvocations=window.__daylightInvocations||[];window.__daylightInvocations.push(body);if(body.confirmAction)return {data:{reply:body.confirmAction.type==='save_memory'?'Saved to Daylight memory.':'Removed that saved memory from Daylight.',saved:true},error:null};if(body.message?.toLowerCase().includes('remember'))return {data:{reply:'Please review this memory.',actionProposal:{type:'save_memory',content:'Prefers concise daily planning.',label:'Save this to Daylight memory'}},error:null};if(body.message?.toLowerCase().includes('forget'))return {data:{reply:'Please review this memory deletion.',actionProposal:{type:'forget_memory',memory_id:'123e4567-e89b-12d3-a456-426614174000',content:'Prefers concise daily planning.',label:'Forget this saved memory'}},error:null};if(body.message?.includes('QA_MARKDOWN_XSS'))return {data:{reply:'**Health:** text\\n\\n* item\\n\\n<img src=x onerror=alert(1)>'},error:null};return {data:{reply:'QA response'},error:null}}}",
 " };",
 "}};"
@@ -38,21 +38,27 @@ async function boot(page,seed=baseSeed){
  return errors;
 }
 
-test('planner realtime INSERT and UPDATE do not overwrite dirty local edits',async({page})=>{
+test('planner subscribes to realtime INSERT and UPDATE and applies clean remote snapshots',async({page})=>{
  const errors=await boot(page);
+ const registered=await page.evaluate(()=>window.__daylightRealtimeHandlers?.map(x=>x.event)||[]);
+ expect(registered).toContain('INSERT');
+ expect(registered).toContain('UPDATE');
  await page.evaluate(()=>{
-  window.__realtime={handlers:[]};
-  const channel={on(_event,filter,handler){window.__realtime.handlers.push({filter,handler});return channel},subscribe(){return channel}};
-  window.supabase.createClient=undefined;
+  const handler=window.__daylightRealtimeHandlers.find(x=>x.event==='INSERT').handler;
+  handler({new:{data:{dl_tasks:[{t:'Remote task',cat:'Personal',done:false}]}}});
  });
- // The boot mock exposes channel handlers through a replacement realtime channel.
- await page.evaluate(()=>{
-  const original=window.supabase;
-  if(!original)return;
- });
- // Assert the actual app registered both Postgres event types via the test mock.
- await expect(page.locator('#cloudStatus')).toContainText('All changes synced');
+ await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dl_tasks')||'[]'))).toEqual([{t:'Remote task',cat:'Personal',done:false}]);
  expect(errors).toEqual([]);
+});
+
+test('planner realtime updates preserve dirty local data',async({page})=>{
+ await boot(page);
+ await page.evaluate(()=>{
+  window.save('dl_tasks',[{t:'Local unsaved task',cat:'Personal',done:false}]);
+  const handler=window.__daylightRealtimeHandlers.find(x=>x.event==='UPDATE').handler;
+  handler({new:{data:{dl_tasks:[{t:'Remote stale task',cat:'Personal',done:false}]}}});
+ });
+ await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dl_tasks')||'[]'))).toEqual([{t:'Local unsaved task',cat:'Personal',done:false}]);
 });
 
 test('local AI worker prompt is appended after prior conversation turns',async()=>{
