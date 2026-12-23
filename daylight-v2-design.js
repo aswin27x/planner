@@ -145,7 +145,7 @@
    #appShell .money-sheet-backdrop{align-items:center!important}
    #appShell .money-sheet{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:calc(100% - 24px)!important;max-width:620px!important;height:auto!important;max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;min-height:0!important;box-sizing:border-box!important;overflow-y:auto!important;border-radius:22px!important;}
   }
- 
+
  `;
 
  /* The transaction dialog lives in a body-level portal, outside transformed app shells. */
