@@ -112,7 +112,7 @@ test('cloud conflict recovery can keep this device and retry the save',async({pa
  await expect(page.locator('#cloudStatus')).toContainText('Sync conflict');
  await page.evaluate(()=>window.save('dl_tasks',[{t:'Latest local edit',cat:'Personal',done:false}]));
  await page.getByRole('button',{name:'Keep this device'}).click();
- await expect.poll(()=>page.evaluate(()=>window.__plannerRow.data.dl_tasks.map(({t,cat,done})=>({t,cat,done}))).toEqual([{t:'Latest local edit',cat:'Personal',done:false}]);
+ await expect.poll(()=>page.evaluate(()=>window.__plannerRow.data.dl_tasks.map(({t,cat,done})=>({t,cat,done})))).toEqual([{t:'Latest local edit',cat:'Personal',done:false}]);
  await expect(page.locator('#cloudStatus')).toContainText('All changes synced');
 });
 
