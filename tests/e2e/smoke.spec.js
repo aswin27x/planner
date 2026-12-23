@@ -236,8 +236,8 @@ test('switching planner tabs restores the lightweight entrance animation',async(
  await expect(page.locator('#view')).toContainText(/work/i);
  await expect(page.locator('#view')).toHaveClass(/motion-enter/);
  await expect(page.locator('#view')).toHaveCSS('animation-name','daylightViewEnter');
- await page.getByRole('button',{name:'Groceries',exact:true}).click();
- await expect(page.locator('#view')).toContainText(/grocer/i);
+ await page.getByRole('button',{name:'Checklist',exact:true}).click();
+ await expect(page.locator('#view')).toContainText(/checklist/i);
  await expect(page.locator('#view')).toHaveCSS('animation-name','daylightViewEnter');
 });
 
@@ -292,7 +292,7 @@ test('local AI worker prompt is appended after prior conversation turns',async()
 
 test('all planner tabs render and their primary buttons respond without browser errors',async({page})=>{
  const errors=await boot(page);
- const tabs=['Today','Week','Work','Calendar','Groceries','Self-care','Fitness','Notebook','Notes','Money','Rules'];
+ const tabs=['Today','Week','Work','Calendar','Checklist','Self-care','Fitness','Notebook','Notes','Money','Rules'];
  for(const name of tabs){
   await page.getByRole('button',{name,exact:true}).first().click();
   await expect(page.locator('#view')).toBeVisible();
@@ -622,7 +622,8 @@ test('Daylight AI forget-memory has an authenticated DELETE grant protected by o
 test('Checklist supports buy and to-do items, filters, completion and clearing without losing existing groceries',async({page})=>{
  const seed={...baseSeed,dl_groceries:[{t:'Buy rice',done:false},{t:'Clear desk',done:false},{t:'Already finished',done:true}]};
  const errors=await boot(page,seed);
- await page.getByRole('button',{name:'Checklist',exact:true}).click();
+ await page.locator('#nav').getByRole('button',{name:'Checklist',exact:true}).click();
+ await expect(page).toHaveURL(/#\\/checklist$/);
  await expect(page.locator('#view')).toContainText('My checklist');
  await expect(page.locator('#view')).toContainText('2 remaining · 1 completed');
  await expect(page.locator('#view')).toContainText('Buy rice');
