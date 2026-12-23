@@ -42,11 +42,11 @@ async function boot(page,seed=baseSeed){
 
 test('planner subscribes to realtime INSERT and UPDATE and applies clean remote snapshots',async({page})=>{
  const errors=await boot(page);
- const registered=await page.evaluate(()=>window.__daylightRealtimeHandlers?.map(x=>x.event)||[]);
+ const registered=await page.evaluate(()=>window.__daylightRealtimeHandlers?.map(x=>x.filter?.event)||[]);
  expect(registered).toContain('INSERT');
  expect(registered).toContain('UPDATE');
  await page.evaluate(()=>{
-  const handler=window.__daylightRealtimeHandlers.find(x=>x.event==='INSERT').handler;
+  const handler=window.__daylightRealtimeHandlers.find(x=>x.filter?.event==='INSERT').handler;
   handler({new:{data:{dl_tasks:[{t:'Remote task',cat:'Personal',done:false}]}}});
  });
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dl_tasks')||'[]'))).toEqual([{t:'Remote task',cat:'Personal',done:false}]);
@@ -56,7 +56,7 @@ test('planner subscribes to realtime INSERT and UPDATE and applies clean remote 
 test('planner realtime UPDATE applies a clean remote snapshot',async({page})=>{
  const errors=await boot(page);
  await page.evaluate(()=>{
-  const handler=window.__daylightRealtimeHandlers.find(x=>x.event==='UPDATE').handler;
+  const handler=window.__daylightRealtimeHandlers.find(x=>x.filter?.event==='UPDATE').handler;
   const remote={dl_tasks:[{t:'Remote update',cat:'Business',done:false}]};
   handler({new:{data:remote}});
  });
@@ -68,7 +68,7 @@ test('planner realtime updates preserve dirty local data',async({page})=>{
  await boot(page);
  await page.evaluate(()=>{
   window.save('dl_tasks',[{t:'Local unsaved task',cat:'Personal',done:false}]);
-  const handler=window.__daylightRealtimeHandlers.find(x=>x.event==='UPDATE').handler;
+  const handler=window.__daylightRealtimeHandlers.find(x=>x.filter?.event==='UPDATE').handler;
   handler({new:{data:{dl_tasks:[{t:'Remote stale task',cat:'Personal',done:false}]}}});
  });
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dl_tasks')||'[]'))).toEqual([{t:'Local unsaved task',cat:'Personal',done:false}]);
@@ -80,7 +80,7 @@ test('planner compare-and-swap preserves local edits when another device saves f
   window.save('dl_tasks',[{t:'My local edit',cat:'Personal',done:false}]);
   window.__plannerRow.data={dl_tasks:[{t:'Other device edit',cat:'Work',done:false}]};
   window.__plannerRow.updated_at='2026-12-23T14:00:00.000Z';
-  const handler=window.__daylightRealtimeHandlers.find(x=>x.event==='UPDATE').handler;
+  const handler=window.__daylightRealtimeHandlers.find(x=>x.filter?.event==='UPDATE').handler;
   handler({new:window.__plannerRow});
  });
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dl_tasks')||'[]'))).toEqual([{t:'My local edit',cat:'Personal',done:false}]);
@@ -93,7 +93,7 @@ test('cloud conflict recovery can restore the latest cloud version',async({page}
   window.save('dl_tasks',[{t:'Local copy',cat:'Personal',done:false}]);
   window.__plannerRow.data={dl_tasks:[{t:'Cloud copy',cat:'Business',done:false}]};
   window.__plannerRow.updated_at='2026-12-23T15:00:00.000Z';
-  window.__daylightRealtimeHandlers.find(x=>x.event==='UPDATE').handler({new:window.__plannerRow});
+  window.__daylightRealtimeHandlers.find(x=>x.filter?.event==='UPDATE').handler({new:window.__plannerRow});
  });
  await expect(page.locator('#cloudStatus')).toContainText('Sync conflict');
  await page.getByRole('button',{name:'Use cloud version'}).click();
@@ -107,7 +107,7 @@ test('cloud conflict recovery can keep this device and retry the save',async({pa
   window.save('dl_tasks',[{t:'Local copy',cat:'Personal',done:false}]);
   window.__plannerRow.data={dl_tasks:[{t:'Cloud copy',cat:'Business',done:false}]};
   window.__plannerRow.updated_at='2026-12-23T15:01:00.000Z';
-  window.__daylightRealtimeHandlers.find(x=>x.event==='UPDATE').handler({new:window.__plannerRow});
+  window.__daylightRealtimeHandlers.find(x=>x.filter?.event==='UPDATE').handler({new:window.__plannerRow});
  });
  await expect(page.locator('#cloudStatus')).toContainText('Sync conflict');
  await page.evaluate(()=>window.save('dl_tasks',[{t:'Latest local edit',cat:'Personal',done:false}]));
