@@ -631,6 +631,11 @@ async function pushCloudData(){
   }
 }
 async function startCloudSession(user){
+  // A browser's planner cache belongs to one account only. Keep it for the same
+  // user across ordinary sign-outs, but never bootstrap it into a different user.
+  const previousAccountId=localStorage.getItem('dl_active_account_id');
+  if(previousAccountId&&previousAccountId!==user.id)clearLocalPlannerData();
+  localStorage.setItem('dl_active_account_id',user.id);
   const generation=++cloudSessionGeneration;
   cloudUser=user;
   cloudConflict=null;
@@ -720,6 +725,7 @@ function clearLocalPlannerData(){
   // this browser can never inherit the previous account's unsynced local data.
   for(const key of cloudKeys)localStorage.removeItem(key);
   localStorage.removeItem('dl_cloud_conflict_backup');
+  localStorage.removeItem('dl_active_account_id');
 }
 async function signOutPlanner(){
   if(!cloudUser){await cloudClient.auth.signOut();location.reload();return;}
@@ -748,7 +754,33 @@ async function bootCloudAuth(){
   const {data}=await cloudClient.auth.getSession();
   if(data.session)await startCloudSession(data.session.user);
   else{document.getElementById('authPanel').style.display='grid';document.getElementById('appShell').style.display='none';}
-  cloudClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session&&!cloudUser)startCloudSession(session.user);});
+  cloudClient.auth.onAuthStateChange((event,session)=>{
+    if(event==='SIGNED_OUT'){
+      // A sign-out from another tab/device invalidates this tab too. Keep the
+      // same account's local-first cache; startCloudSession clears it if a
+      // different account signs in later.
+      cloudSessionGeneration++;
+      clearTimeout(cloudTimer);cloudTimer=null;cloudSaveQueued=false;
+      const previousChannel=cloudChannel;cloudChannel=null;
+      if(previousChannel)void cloudClient.removeChannel(previousChannel);
+      cloudUser=null;cloudUpdatedAt=null;lastCloudJson='';cloudConflict=null;
+      location.reload();
+      return;
+    }
+    if(event==='SIGNED_IN'&&session){
+      if(cloudUser&&cloudUser.id!==session.user.id){
+        // Force a clean boot so the account-id guard runs before any local
+        // planner state can be uploaded for the newly authenticated account.
+        cloudSessionGeneration++;
+        clearTimeout(cloudTimer);cloudTimer=null;cloudSaveQueued=false;
+        const previousChannel=cloudChannel;cloudChannel=null;
+        if(previousChannel)void cloudClient.removeChannel(previousChannel);
+        cloudUser=null;location.reload();
+        return;
+      }
+      if(!cloudUser)void startCloudSession(session.user);
+    }
+  });
 }
 
 let tasks=load(store.tasks,[
