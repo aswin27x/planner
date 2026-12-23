@@ -11,8 +11,8 @@ This checklist separates repository/CI checks from live integration checks. Do n
 - Anonymous role has no SELECT or INSERT privileges on `daylight_local_jobs`.
 - Authenticated role has the SELECT, INSERT, and UPDATE privileges required by the Local AI queue.
 - The Local AI queue schema already exists in production under an earlier migration. Do not reapply a duplicate table migration.
-- The `ai_memories` table has a user-owned DELETE RLS policy. The branch contains migration `20261223160000_grant_ai_memories_authenticated_delete.sql`, but the connected production migration history does **not** list it; the SQL grant is therefore not verified as applied. Apply it through the reviewed production migration process before enabling the forget-memory action in production.
-- Supabase security checks report leaked-password protection disabled (warning). Performance checks report two unused indexes; do not remove them without confirming expected future use and query patterns.
+- The `ai_memories` table has a user-owned DELETE RLS policy, but a fresh read-only production SQL check confirms `authenticated` currently has **no DELETE table privilege** (`false`); `anon` also has no DELETE privilege (`false`). The policy remains scoped to `auth.uid() = user_id`. The branch migration `20261223160000_grant_ai_memories_authenticated_delete.sql` is absent from the connected production migration history. The forget-memory DELETE path therefore remains blocked in production until the exact migration is approved, applied, and re-verified.
+- Supabase security checks report leaked-password protection disabled (warning). Performance checks report two unused indexes (`ai_memories_user_id_idx` and `daylight_local_jobs_user_status_created_idx`); live catalog inspection confirms both exist. Do not remove them without confirming expected future use and query patterns.
 
 ## Repository and CI checks
 
