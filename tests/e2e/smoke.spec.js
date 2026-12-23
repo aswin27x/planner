@@ -244,13 +244,13 @@ test('switching planner tabs restores the lightweight entrance animation',async(
 test('tab transitions work with browser back and forward navigation',async({page})=>{
  await boot(page);
  await page.getByRole('button',{name:'Work',exact:true}).click();
- await page.getByRole('button',{name:'Groceries',exact:true}).click();
+ await page.getByRole('button',{name:'Checklist',exact:true}).click();
  await page.goBack();
  await expect(page.locator('#view')).toHaveCSS('animation-name','daylightViewEnter');
  await expect(page.getByRole('button',{name:'Work',exact:true})).toHaveClass(/active/);
  await page.goForward();
  await expect(page.locator('#view')).toHaveCSS('animation-name','daylightViewEnter');
- await expect(page.getByRole('button',{name:'Groceries',exact:true})).toHaveClass(/active/);
+ await expect(page.getByRole('button',{name:'Checklist',exact:true})).toHaveClass(/active/);
 });
 
 test('reduced-motion preference disables tab and page entrance animations',async({page})=>{
