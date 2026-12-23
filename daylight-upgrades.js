@@ -98,9 +98,11 @@ Object.assign(window,{
  applyPlannerData(d){_ap(d);lastDay=load('dl_task_day','')},
  render(){if(typeof refreshDayContext==='function')refreshDayContext();rollover();
   const map={Today:todayView,Week:weekView,Work:workView,Calendar:calendarView,Groceries:groceriesView,'Self-care':selfcareView,Fitness:fitnessView,Notebook:notebookView,Notes:notesView,Money:moneyView,Rules:rulesView};
-  const vw=$('view'),changed=active!==prevActive;prevActive=active;
+  const vw=$('view');prevActive=active;
   vw.innerHTML=(map[active]||todayView)();
-  vw.classList.remove('dl-enter');if(changed){void vw.offsetWidth;vw.classList.add('dl-enter')}
+  // The base app and upgrade layer previously replayed separate entrance
+  // animations, creating a double flicker on phones. Keep tab changes immediate.
+  vw.classList.remove('dl-enter');
   if(active==='Money'){const b=$('moneySaveButton');b&&b.addEventListener('click',addMoney);showSubscriptionReminders()}
   if(active==='Notebook')$('notes').addEventListener('input',e=>{notes=e.target.value;save(store.notes,notes);$('noteStatus').textContent='Saved just now'});
   if(active==='Notes'){
