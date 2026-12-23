@@ -261,6 +261,14 @@ test('reduced-motion preference disables tab and page entrance animations',async
  await expect(page.getByRole('button',{name:'Work',exact:true})).toHaveCSS('animation-name','none');
 });
 
+test('confirmed Daylight AI notebook writes append real line breaks',async()=>{
+ const fs=require('fs');
+ const path=require('path');
+ const source=fs.readFileSync(path.join(process.cwd(),'supabase/functions/daylight-chat/index.ts'),'utf8');
+ expect(source).toContain('old + "\\n\\n" + note');
+ expect(source).not.toContain('old + "\\\\n\\\\n" + note');
+});
+
 test('Daylight AI CORS only reflects trusted Daylight Vercel origins',async()=>{
  const fs=require('fs');
  const path=require('path');
