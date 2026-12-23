@@ -150,7 +150,7 @@ test('Daylight AI hides internal thought parts and always clears its thinking in
 
 test('Daylight AI exposes Gemini and local Ollama provider modes with account persistence',async({page})=>{
  const errors=await boot(page);
- await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
+ await page.locator('#dl-chat-launcher').click();
  const provider=page.locator('#dl-ai-provider');
  await expect(provider).toBeVisible();
  await expect(provider.locator('option')).toHaveCount(2);
