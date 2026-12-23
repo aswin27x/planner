@@ -422,7 +422,7 @@ function save(k,v){localStorage.setItem(k,JSON.stringify(v));scheduleCloudSave()
 const SUPABASE_URL='https://ojmybetstbcefmzkxtow.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_NejmBNIKOckfaSyM60xerg_j0roTymV';
 const cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
-let cloudUser=null, cloudChannel=null, cloudTimer=null, applyingCloud=false, lastCloudJson='',cloudUpdatedAt=null;
+let cloudUser=null, cloudChannel=null, cloudTimer=null, applyingCloud=false, lastCloudJson='',cloudUpdatedAt=null,cloudSessionGeneration=0;
 const cloudKeys=['dl_tasks','dl_notes','dl_expenses','dl_habits','dl_weight','dl_groceries','dl_events','dl_rules','dl_reflections','dl_money_accounts','dl_money_categories','dl_subscriptions','dl_idea_notes','dl_habit_history','dl_habit_day','dl_completion_by_date'];
 function currentPlannerData(){
   const d={};
