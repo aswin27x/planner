@@ -68,9 +68,12 @@
   .dl-chat-proposal button.cancel{background:#fffefa;color:#5f5d56;border-color:#e9e5dc}
   .dl-chat-compose{padding:11px 12px;border-top:1px solid #eeeae2;background:#fffefa}
   .dl-chat-compose textarea{display:block;width:100%;min-height:43px;max-height:110px;resize:vertical;border:1px solid #e9e5dc;border-radius:12px;padding:10px;font:13px/1.4 inherit;color:#292923;background:white}
-  .dl-chat-actions{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .dl-chat-actions{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
   .dl-chat-actions button{border:1px solid #e9e5dc;background:#fffefa;border-radius:10px;padding:8px 11px;color:#5f5d56;font-size:12px}
+  .dl-chat-provider{display:flex;align-items:center;gap:5px;color:#777;font-size:10px;white-space:nowrap}
+  .dl-chat-provider select{max-width:145px;min-height:34px;border:1px solid #e9e5dc;border-radius:9px;padding:5px 7px;background:#fffefa;color:#4f4b43;font-size:11px}
   .dl-chat-actions button.primary{background:#292923;color:white;border-color:#292923;margin-left:auto}
+  @media(max-width:520px){.dl-chat-provider select{max-width:125px}.dl-chat-actions{gap:6px}.dl-chat-actions button{padding:7px 9px}}
   .dl-chat-status{font-size:10px;color:#85847b;margin-top:7px;min-height:14px}
   @media(max-width:520px){.dl-chat-head{gap:6px;padding:12px}.dl-chat-brand small{display:none}.dl-chat-head #dl-chat-new,.dl-chat-head #dl-chat-history{font-size:10px;padding:6px 5px}#dl-chat-launcher{right:15px;bottom:16px;width:56px;height:56px}#dl-chat-panel{right:8px;left:8px;bottom:8px;width:auto;height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);border-radius:19px}#dl-chat-panel.open~#dl-chat-launcher{display:none!important}}
 
@@ -176,7 +179,7 @@
   panel.innerHTML=`
     <header class="dl-chat-head"><div class="dl-chat-orb dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-listener"></span></div><div class="dl-chat-brand"><strong>Daylight</strong><small>Friendly · thoughtful · here to help</small></div><button id="dl-chat-new" type="button">New chat</button><button id="dl-chat-history" type="button" aria-label="Conversation history">History</button><button class="dl-chat-minimize" type="button" aria-label="Minimize chat" title="Minimize">−</button><button class="dl-chat-close" type="button" aria-label="Close chat">×</button></header>
     <div class="dl-chat-messages" id="dl-chat-messages" aria-live="polite"></div>
-    <div class="dl-chat-compose"><textarea id="dl-chat-input" rows="2" placeholder="Message Daylight…"></textarea><div class="dl-chat-actions"><button id="dl-chat-mic" type="button" aria-label="Use voice input">🎙 Speak</button><button id="dl-chat-send" class="primary" type="button">Send</button></div><div id="dl-chat-status" class="dl-chat-status">Ready when you are</div></div>`;
+    <div class="dl-chat-compose"><textarea id="dl-chat-input" rows="2" placeholder="Message Daylight…"></textarea><div class="dl-chat-actions"><label class="dl-chat-provider">AI <select id="dl-ai-provider" aria-label="AI provider"><option value="gemini">Gemini Cloud</option><option value="local">Local Ollama</option></select></label><button id="dl-chat-mic" type="button" aria-label="Use voice input">🎙 Speak</button><button id="dl-chat-send" class="primary" type="button">Send</button></div><div id="dl-chat-status" class="dl-chat-status">Ready when you are</div></div>`;
   document.body.append(launcher,panel);
 
   const $=id=>document.getElementById(id);
@@ -300,6 +303,8 @@
     const box=$('dl-chat-messages');box.replaceChildren();$('dl-chat-history-panel')?.remove();
     let userId=null;try{const {data:{session}}=await cloudClient.auth.getSession();userId=session?.user?.id||null}catch{}
     const items=ensureMessageIds(userId?await loadConversations(userId):[]);if(userId)setHistory(userId,items);
+    const providerSelect=$('dl-ai-provider');
+    if(providerSelect)providerSelect.value=userId&&localStorage.getItem('dl_ai_provider_'+userId)==='local'?'local':'gemini';
     const canned=/^(hello!?\s*(i['’]m|it['’]s) daylight[.!]?.*|hello again!?\s*how['’]s everything going\?.*|hello!?\s*how can i help you make the most of your day today\?)$/i;
     const visible=items.filter(m=>!(m.role==='assistant'&&typeof m.content==='string'&&canned.test(m.content.trim())));
     if(!visible.length)addMessageRow({id:'welcome',role:'assistant',content:'Hello! I’m Daylight. I can help organise your day, think through decisions and understand your planner. What would you like to work on?'},-1,{actions:false});
@@ -370,6 +375,9 @@
     if(p.type==='add_task')return 'Task: '+p.title+' · '+p.category;
     if(p.type==='complete_task')return 'Mark completed: '+p.title;
     if(p.type==='edit_task')return 'Task: '+p.current_title+' → '+(p.new_title||p.current_title)+(p.category?' · '+p.category:'');
+    if(p.type==='add_checklist_item')return 'Checklist item: '+p.item;
+    if(p.type==='complete_checklist_item')return 'Complete checklist item: '+p.item;
+    if(p.type==='remove_checklist_item')return 'Remove checklist item: '+p.item;
     return 'Requested planner change';
   }
   function showProposal(p){
@@ -457,16 +465,27 @@
       history.push({id:'msg-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),role:'user',content:message});setHistory(userId,history);
       addMessageRow(history[history.length-1],history.length-1);input.value='';
       typingRow=addTypingRow();
-      setStatus('Daylight is thinking…');
-      const invokePromise=cloudClient.functions.invoke('daylight-chat',{body:{message,history:history.slice(-12),context:plannerContext()}});
-      timeoutId=null;
-      const timeoutPromise=new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error('Daylight AI took too long to respond. Please check your connection and try again.')),35000)});
-      const {data:result,error}=await Promise.race([invokePromise,timeoutPromise]);
-      clearTimeout(timeoutId);
-      if(error){
-        let detail='';
-        try{const payload=await error.context?.json();detail=payload?.error||payload?.message||''}catch{}
-        throw new Error(detail||error.message||'The AI service could not respond.');
+      const provider=$('dl-ai-provider')?.value==='local'?'local':'gemini';
+      localStorage.setItem('dl_ai_provider_'+userId,provider);
+      let result;
+      if(provider==='local'){
+        setStatus('Local Ollama · read-only · waiting for your laptop…');
+        const localReply=await sendLocal(message,history.slice(0,-1));
+        result={reply:localReply};
+      }else{
+        setStatus('Daylight is thinking…');
+        const invokePromise=cloudClient.functions.invoke('daylight-chat',{body:{message,history:history.slice(-12),context:plannerContext()}});
+        timeoutId=null;
+        const timeoutPromise=new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error('Daylight AI took too long to respond. Please check your connection and try again.')),35000)});
+        const response=await Promise.race([invokePromise,timeoutPromise]);
+        clearTimeout(timeoutId);
+        const {data,error}=response;
+        if(error){
+          let detail='';
+          try{const payload=await error.context?.json();detail=payload?.error||payload?.message||''}catch{}
+          throw new Error(detail||error.message||'The AI service could not respond.');
+        }
+        result=data;
       }
       if(!result||typeof result.reply!=='string')throw new Error('Daylight returned an unexpected response. Please try again.');
       typingRow?.remove();typingRow=null;
@@ -491,6 +510,12 @@
   $('dl-chat-new').addEventListener('click',startNewChat);
   $('dl-chat-history').addEventListener('click',showConversationHistory);
   $('dl-chat-send').addEventListener('click',send);
+  $('dl-ai-provider').addEventListener('change',()=>{
+    const provider=$('dl-ai-provider').value;
+    const userId=window.cloudUser?.id;
+    if(userId)localStorage.setItem('dl_ai_provider_'+userId,provider);
+    setStatus(provider==='local'?'Local Ollama is read-only and needs your Windows agent running.':'Gemini Cloud is ready.');
+  });
   $('dl-chat-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
   $('dl-chat-mic').addEventListener('click',()=>{
     const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
