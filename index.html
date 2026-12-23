@@ -508,7 +508,9 @@ async function pushCloudData(){
     if(cloudSaveQueued&&cloudUser&&!applyingCloud){cloudSaveQueued=false;clearTimeout(cloudTimer);cloudTimer=setTimeout(pushCloudData,0);}
   }
 }
+let cloudSessionGeneration=0;
 async function startCloudSession(user){
+  const generation=++cloudSessionGeneration;
   cloudUser=user;
   document.getElementById('authPanel').style.display='none';
   document.getElementById('appShell').style.display='block';
@@ -517,22 +519,45 @@ async function startCloudSession(user){
   document.getElementById('appShell').classList.add('motion-enter');
   setCloudStatus('Connecting to your private planner…');
   const {data:row,error}=await cloudClient.from('planner_data').select('data,updated_at').eq('user_id',user.id).maybeSingle();
+  if(generation!==cloudSessionGeneration||cloudUser?.id!==user.id)return;
   if(error){setCloudStatus('Cloud connection error · '+error.message);return;}
   if(row&&row.data&&Object.keys(row.data).length){
     const remote=JSON.stringify(row.data);
     const local=JSON.stringify(currentPlannerData());
     if(remote!==local){applyPlannerData(row.data);lastCloudJson=remote;nav();render();}
-    lastCloudJson=remote;
+    else lastCloudJson=remote;
   }else{
     // First login: migrate this browser's existing V1 planner into the user's cloud row.
     await pushCloudData();
+    if(generation!==cloudSessionGeneration||cloudUser?.id!==user.id)return;
   }
+  // Subscribe to INSERT and UPDATE. INSERT matters when another device creates
+  // the first cloud row while this device is already open.
   if(cloudChannel)await cloudClient.removeChannel(cloudChannel);
-  cloudChannel=cloudClient.channel('planner-'+user.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'planner_data',filter:'user_id=eq.'+user.id},payload=>{
-    const incoming=payload.new&&payload.new.data;if(!incoming)return;
-    const serialized=JSON.stringify(incoming);if(serialized===lastCloudJson)return;
-    applyPlannerData(incoming);lastCloudJson=serialized;nav();render();
-  }).subscribe();
+  if(generation!==cloudSessionGeneration||cloudUser?.id!==user.id)return;
+  const applyRemotePayload=payload=>{
+    if(generation!==cloudSessionGeneration||cloudUser?.id!==user.id)return;
+    const incoming=payload.new&&payload.new.data;
+    if(!incoming)return;
+    const serialized=JSON.stringify(incoming);
+    if(serialized===lastCloudJson)return;
+    // A remote snapshot must never replace unsaved local edits or race an in-flight
+    // local write. Queue a fresh local save instead; its serialized save loop sends
+    // the latest local snapshot once the current request finishes.
+    if(cloudSaveInFlight||cloudSaveQueued||cloudTimer||JSON.stringify(currentPlannerData())!==lastCloudJson){
+      cloudSaveQueued=true;
+      clearTimeout(cloudTimer);
+      cloudTimer=setTimeout(pushCloudData,0);
+      return;
+    }
+    applyPlannerData(incoming);
+    lastCloudJson=serialized;
+    nav();render();
+  };
+  cloudChannel=cloudClient.channel('planner-'+user.id)
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'planner_data',filter:'user_id=eq.'+user.id},applyRemotePayload)
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'planner_data',filter:'user_id=eq.'+user.id},applyRemotePayload)
+    .subscribe();
   setCloudStatus('All changes synced · '+user.email);
 }
 let authRequestPending=false;
