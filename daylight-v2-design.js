@@ -106,5 +106,47 @@
   #appShell nav button.active{animation:none!important}
  }
  `;
+
+ /* Interaction fixes from mobile acceptance review */
+ #appShell .brand>span{
+  text-transform:none!important;
+  letter-spacing:0!important;
+  font-family:inherit!important;
+  font-weight:400!important;
+  color:#a39b8e!important;
+ }
+ #appShell .checklist-filter{
+  min-height:42px;
+  padding:10px 15px;
+  line-height:1.2;
+  white-space:nowrap;
+  color:#68665e!important;
+  background:#fffefa!important;
+  border:1px solid #e7e1d7!important;
+ }
+ #appShell .checklist-filter[aria-pressed="true"]{
+  background:#292923!important;
+  color:#fffefa!important;
+  border-color:#292923!important;
+  box-shadow:0 3px 9px #29292320;
+ }
+ #appShell .money-sheet-backdrop{
+  align-items:center;
+  padding: max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));
+  overflow-y:auto;
+ }
+ #appShell .money-sheet{
+  width:min(100%,620px);
+  max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  border-radius:22px;
+  padding:17px 16px max(18px,env(safe-area-inset-bottom));
+  box-shadow:0 22px 70px #17171138;
+  overscroll-behavior:contain;
+ }
+ @media(max-width:600px){
+  #appShell .money-sheet-backdrop{align-items:center}
+  #appShell .money-sheet{width:100%;max-height:calc(100dvh - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
+ }
+
  document.head.appendChild(style);
 })();
