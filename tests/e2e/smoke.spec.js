@@ -261,6 +261,19 @@ test('reduced-motion preference disables tab and page entrance animations',async
  await expect(page.getByRole('button',{name:'Work',exact:true})).toHaveCSS('animation-name','none');
 });
 
+test('Daylight AI confirmed writes remain scoped to the signed-in user and reject stale planner versions',async()=>{
+ const fs=require('fs');
+ const path=require('path');
+ const source=fs.readFileSync(path.join(process.cwd(),'supabase/functions/daylight-chat/index.ts'),'utf8');
+ expect(source).toContain('"&user_id=eq." + encodeURIComponent(user.id)');
+ expect(source).toContain('"&updated_at=eq." + encodeURIComponent(current.updated_at)');
+ expect(source).toContain('Prefer: "return=representation"');
+ expect(source).toContain('if (!Array.isArray(savedRows) || !savedRows.length) return respond(409');
+ expect(source).toContain('"&user_id=eq." + encodeURIComponent(user.id)');
+ expect(source).toContain('method: "DELETE"');
+ expect(source).toContain('if (!Array.isArray(deleted) || !deleted.length) return respond(409');
+});
+
 test('confirmed Daylight AI notebook writes append real line breaks',async()=>{
  const fs=require('fs');
  const path=require('path');
