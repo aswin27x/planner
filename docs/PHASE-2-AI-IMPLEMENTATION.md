@@ -10,6 +10,7 @@ Make Daylight AI more useful as a planner-aware personal assistant while preserv
 - **Gemini Cloud** is the default and supports planner-aware chat plus confirmed planner actions.
 - **Local Ollama** routes through the existing authenticated, user-owned Supabase local-job queue.
 - Provider preference is stored per signed-in account in local storage and defaults to Gemini Cloud.
+- Voice input remains available through browser speech recognition; optional spoken replies can be toggled on/off and the preference is stored per account. Voice output is off by default.
 - Local mode is clearly marked read-only and requires the Windows local agent. It does not perform planner writes.
 - No paid provider, API key, billing plan, or cloud fallback was added.
 
@@ -44,6 +45,7 @@ The full GitHub QA workflow is required before calling the code complete: lint, 
 - [ ] Adding, completing, and removing Checklist items always shows a confirmation proposal first.
 - [ ] Duplicate Checklist additions and ambiguous/missing item matches are rejected without writing.
 - [ ] Local Ollama selection persists for the signed-in account and shows its read-only limitation.
+- [ ] Optional voice replies are off by default, can be enabled/disabled, and persist per account.
 - [ ] Local Ollama completes a real request with the Windows agent running.
 - [ ] Exact-head Vercel preview is READY and tested on phone and desktop.
 
