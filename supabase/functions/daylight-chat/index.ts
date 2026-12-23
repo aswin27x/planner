@@ -112,7 +112,15 @@ function safeArray(value: unknown): any[] { return Array.isArray(value) ? value 
 function validDate(value: unknown): string | null {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const d = new Date(value + "T00:00:00Z");
-  return Number.isNaN(d.getTime()) ? null : value;
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== value) return null;
+  return value;
+}
+function indiaDateKey(instant = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(instant);
+  const part = (type: string) => parts.find((item) => item.type === type)?.value || "";
+  return part("year") + "-" + part("month") + "-" + part("day");
 }
 function addDays(date: string, days: number): string {
   const d = new Date(date + "T00:00:00Z");
@@ -310,7 +318,7 @@ Deno.serve(async (req: Request) => {
       return json(502, { error: "Daylight received an invalid saved-memory response. Please try again." });
     }
 
-    const today = new Date().toISOString().slice(0, 10);
+    const today = indiaDateKey();
     const system = [
       "Cloud planner row available: " + String(plannerRowFound),
       "You are Daylight, the personal assistant inside Daylight Life OS.",
