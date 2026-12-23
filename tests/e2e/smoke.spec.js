@@ -261,6 +261,25 @@ test('reduced-motion preference disables tab and page entrance animations',async
  await expect(page.getByRole('button',{name:'Work',exact:true})).toHaveCSS('animation-name','none');
 });
 
+test('cloud planner cache is isolated when the authenticated account changes',async()=>{
+ const fs=require('fs');
+ const path=require('path');
+ const source=fs.readFileSync(path.join(process.cwd(),'index.html'),'utf8');
+ const sessionStart=source.indexOf('async function startCloudSession(user){');
+ const sessionBody=source.slice(sessionStart,source.indexOf('async function signInOrCreate',sessionStart));
+ expect(sessionBody).toContain("localStorage.getItem('dl_active_account_id')");
+ expect(sessionBody).toContain('previousAccountId!==user.id)clearLocalPlannerData()');
+ expect(sessionBody).toContain("localStorage.setItem('dl_active_account_id',user.id)");
+ expect(sessionBody.indexOf('previousAccountId!==user.id')).toBeLessThan(sessionBody.indexOf('const generation=++cloudSessionGeneration'));
+ const authStart=source.indexOf('cloudClient.auth.onAuthStateChange((event,session)=>{');
+ const authBody=source.slice(authStart,source.indexOf('});',authStart)+3);
+ expect(authBody).toContain("if(event==='SIGNED_OUT')");
+ expect(authBody).toContain('cloudSessionGeneration++');
+ expect(authBody).toContain('location.reload()');
+ expect(authBody).toContain('cloudUser.id!==session.user.id');
+ expect(authBody).toContain('if(!cloudUser)void startCloudSession(session.user)');
+});
+
 test('Daylight AI confirmed writes remain scoped to the signed-in user and reject stale planner versions',async()=>{
  const fs=require('fs');
  const path=require('path');
