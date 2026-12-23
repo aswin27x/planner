@@ -277,6 +277,9 @@ test('cloud planner cache is isolated when the authenticated account changes',as
  expect(authBody).toContain('cloudSessionGeneration++');
  expect(authBody).toContain('location.reload()');
  expect(authBody).toContain('cloudUser.id!==session.user.id');
+ expect(source).toContain('let authRequestPending=false,plannerSignOutInProgress=false;');
+ expect(authBody).toContain('if(!plannerSignOutInProgress)location.reload()');
+ expect(source).toContain('plannerSignOutInProgress=true;');
  expect(authBody).toContain('if(!cloudUser)void startCloudSession(session.user)');
 });
 
