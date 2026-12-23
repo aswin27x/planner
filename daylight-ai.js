@@ -356,7 +356,7 @@
   function speakAssistant(text){
     if(!voiceOutputEnabled||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
     window.speechSynthesis.cancel();
-    const spoken=String(text||'').replace(/[\\x60*_#>]/g,' ').replace(/\\s+/g,' ').trim();
+    const spoken=String(text||'').replace(/[*_#>]/g,' ').replace(/\s+/g,' ').trim();
     if(!spoken)return;
     const utterance=new window.SpeechSynthesisUtterance(spoken);
     utterance.lang='en-IN';utterance.rate=.96;utterance.pitch=1;
