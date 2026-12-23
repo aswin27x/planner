@@ -93,6 +93,9 @@ test('local AI worker prompt is appended after prior conversation turns',async()
  expect(script).toContain('$Messages += @{role="user";content=[string]$Job.prompt}');
  expect(script).toContain('if ([string]::IsNullOrWhiteSpace([string]$RefreshToken))');
  expect(script).toContain('Daylight session refresh failed');
+ expect(script).toContain('$ClaimedAt = (Get-Date).ToUniversalTime().ToString("o")');
+ expect(script).toContain('&status=eq.processing&updated_at=eq.$([Uri]::EscapeDataString($ClaimedAt))');
+ expect(script).toContain('Recovered after the local agent stopped before completing this job.');
 });
 
 test('all planner tabs render and their primary buttons respond without browser errors',async({page})=>{
