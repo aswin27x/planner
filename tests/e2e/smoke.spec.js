@@ -149,6 +149,31 @@ test('Today dashboard shows daily command centre and responsive summary',async({
  expect(overflow).toBeFalsy();
 });
 
+test('planner backup export produces a readable JSON snapshot',async({page})=>{
+ await boot(page);
+ const downloadPromise=page.waitForEvent('download');
+ await page.evaluate(()=>exportData());
+ const download=await downloadPromise;
+ expect(download.suggestedFilename()).toMatch(/^daylight-backup-\\d{4}-\\d{2}-\\d{2}\\.json$/);
+ const filePath=await download.path();
+ const fs=require('fs');
+ const backup=JSON.parse(fs.readFileSync(filePath,'utf8'));
+ expect(backup).toHaveProperty('dl_tasks');
+ expect(backup).toHaveProperty('dl_habits');
+ expect(Array.isArray(backup.dl_tasks)).toBeTruthy();
+});
+
+test('planner backup import restores a valid JSON snapshot',async({page})=>{
+ await boot(page);
+ const backup={dl_tasks:[{t:'Restored QA task',cat:'Personal',done:false}],dl_habits:[],dl_groceries:[]};
+ page.once('dialog',dialog=>dialog.accept());
+ const chooserPromise=page.waitForEvent('filechooser');
+ await page.evaluate(()=>importData());
+ const chooser=await chooserPromise;
+ await chooser.setFiles({name:'daylight-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
+ await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dl_tasks')||'[]')[0]?.t)).toBe('Restored QA task');
+});
+
 test('offline and reconnect events provide clear cloud sync feedback',async({page})=>{
  await boot(page);
  await page.evaluate(()=>window.dispatchEvent(new Event('offline')));
