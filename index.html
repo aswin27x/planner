@@ -909,8 +909,8 @@ function groceriesView(){
   <div class="cardhead"><h3>My checklist</h3><span class="pill">${open} remaining · ${done} completed</span></div>
   <div class="weektools" role="group" aria-label="Checklist filter">
    <button class="secondary checklist-filter" aria-pressed="${checklistFilter==='open'}" onclick="setChecklistFilter('open')">To do (${open})</button>
-   <button class="secondary" aria-pressed="${checklistFilter==='done'}" onclick="setChecklistFilter('done')">Completed (${done})</button>
-   <button class="secondary" aria-pressed="${checklistFilter==='all'}" onclick="setChecklistFilter('all')">All (${groceries.length})</button>
+   <button class="secondary checklist-filter" aria-pressed="${checklistFilter==='done'}" onclick="setChecklistFilter('done')">Completed (${done})</button>
+   <button class="secondary checklist-filter" aria-pressed="${checklistFilter==='all'}" onclick="setChecklistFilter('all')">All (${groceries.length})</button>
   </div>
   <div class="checklist-items" style="margin-top:12px">${visible.length?visible.map(x=>`<label class="task ${x.done?'done':''}" data-checklist-index="${x.index}"><input aria-label="Mark ${esc(x.t)} as ${x.done?'not done':'done'}" type="checkbox" ${x.done?'checked':''} onchange="toggleGrocery(${x.index})"><span>${esc(x.t)}</span><button class="secondary row-action" type="button" aria-label="Remove ${esc(x.t)}" onclick="event.preventDefault();removeGrocery(${x.index})">Remove</button></label>`).join(''):`<p class="sub" style="padding:14px 0">${checklistFilter==='done'?'Nothing completed yet. Tick an item when it is finished.':checklistFilter==='all'?'Your checklist is empty. Add something below.':'All clear — nothing left to do.'}</p>`}</div>
   <div class="addrow"><input id="groceryNew" aria-label="New checklist item" placeholder="Add something to buy or do…" onkeydown="if(event.key==='Enter')addGrocery()"><button class="add" type="button" aria-label="Add checklist item" onclick="addGrocery()">+</button></div>
