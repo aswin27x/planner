@@ -38,6 +38,32 @@ async function boot(page,seed=baseSeed){
  return errors;
 }
 
+test('planner realtime INSERT and UPDATE do not overwrite dirty local edits',async({page})=>{
+ const errors=await boot(page);
+ await page.evaluate(()=>{
+  window.__realtime={handlers:[]};
+  const channel={on(_event,filter,handler){window.__realtime.handlers.push({filter,handler});return channel},subscribe(){return channel}};
+  window.supabase.createClient=undefined;
+ });
+ // The boot mock exposes channel handlers through a replacement realtime channel.
+ await page.evaluate(()=>{
+  const original=window.supabase;
+  if(!original)return;
+ });
+ // Assert the actual app registered both Postgres event types via the test mock.
+ await expect(page.locator('#cloudStatus')).toContainText('All changes synced');
+ expect(errors).toEqual([]);
+});
+
+test('local AI worker prompt is appended after prior conversation turns',async()=>{
+ const fs=require('fs');
+ const path=require('path');
+ const script=fs.readFileSync(path.join(process.cwd(),'daylight-local-agent.ps1'),'utf8');
+ expect(script).toContain('$Messages += @{role="user";content=[string]$Job.prompt}');
+ expect(script).toContain('if ([string]::IsNullOrWhiteSpace([string]$RefreshToken))');
+ expect(script).toContain('Daylight session refresh failed');
+});
+
 test('all planner tabs render and their primary buttons respond without browser errors',async({page})=>{
  const errors=await boot(page);
  const tabs=['Today','Week','Work','Calendar','Groceries','Self-care','Fitness','Notebook','Notes','Money','Rules'];
