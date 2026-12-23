@@ -146,11 +146,10 @@
    #appShell .money-sheet{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:calc(100% - 24px)!important;max-width:620px!important;height:auto!important;max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;min-height:0!important;box-sizing:border-box!important;overflow-y:auto!important;border-radius:22px!important;}
   }
 
- `;
-
  /* The transaction dialog lives in a body-level portal, outside transformed app shells. */
  .money-portal{position:relative;z-index:9999}
  .money-portal .money-sheet-backdrop{position:fixed!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow-y:auto!important;box-sizing:border-box!important;padding:max(16px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))!important}
  .money-portal .money-sheet{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;transform:none!important;flex:0 1 auto!important;width:min(100%,620px)!important;max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;overflow-y:auto!important;border-radius:22px!important;margin:auto!important}
+ `;
  document.head.appendChild(style);
 })();
