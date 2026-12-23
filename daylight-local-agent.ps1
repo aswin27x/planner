@@ -88,7 +88,8 @@ while ($true) {
       try { [void][guid]::Parse([string]$Job.id) } catch { throw "The queued job returned an invalid ID. Skipping it safely." }
       $ClaimHeaders = @{} + $AuthHeaders
       $ClaimHeaders["Prefer"] = "return=representation"
-      $Claim = @(Invoke-RestMethod -Method Patch -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?id=eq.$($Job.id)&user_id=eq.$UserId&status=eq.pending" -Headers $ClaimHeaders -Body (@{status="processing";updated_at=(Get-Date).ToUniversalTime().ToString("o")} | ConvertTo-Json))
+      $ClaimedAt = (Get-Date).ToUniversalTime().ToString("o")
+      $Claim = @(Invoke-RestMethod -Method Patch -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?id=eq.$($Job.id)&user_id=eq.$UserId&status=eq.pending" -Headers $ClaimHeaders -Body (@{status="processing";updated_at=$ClaimedAt} | ConvertTo-Json))
       if ($Claim.Count -gt 0) {
         try {
           # Keep the prompt lean: the old version embedded the full context (including
@@ -126,12 +127,16 @@ $SnapshotText
           $Reply = [string]$Answer.message.content
           if ([string]::IsNullOrWhiteSpace($Reply)) { throw "Ollama returned an empty answer." }
           $Patch = @{status="completed";response=$Reply;error=$null;updated_at=(Get-Date).ToUniversalTime().ToString("o")} | ConvertTo-Json
-          Invoke-RestMethod -Method Patch -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?id=eq.$($Job.id)&user_id=eq.$UserId" -Headers $ClaimHeaders -Body $Patch | Out-Null
+          $FinishUrl = "$SupabaseUrl/rest/v1/daylight_local_jobs?id=eq.$($Job.id)&user_id=eq.$UserId&status=eq.processing&updated_at=eq.$([Uri]::EscapeDataString($ClaimedAt))"
+          Invoke-RestMethod -Method Patch -Uri $FinishUrl -Headers $ClaimHeaders -Body $Patch | Out-Null
           Write-Host ("Answered job " + $Job.id) -ForegroundColor Green
         } catch {
           $Err = $_.Exception.Message
           $Patch = @{status="failed";error=$Err.Substring(0,[Math]::Min(500,$Err.Length));updated_at=(Get-Date).ToUniversalTime().ToString("o")} | ConvertTo-Json
-          try { Invoke-RestMethod -Method Patch -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?id=eq.$($Job.id)&user_id=eq.$UserId" -Headers $ClaimHeaders -Body $Patch | Out-Null } catch {}
+          try {
+            $FinishUrl = "$SupabaseUrl/rest/v1/daylight_local_jobs?id=eq.$($Job.id)&user_id=eq.$UserId&status=eq.processing&updated_at=eq.$([Uri]::EscapeDataString($ClaimedAt))"
+            Invoke-RestMethod -Method Patch -Uri $FinishUrl -Headers $ClaimHeaders -Body $Patch | Out-Null
+          } catch {}
           Write-Host ("Job failed: " + $Err) -ForegroundColor Red
         }
       }
