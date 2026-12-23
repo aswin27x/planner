@@ -887,3 +887,16 @@ test('mobile Add transaction sheet opens centered above the money shortcut',asyn
  await expect(sheet.getByRole('button',{name:'Close transaction form'})).toBeVisible();
  expect(errors).toEqual([]);
 });
+
+test('editing an existing Money transaction refreshes the body-level dialog with its values',async({page})=>{
+ const now=new Date(),month=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+ const seed={...baseSeed,dl_expenses:[{id:'edit-seed',date:month+'-03',type:'Expense',amount:42,category:'Food',desc:'Lunch',accountId:'cash'}]};
+ const errors=await boot(page,seed);
+ await page.getByRole('button',{name:'Money',exact:true}).click();
+ await page.locator('.money-tx').first().click();
+ const portal=page.locator('#moneyPortal');
+ await expect(portal.locator('.money-sheet-head')).toContainText('Edit entry');
+ await expect(portal.locator('.money-amount-display strong')).toHaveText('42');
+ await expect(portal.locator('.money-note')).toHaveValue('Lunch');
+ expect(errors).toEqual([]);
+});
