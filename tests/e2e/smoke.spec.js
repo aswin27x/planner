@@ -11,7 +11,7 @@ const SUPABASE_MOCK=[
 "   return {select(){return this},eq(){return this},maybeSingle:async()=>({data:null,error:null}),upsert:async()=>({error:null}),insert(){return {select(){return {single:async()=>({data:{id:'qa-job'},error:null})}}}},single:async()=>({data:{status:'pending',response:null,error:null,updated_at:new Date().toISOString()},error:null})};",
 "  },",
 "  channel:()=>{const channel={handlers:[],on(event,filter,handler){this.handlers.push({event,filter,handler});window.__daylightRealtimeHandlers=this.handlers;return this},subscribe(){return this}};return channel},removeChannel:async()=>{},",
-"  functions:{invoke:async(_name,args)=>{const body=args?.body||{};window.__daylightInvocations=window.__daylightInvocations||[];window.__daylightInvocations.push(body);if(body.confirmAction)return {data:{reply:body.confirmAction.type==='save_memory'?'Saved to Daylight memory.':'Removed that saved memory from Daylight.',saved:true},error:null};if(body.message?.toLowerCase().includes('remember'))return {data:{reply:'Please review this memory.',actionProposal:{type:'save_memory',content:'Prefers concise daily planning.',label:'Save this to Daylight memory'}},error:null};if(body.message?.toLowerCase().includes('forget'))return {data:{reply:'Please review this memory deletion.',actionProposal:{type:'forget_memory',memory_id:'123e4567-e89b-12d3-a456-426614174000',content:'Prefers concise daily planning.',label:'Forget this saved memory'}},error:null};if(body.message?.includes('QA_MARKDOWN_XSS'))return {data:{reply:'**Health:** text\\n\\n* item\\n\\n<img src=x onerror=alert(1)>'},error:null};return {data:{reply:'QA response'},error:null}}}",
+"  functions:{invoke:async(_name,args)=>{const body=args?.body||{};window.__daylightInvocations=window.__daylightInvocations||[];window.__daylightInvocations.push(body);if(body.confirmAction){const reply=body.confirmAction.type==='save_memory'?'Saved to Daylight memory.':body.confirmAction.type==='add_checklist_item'?'Added to your Checklist: '+body.confirmAction.item+'.':'Removed that saved memory from Daylight.';return {data:{reply,saved:true},error:null}}if(body.message?.toLowerCase().includes('checklist'))return {data:{reply:'Please review this Checklist change.',actionProposal:{type:'add_checklist_item',item:'Milk',label:'Add to Checklist'}},error:null};if(body.message?.toLowerCase().includes('remember'))return {data:{reply:'Please review this memory.',actionProposal:{type:'save_memory',content:'Prefers concise daily planning.',label:'Save this to Daylight memory'}},error:null};if(body.message?.toLowerCase().includes('forget'))return {data:{reply:'Please review this memory deletion.',actionProposal:{type:'forget_memory',memory_id:'123e4567-e89b-12d3-a456-426614174000',content:'Prefers concise daily planning.',label:'Forget this saved memory'}},error:null};if(body.message?.includes('QA_MARKDOWN_XSS'))return {data:{reply:'**Health:** text\\n\\n* item\\n\\n<img src=x onerror=alert(1)>'},error:null};return {data:{reply:'QA response'},error:null}}}",
 " };",
 "}};"
 ].join('\n');
@@ -562,6 +562,22 @@ test('Daylight AI offers explicit confirmation before saving a memory',async({pa
  await page.getByRole('button',{name:'Confirm & save'}).click();
  await expect(page.locator('#dl-chat-messages')).toContainText('Saved to Daylight memory.');
  await expect(page.locator('#dl-chat-status')).toContainText('Saved');
+ expect(errors).toEqual([]);
+});
+
+test('Daylight AI requires confirmation before adding a Checklist item',async({page})=>{
+ const errors=await boot(page);
+ await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
+ await page.locator('#dl-chat-input').fill('Add milk to my checklist');
+ await page.locator('#dl-chat-send').click();
+ await expect(page.locator('.dl-chat-proposal')).toContainText('Milk');
+ const before=await page.evaluate(()=>window.__daylightInvocations.filter(x=>x.confirmAction).length);
+ expect(before).toBe(0);
+ await page.getByRole('button',{name:'Confirm & save'}).click();
+ await expect(page.locator('#dl-chat-messages')).toContainText('Added to your Checklist: Milk.');
+ const confirmed=await page.evaluate(()=>window.__daylightInvocations.find(x=>x.confirmAction));
+ expect(confirmed.confirmed).toBe(true);
+ expect(confirmed.confirmAction).toMatchObject({type:'add_checklist_item',item:'Milk'});
  expect(errors).toEqual([]);
 });
 
