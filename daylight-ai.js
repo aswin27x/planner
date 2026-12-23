@@ -179,12 +179,12 @@
   panel.innerHTML=`
     <header class="dl-chat-head"><div class="dl-chat-orb dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-listener"></span></div><div class="dl-chat-brand"><strong>Daylight</strong><small>Friendly · thoughtful · here to help</small></div><button id="dl-chat-new" type="button">New chat</button><button id="dl-chat-history" type="button" aria-label="Conversation history">History</button><button class="dl-chat-minimize" type="button" aria-label="Minimize chat" title="Minimize">−</button><button class="dl-chat-close" type="button" aria-label="Close chat">×</button></header>
     <div class="dl-chat-messages" id="dl-chat-messages" aria-live="polite"></div>
-    <div class="dl-chat-compose"><textarea id="dl-chat-input" rows="2" placeholder="Message Daylight…"></textarea><div class="dl-chat-actions"><label class="dl-chat-provider">AI <select id="dl-ai-provider" aria-label="AI provider"><option value="gemini">Gemini Cloud</option><option value="local">Local Ollama · read-only</option></select></label><button id="dl-chat-mic" type="button" aria-label="Use voice input">🎙 Speak</button><button id="dl-chat-send" class="primary" type="button">Send</button></div><div id="dl-chat-status" class="dl-chat-status">Ready when you are</div></div>`;
+    <div class="dl-chat-compose"><textarea id="dl-chat-input" rows="2" placeholder="Message Daylight…"></textarea><div class="dl-chat-actions"><label class="dl-chat-provider">AI <select id="dl-ai-provider" aria-label="AI provider"><option value="gemini">Gemini Cloud</option><option value="local">Local Ollama · read-only</option></select></label><button id="dl-chat-mic" type="button" aria-label="Use voice input">🎙 Speak</button><button id="dl-chat-voice" type="button" aria-label="Enable voice replies" aria-pressed="false">🔈 Voice off</button><button id="dl-chat-send" class="primary" type="button">Send</button></div><div id="dl-chat-status" class="dl-chat-status">Ready when you are</div></div>`;
   document.body.append(launcher,panel);
 
   const $=id=>document.getElementById(id);
-  let pendingProposal=null, minimized=false, activeConversationId=null, activeUserId=null;
-  const close=()=>{panel.classList.remove('open');launcher.setAttribute('aria-expanded','false');minimized=false;launcher.style.display=window.cloudClient?'grid':'none'};
+  let pendingProposal=null, minimized=false, activeConversationId=null, activeUserId=null, voiceOutputEnabled=false;
+  const close=()=>{panel.classList.remove('open');launcher.setAttribute('aria-expanded','false');minimized=false;window.speechSynthesis?.cancel();launcher.style.display=window.cloudClient?'grid':'none'};
   const minimize=()=>{minimized=true;panel.classList.remove('open');launcher.setAttribute('aria-expanded','false');launcher.style.display='grid'};
   const open=()=>{panel.classList.add('open');launcher.setAttribute('aria-expanded','true');launcher.style.display='none';if(!minimized)renderHistory();minimized=false};
   launcher.setAttribute('aria-expanded','false');
@@ -305,6 +305,7 @@
     activeUserId=userId;
     const providerSelect=$('dl-ai-provider');
     if(providerSelect)providerSelect.value=userId&&localStorage.getItem('dl_ai_provider_'+userId)==='local'?'local':'gemini';
+    setVoiceOutput(!!userId&&localStorage.getItem('dl_ai_voice_'+userId)==='1',false);
     const items=ensureMessageIds(userId?await loadConversations(userId):[]);if(userId)setHistory(userId,items);
     const canned=/^(hello!?\s*(i['’]m|it['’]s) daylight[.!]?.*|hello again!?\s*how['’]s everything going\?.*|hello!?\s*how can i help you make the most of your day today\?)$/i;
     const visible=items.filter(m=>!(m.role==='assistant'&&typeof m.content==='string'&&canned.test(m.content.trim())));
@@ -342,6 +343,31 @@
   function editChatMessage(index){const userId=window.cloudUser&&window.cloudUser.id;if(!userId)return;const items=getHistory(userId),item=items[index];if(!item||item.role!=='user')return;const next=prompt('Edit your message (this only updates chat history; it does not resend it):',item.content);if(next===null)return;if(!next.trim()){alert('Message cannot be empty.');return}items[index].content=next.trim();setHistory(userId,items);renderHistory()}
   function deleteChatMessage(index){const userId=window.cloudUser&&window.cloudUser.id;if(!userId)return;const items=getHistory(userId);if(!items[index]||!confirm('Delete this message from this device’s chat history?'))return;items.splice(index,1);setHistory(userId,items);renderHistory()}
   function setStatus(s){$('dl-chat-status').textContent=s}
+  function setVoiceOutput(enabled,persist=true){
+    const supported=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
+    voiceOutputEnabled=!!enabled&&supported;
+    const button=$('dl-chat-voice');
+    if(button){button.textContent=voiceOutputEnabled?'🔊 Voice on':'🔈 Voice off';button.setAttribute('aria-pressed',voiceOutputEnabled?'true':'false');button.setAttribute('aria-label',voiceOutputEnabled?'Disable voice replies':'Enable voice replies')}
+    const userId=activeUserId||window.cloudUser?.id;
+    if(persist&&userId)localStorage.setItem('dl_ai_voice_'+userId,voiceOutputEnabled?'1':'0');
+    if(!voiceOutputEnabled)window.speechSynthesis?.cancel();
+    return voiceOutputEnabled;
+  }
+  function speakAssistant(text){
+    if(!voiceOutputEnabled||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
+    window.speechSynthesis.cancel();
+    const spoken=String(text||'').replace(/[\\x60*_#>]/g,' ').replace(/\\s+/g,' ').trim();
+    if(!spoken)return;
+    const utterance=new window.SpeechSynthesisUtterance(spoken);
+    utterance.lang='en-IN';utterance.rate=.96;utterance.pitch=1;
+    const voices=window.speechSynthesis.getVoices?.()||[];
+    const indian=voices.find(voice=>String(voice.lang||'').toLowerCase()==='en-in');
+    if(indian)utterance.voice=indian;
+    utterance.onstart=()=>setOrbState('speaking');
+    utterance.onend=()=>setOrbState('idle');
+    utterance.onerror=()=>{setStatus('Voice playback is unavailable in this browser.');setOrbState('idle')};
+    window.speechSynthesis.speak(utterance);
+  }
   const orbNodes=()=>document.querySelectorAll('#dl-chat-launcher .dl-orb,.dl-chat-head .dl-orb');
   function setExpression(expression){orbNodes().forEach(el=>{el.classList.remove('dl-expr-sleep','dl-expr-look','dl-expr-smile','dl-expr-laugh','dl-expr-think','dl-expr-surprise','dl-expr-shy','dl-expr-happy','dl-expr-annoyed');if(expression)el.classList.add('dl-expr-'+expression)})}
   function setOrbState(state){
@@ -408,7 +434,8 @@
       bubble.textContent=data.reply||'Saved to your planner.';
       const userId=session.user.id,history=getHistory(userId);history.push({role:'assistant',content:bubble.textContent});setHistory(userId,history);
       const chatSaved=await saveConversation(userId,history);
-      setStatus(chatSaved?'Saved · syncing planner':'Chat not saved');setOrbState('speaking');setExpression('surprise');setTimeout(()=>setOrbState('idle'),1500);
+      setStatus(chatSaved?'Saved · syncing planner':'Chat not saved');
+      if(voiceOutputEnabled)speakAssistant(bubble.textContent);else{setOrbState('speaking');setExpression('surprise');setTimeout(()=>setOrbState('idle'),1500)}
     }catch(err){bubble.classList.add('error');bubble.textContent=err.message;setStatus('Save failed · no success reported');setOrbState('idle');}
     finally{$('dl-chat-send').disabled=false}
   }
@@ -496,7 +523,7 @@
       if(result.actionProposal)showProposal(result.actionProposal);
       const chatSaved=await saveConversation(userId,history);
       if(chatSaved)setStatus('Ready');
-      setOrbState('speaking');setTimeout(()=>setOrbState('idle'),1600);
+      if(voiceOutputEnabled)speakAssistant(result.reply);else{setOrbState('speaking');setTimeout(()=>setOrbState('idle'),1600)}
     }catch(error){
       typingRow?.remove();typingRow=null;
       const errorMessage={id:'msg-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),role:'assistant',content:error instanceof Error?error.message:'Daylight could not complete that request.'};
@@ -516,6 +543,11 @@
     const userId=activeUserId||window.cloudUser?.id;
     if(userId)localStorage.setItem('dl_ai_provider_'+userId,provider);
     setStatus(provider==='local'?'Local Ollama is read-only and needs your Windows agent running.':'Gemini Cloud is ready.');
+  });
+  $('dl-chat-voice').addEventListener('click',()=>{
+    const enabling=!voiceOutputEnabled;
+    const enabled=setVoiceOutput(enabling,true);
+    setStatus(enabling&&!enabled?'Voice playback is not supported in this browser.':enabled?'Voice replies enabled.':'Voice replies disabled.');
   });
   $('dl-chat-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
   $('dl-chat-mic').addEventListener('click',()=>{
