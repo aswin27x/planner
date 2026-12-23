@@ -1,15 +1,35 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+const corsBaseHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin",
 };
 
-function json(status: number, body: Record<string, unknown>) {
+const allowedExactOrigins = new Set([
+  "https://daylight-life-os-aswin.vercel.app",
+  "https://daylight-life-os-gules.vercel.app",
+  "https://daylight-life-os-personal-5748.vercel.app",
+  "https://daylight-life-os-git-main-personal-5748.vercel.app",
+]);
+
+function isAllowedOrigin(origin: string): boolean {
+  return allowedExactOrigins.has(origin) ||
+    /^https:\/\/daylight-life-[a-z0-9]+-personal-5748\.vercel\.app$/.test(origin) ||
+    // Vercel branch previews include the project slug, git branch name and deployment hash.
+    /^https:\/\/daylight-life-os-git-[a-z0-9-]+-personal-5748\.vercel\.app$/.test(origin);
+}
+
+function corsHeadersForOrigin(origin: string | null): Record<string, string> {
+  return origin && isAllowedOrigin(origin)
+    ? { ...corsBaseHeaders, "Access-Control-Allow-Origin": origin }
+    : { ...corsBaseHeaders };
+}
+
+function json(status: number, body: Record<string, unknown>, headers: Record<string, string> = {}) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...headers, "Content-Type": "application/json" },
   });
 }
 
@@ -57,7 +77,7 @@ const functionDeclarations = [
   },
   {
     name: "get_groceries",
-    description: "Read the shopping list and identify items already obtained or still needed.",
+    description: "Read the user checklist, including items to buy and tasks to do, and identify completed versus remaining items.",
     parameters: { type: "OBJECT", properties: {} }
   },
   {
@@ -112,7 +132,15 @@ function safeArray(value: unknown): any[] { return Array.isArray(value) ? value 
 function validDate(value: unknown): string | null {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const d = new Date(value + "T00:00:00Z");
-  return Number.isNaN(d.getTime()) ? null : value;
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== value) return null;
+  return value;
+}
+function indiaDateKey(instant = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(instant);
+  const part = (type: string) => parts.find((item) => item.type === type)?.value || "";
+  return part("year") + "-" + part("month") + "-" + part("day");
 }
 function addDays(date: string, days: number): string {
   const d = new Date(date + "T00:00:00Z");
@@ -168,99 +196,112 @@ function executeReadTool(name: string, args: any, data: Record<string, any>, tod
 }
 
 Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("Origin");
+  const corsHeaders = corsHeadersForOrigin(origin);
+  const respond = (status: number, body: Record<string, unknown>) => json(status, body, corsHeaders);
+  if (origin && !isAllowedOrigin(origin)) return json(403, { error: "This origin is not allowed to access Daylight AI." }, { "Vary": "Origin" });
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return json(405, { error: "Method not allowed." });
+  if (req.method !== "POST") return respond(405, { error: "Method not allowed." });
 
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
-  if (!token) return json(401, { error: "Please sign in to use Daylight AI." });
+  if (!token) return respond(401, { error: "Please sign in to use Daylight AI." });
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
   const publishableKey = getPublishableKey();
   const geminiKey = Deno.env.get("GEMINI_API_KEY") || "";
-  if (!supabaseUrl || !publishableKey || !geminiKey) return json(503, { error: "Daylight AI is not configured. Check Supabase secrets." });
+  if (!supabaseUrl || !publishableKey || !geminiKey) return respond(503, { error: "Daylight AI is not configured. Check Supabase secrets." });
 
   try {
     const authResponse = await fetch(supabaseUrl + "/auth/v1/user", {
       headers: { apikey: publishableKey, Authorization: "Bearer " + token },
     });
-    if (!authResponse.ok) return json(401, { error: "Your session is invalid. Please sign in again." });
+    if (!authResponse.ok) return respond(401, { error: "Your session is invalid. Please sign in again." });
     const user = await authResponse.json();
-    if (!user?.id) return json(401, { error: "Please sign in to use Daylight AI." });
+    if (!user?.id) return respond(401, { error: "Please sign in to use Daylight AI." });
 
 
-    const body = await req.json().catch(() => ({}));
+    // Bound request size before parsing. Chat history is useful context, but an
+    // unbounded JSON body can consume Edge Function memory and provider tokens.
+    const contentLength = Number(req.headers.get("content-length") || 0);
+    if (contentLength > 128 * 1024) return respond(413, { error: "This Daylight AI request is too large. Please shorten the conversation and try again." });
+    const rawBody = await req.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 128 * 1024) return respond(413, { error: "This Daylight AI request is too large. Please shorten the conversation and try again." });
+    let body: any;
+    try { body = JSON.parse(rawBody); }
+    catch { return respond(400, { error: "The Daylight AI request was not valid JSON." }); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return respond(400, { error: "The Daylight AI request format is invalid." });
     if (body?.confirmAction && body?.confirmed === true) {
       const action = body.confirmAction;
       const clean = (v, max=240) => typeof v === "string" ? v.trim().slice(0,max) : "";
       if (action.type === "save_memory") {
         const content = clean(action.content, 500);
-        if (!content) return json(400, { error: "Memory content is empty." });
+        if (!content) return respond(400, { error: "Memory content is empty." });
         const response = await fetch(supabaseUrl + "/rest/v1/ai_memories", {
           method: "POST",
           headers: { apikey: publishableKey, Authorization: "Bearer " + token, "Content-Type": "application/json", Prefer: "return=representation" },
           body: JSON.stringify({ user_id: user.id, content }),
         });
-        if (!response.ok) return json(502, { error: "I couldn't save this memory securely. No success was reported." });
+        if (!response.ok) return respond(502, { error: "I couldn't save this memory securely. No success was reported." });
         const saved = await response.json().catch(() => []);
-        if (!Array.isArray(saved) || !saved.length) return json(502, { error: "The memory save could not be verified." });
-        return json(200, { reply: "Saved to Daylight memory. I'll use it when it is relevant.", saved: true });
+        if (!Array.isArray(saved) || !saved.length) return respond(502, { error: "The memory save could not be verified." });
+        return respond(200, { reply: "Saved to Daylight memory. I'll use it when it is relevant.", saved: true });
       }
       if (action.type === "forget_memory") {
         const id = clean(action.memory_id, 64);
-        if (!/^[0-9a-f-]{36}$/i.test(id)) return json(400, { error: "That memory reference is invalid." });
+        if (!/^[0-9a-f-]{36}$/i.test(id)) return respond(400, { error: "That memory reference is invalid." });
         const response = await fetch(supabaseUrl + "/rest/v1/ai_memories?id=eq." + encodeURIComponent(id) + "&user_id=eq." + encodeURIComponent(user.id), {
           method: "DELETE",
           headers: { apikey: publishableKey, Authorization: "Bearer " + token, Prefer: "return=representation" },
         });
-        if (!response.ok) return json(502, { error: "I couldn't delete that memory securely." });
+        if (!response.ok) return respond(502, { error: "I couldn't delete that memory securely." });
         const deleted = await response.json().catch(() => []);
-        if (!Array.isArray(deleted) || !deleted.length) return json(409, { error: "That memory was not found or was already deleted." });
-        return json(200, { reply: "Removed that saved memory from Daylight.", saved: true });
+        if (!Array.isArray(deleted) || !deleted.length) return respond(409, { error: "That memory was not found or was already deleted." });
+        return respond(200, { reply: "Removed that saved memory from Daylight.", saved: true });
       }
       const rowResponse = await fetch(supabaseUrl + "/rest/v1/planner_data?select=data,updated_at&user_id=eq." + encodeURIComponent(user.id), {
         headers: { apikey: publishableKey, Authorization: "Bearer " + token },
       });
-      if (!rowResponse.ok) return json(502, { error: "Could not load your planner before saving. No changes were made." });
+      if (!rowResponse.ok) return respond(502, { error: "Could not load your planner before saving. No changes were made." });
       const rows = await rowResponse.json();
-      if (!Array.isArray(rows) || !rows.length) return json(409, { error: "Your cloud planner is not initialised yet. Open the planner, wait for sync, then try again." });
+      if (!Array.isArray(rows) || !rows.length) return respond(409, { error: "Your cloud planner is not initialised yet. Open the planner, wait for sync, then try again." });
       const current = rows[0];
       const data = current.data && typeof current.data === "object" ? current.data : {};
       const clean = (v, max=240) => typeof v === "string" ? v.trim().slice(0,max) : "";
       let summary = "";
       if (action.type === "add_note") {
         const note = clean(action.text, 1500);
-        if (!note) return json(400, { error: "The note is empty." });
+        if (!note) return respond(400, { error: "The note is empty." });
         const old = typeof data.dl_notes === "string" ? data.dl_notes : "";
-        data.dl_notes = old ? old + "\\n\\n" + note : note;
+        data.dl_notes = old ? old + "\n\n" + note : note;
         summary = "Note saved to your Notebook.";
       } else if (action.type === "create_event") {
         const title = clean(action.title, 120), date = validDate(action.date);
-        if (!title || !date) return json(400, { error: "A valid event title and date are required." });
+        if (!title || !date) return respond(400, { error: "A valid event title and date are required." });
         data.dl_events = safeArray(data.dl_events);
         data.dl_events.push({ title, date });
         summary = "Calendar event \"" + title + "\" saved for " + date + ".";
       } else if (action.type === "add_task") {
         const title = clean(action.title, 160);
         const category = ["Personal","Business","Health"].includes(action.category) ? action.category : "Personal";
-        if (!title) return json(400, { error: "A task title is required." });
+        if (!title) return respond(400, { error: "A task title is required." });
         data.dl_tasks = safeArray(data.dl_tasks);
         data.dl_tasks.push({ t: title, cat: category, done: false });
         summary = "Task added: " + title + ".";
       } else if (action.type === "complete_task" || action.type === "edit_task") {
         const title = clean(action.current_title || action.title, 160);
         const matches = safeArray(data.dl_tasks).filter(t => t && typeof t === "object" && String(t.t || "").trim().toLowerCase() === title.toLowerCase());
-        if (!title || matches.length !== 1) return json(409, { error: matches.length ? "I found more than one matching task. Please make the task title more specific." : "I couldn't find exactly one matching task. No changes were made." });
+        if (!title || matches.length !== 1) return respond(409, { error: matches.length ? "I found more than one matching task. Please make the task title more specific." : "I couldn't find exactly one matching task. No changes were made." });
         const task = matches[0];
         if (action.type === "complete_task") { task.done = true; summary = "Marked \"" + task.t + "\" as completed."; }
         else {
           const nextTitle = clean(action.new_title, 160);
           const nextCategory = ["Personal","Business","Health"].includes(action.category) ? action.category : "";
-          if (!nextTitle && !nextCategory) return json(400, { error: "Provide a new task title or category." });
+          if (!nextTitle && !nextCategory) return respond(400, { error: "Provide a new task title or category." });
           if (nextTitle) task.t = nextTitle;
           if (nextCategory) task.cat = nextCategory;
           summary = "Task updated: " + task.t + ".";
         }
-      } else return json(400, { error: "This action is not supported." });
+      } else return respond(400, { error: "This action is not supported." });
 
       const patchUrl = supabaseUrl + "/rest/v1/planner_data?user_id=eq." + encodeURIComponent(user.id) +
         "&updated_at=eq." + encodeURIComponent(current.updated_at);
@@ -272,14 +313,14 @@ Deno.serve(async (req: Request) => {
       if (!saveResponse.ok) {
         const detail = (await saveResponse.text().catch(() => "")).slice(0,240);
         console.error("Confirmed planner write failed:", saveResponse.status, detail);
-        return json(saveResponse.status === 403 ? 403 : 502, { error: "I couldn't save this change securely. No success was reported. " + detail });
+        return respond(saveResponse.status === 403 ? 403 : 502, { error: "I couldn't save this change securely. No success was reported. " + detail });
       }
       const savedRows = await saveResponse.json().catch(() => []);
-      if (!Array.isArray(savedRows) || !savedRows.length) return json(409, { error: "Your planner changed elsewhere just now. Refresh and confirm the action again." });
-      return json(200, { reply: summary, saved: true });
+      if (!Array.isArray(savedRows) || !savedRows.length) return respond(409, { error: "Your planner changed elsewhere just now. Refresh and confirm the action again." });
+      return respond(200, { reply: summary, saved: true });
     }
     const message = typeof body.message === "string" ? body.message.trim().slice(0, 6000) : "";
-    if (!message) return json(400, { error: "Message is required." });
+    if (!message) return respond(400, { error: "Message is required." });
 
     // Read only this authenticated user's planner row. RLS remains in force; no service-role key is used.
     const plannerUrl = supabaseUrl + "/rest/v1/planner_data?select=data&user_id=eq." + encodeURIComponent(user.id);
@@ -293,7 +334,7 @@ Deno.serve(async (req: Request) => {
     if (!plannerResponse.ok) {
       const plannerError = (await plannerResponse.text().catch(() => "")).slice(0, 300);
       console.error("Planner read failed:", plannerResponse.status, plannerError);
-      return json(502, { error: "Planner data read failed (HTTP " + plannerResponse.status + "): " + (plannerError || "No database detail returned.") });
+      return respond(502, { error: "Planner data read failed (HTTP " + plannerResponse.status + "): " + (plannerError || "No database detail returned.") });
     }
     const rows = await plannerResponse.json();
     const plannerData = rows?.[0]?.data && typeof rows[0].data === "object" ? rows[0].data : {};
@@ -302,21 +343,21 @@ Deno.serve(async (req: Request) => {
     if (!memoriesResponse.ok) {
       const memoryError = (await memoriesResponse.text().catch(() => "")).slice(0, 240);
       console.error("Approved memory read failed:", memoriesResponse.status, memoryError);
-      return json(502, { error: "Daylight could not securely load your saved memories. Please try again; no memory changes were made." });
+      return respond(502, { error: "Daylight could not securely load your saved memories. Please try again; no memory changes were made." });
     }
     const memories = await memoriesResponse.json();
     if (!Array.isArray(memories)) {
       console.error("Approved memory read returned an unexpected response.");
-      return json(502, { error: "Daylight received an invalid saved-memory response. Please try again." });
+      return respond(502, { error: "Daylight received an invalid saved-memory response. Please try again." });
     }
 
-    const today = new Date().toISOString().slice(0, 10);
+    const today = indiaDateKey();
     const system = [
       "Cloud planner row available: " + String(plannerRowFound),
       "You are Daylight, the personal assistant inside Daylight Life OS.",
       "Speak with a distinct, warm, capable, JARVIS-like personality: natural, friendly, thoughtful, concise and practical. Do not imitate Gemini or describe yourself as Gemini.",
       "You can read this user's Daylight planner and propose safe write actions. Use proposal tools for adding notes, creating events, adding/editing/completing tasks. Never write until the user explicitly confirms the on-screen proposal. Do not claim an action is saved before confirmation.",
-      "Available tools: tasks, calendar events, habits, logged money, groceries, latest saved weight, notebook and custom rules. Money data is only manually logged Daylight entries, not bank balances, marketplace settlements, GST or business-accounting data.",
+      "Available tools: tasks, calendar events, habits, logged money, the checklist (items to buy or tasks to do), latest saved weight, notebook and custom rules. Money data is only manually logged Daylight entries, not bank balances, marketplace settlements, GST or business-accounting data.",
       "Never claim workout history or dated weight trends: only the latest saved weight is stored. Do not treat generic dashboard suggestions as user-recorded data.",
       "You may propose adding notes, creating calendar events, and adding/editing/completing tasks. All other writes are unavailable. Never claim a proposed action was completed until the confirmation request succeeds.",
       "Use saved memories only when relevant. These are explicit user-approved memories; IDs may only be used to propose forgetting a specific item at the user's request: " + JSON.stringify(memories),
@@ -357,9 +398,9 @@ Deno.serve(async (req: Request) => {
       if (!aiResponse.ok) {
         const providerMessage = typeof result?.error?.message === "string" ? result.error.message.slice(0, 240) : "No additional provider detail was returned.";
         console.error("Gemini API error:", aiResponse.status, result?.error?.status || "unknown", providerMessage);
-        if (aiResponse.status === 429 || result.error?.status === "RESOURCE_EXHAUSTED") return json(429, { error: "The free Gemini quota is currently exhausted. Daylight will not switch to a paid provider. Please try again after the quota resets." });
-        if (aiResponse.status === 401 || aiResponse.status === 403) return json(aiResponse.status, { error: "Gemini authentication/access error: " + providerMessage });
-        return json(502, { error: "Gemini API returned HTTP " + aiResponse.status + ": " + providerMessage });
+        if (aiResponse.status === 429 || result.error?.status === "RESOURCE_EXHAUSTED") return respond(429, { error: "The free Gemini quota is currently exhausted. Daylight will not switch to a paid provider. Please try again after the quota resets." });
+        if (aiResponse.status === 401 || aiResponse.status === 403) return respond(aiResponse.status, { error: "Gemini authentication/access error: " + providerMessage });
+        return respond(502, { error: "Gemini API returned HTTP " + aiResponse.status + ": " + providerMessage });
       }
 
       const candidate = result.candidates?.[0];
@@ -378,12 +419,12 @@ Deno.serve(async (req: Request) => {
           else if (name === "propose_add_task") { const title=typeof args.title==="string"?args.title.trim().slice(0,160):""; if(title){action={type:"add_task",title,category:["Personal","Business","Health"].includes(args.category)?args.category:"Personal"};label="Add this task";} }
           else if (name === "propose_complete_task") { const title=typeof args.title==="string"?args.title.trim().slice(0,160):""; if(title){action={type:"complete_task",title};label="Mark this task complete";} }
           else if (name === "propose_edit_task") { const current_title=typeof args.current_title==="string"?args.current_title.trim().slice(0,160):"",new_title=typeof args.new_title==="string"?args.new_title.trim().slice(0,160):"",category=["Personal","Business","Health"].includes(args.category)?args.category:""; if(current_title&&(new_title||category)){action={type:"edit_task",current_title,new_title,category};label="Update this task";} }
-          if (action) return json(200,{reply:"I can do that. Please review the change below and confirm before I save it.",actionProposal:{...action,label}});
+          if (action) return respond(200,{reply:"I can do that. Please review the change below and confirm before I save it.",actionProposal:{...action,label}});
         }
       }
       if (!calls.length) {
-        const reply = parts.map((part: any) => typeof part.text === "string" ? part.text : "").join("").trim();
-        return json(200, { reply: reply || "I couldn't generate a response this time." });
+        const reply = parts.filter((part: any) => part.thought !== true).map((part: any) => typeof part.text === "string" ? part.text : "").join("").trim();
+        return respond(200, { reply: reply || "I couldn't generate a response this time." });
       }
 
       contents.push({ role: "model", parts });
@@ -395,9 +436,9 @@ Deno.serve(async (req: Request) => {
       }));
       contents.push({ role: "user", parts: responses });
     }
-    return json(200, { reply: "I gathered the available planner information, but couldn't finish analysing it in this response. Please ask me to narrow the question." });
+    return respond(200, { reply: "I gathered the available planner information, but couldn't finish analysing it in this response. Please ask me to narrow the question." });
   } catch (error) {
     console.error("daylight-chat exception:", error instanceof Error ? error.stack || error.message : String(error));
-    return json(500, { error: "Daylight encountered a server error. Please try again." });
+    return respond(500, { error: "Daylight encountered a server error. Please try again." });
   }
 });

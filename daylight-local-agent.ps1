@@ -49,13 +49,31 @@ Write-Host ""
 
 while ($true) {
   try {
-    if (((Get-Date) - $LastRefresh).TotalMinutes -ge 45 -and $RefreshToken) {
-      $Renewed = Invoke-RestMethod -Method Post -Uri "$SupabaseUrl/auth/v1/token?grant_type=refresh_token" -Headers $Headers -Body (@{refresh_token=$RefreshToken} | ConvertTo-Json)
-      $Token = $Renewed.access_token
-      $RefreshToken = $Renewed.refresh_token
-      $AuthHeaders.Authorization = "Bearer $Token"
-      $LastRefresh = Get-Date
+    if (((Get-Date) - $LastRefresh).TotalMinutes -ge 45) {
+      if ([string]::IsNullOrWhiteSpace([string]$RefreshToken)) {
+        Write-Host "Your Daylight session has expired. Restart this script and sign in again." -ForegroundColor Red
+        break
+      }
+      try {
+        $Renewed = Invoke-RestMethod -Method Post -Uri "$SupabaseUrl/auth/v1/token?grant_type=refresh_token" -Headers $Headers -Body (@{refresh_token=$RefreshToken} | ConvertTo-Json)
+        if ([string]::IsNullOrWhiteSpace([string]$Renewed.access_token) -or [string]::IsNullOrWhiteSpace([string]$Renewed.refresh_token)) {
+          throw "Supabase did not return a complete refreshed session."
+        }
+        $Token = $Renewed.access_token
+        $RefreshToken = $Renewed.refresh_token
+        $AuthHeaders.Authorization = "Bearer $Token"
+        $LastRefresh = Get-Date
+      } catch {
+        Write-Host ("Daylight session refresh failed. Stop the worker and sign in again by restarting the script. " + $_.Exception.Message) -ForegroundColor Red
+        break
+      }
     }
+    # Recover jobs left in processing after a laptop shutdown or Ollama crash.
+    # A 15-minute lease avoids reclaiming a normally running local inference.
+    $StaleBefore = [Uri]::EscapeDataString((Get-Date).ToUniversalTime().AddMinutes(-15).ToString("o"))
+    $RecoveryHeaders = @{} + $AuthHeaders
+    $RecoveryHeaders["Prefer"] = "return=minimal"
+    Invoke-RestMethod -Method Patch -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?user_id=eq.$UserId&status=eq.processing&updated_at=lt.$StaleBefore" -Headers $RecoveryHeaders -Body (@{status="pending";error="Recovered after the local agent stopped before completing this job.";updated_at=(Get-Date).ToUniversalTime().ToString("o")} | ConvertTo-Json) | Out-Null
     # Parse the REST response explicitly. In Windows PowerShell 5.1, an empty
     # JSON array can become $null; wrapping that in @() creates one null item.
     # That previously caused PATCH requests with id=eq. and repeated HTTP 400s.
@@ -70,7 +88,8 @@ while ($true) {
       try { [void][guid]::Parse([string]$Job.id) } catch { throw "The queued job returned an invalid ID. Skipping it safely." }
       $ClaimHeaders = @{} + $AuthHeaders
       $ClaimHeaders["Prefer"] = "return=representation"
-      $Claim = @(Invoke-RestMethod -Method Patch -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?id=eq.$($Job.id)&user_id=eq.$UserId&status=eq.pending" -Headers $ClaimHeaders -Body (@{status="processing";updated_at=(Get-Date).ToUniversalTime().ToString("o")} | ConvertTo-Json))
+      $ClaimedAt = (Get-Date).ToUniversalTime().ToString("o")
+      $Claim = @(Invoke-RestMethod -Method Patch -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?id=eq.$($Job.id)&user_id=eq.$UserId&status=eq.pending" -Headers $ClaimHeaders -Body (@{status="processing";updated_at=$ClaimedAt} | ConvertTo-Json))
       if ($Claim.Count -gt 0) {
         try {
           # Keep the prompt lean: the old version embedded the full context (including
@@ -97,19 +116,27 @@ $SnapshotText
               $Messages += @{role=$Role;content=$Text.Substring(0,[Math]::Min(1200,$Text.Length))}
             }
           }
-          if ($Messages.Count -eq 1) { $Messages += @{role="user";content=$Job.prompt} }
+          # The queued prompt is the new turn; context.history contains prior turns.
+          # Always append it, otherwise every message after the first is silently ignored.
+          if (-not [string]::IsNullOrWhiteSpace([string]$Job.prompt)) {
+            $Messages += @{role="user";content=[string]$Job.prompt}
+          }
           # Laptop is a 2-core/4-thread CPU: cap output and context for quicker replies.
           $Payload = @{model=$Model;messages=$Messages;stream=$false;options=@{temperature=0.4;num_ctx=2048;num_predict=180;num_thread=4}} | ConvertTo-Json -Depth 20
           $Answer = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:11434/api/chat" -ContentType "application/json" -Body $Payload
           $Reply = [string]$Answer.message.content
           if ([string]::IsNullOrWhiteSpace($Reply)) { throw "Ollama returned an empty answer." }
           $Patch = @{status="completed";response=$Reply;error=$null;updated_at=(Get-Date).ToUniversalTime().ToString("o")} | ConvertTo-Json
-          Invoke-RestMethod -Method Patch -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?id=eq.$($Job.id)&user_id=eq.$UserId" -Headers $ClaimHeaders -Body $Patch | Out-Null
+          $FinishUrl = "$SupabaseUrl/rest/v1/daylight_local_jobs?id=eq.$($Job.id)&user_id=eq.$UserId&status=eq.processing&updated_at=eq.$([Uri]::EscapeDataString($ClaimedAt))"
+          Invoke-RestMethod -Method Patch -Uri $FinishUrl -Headers $ClaimHeaders -Body $Patch | Out-Null
           Write-Host ("Answered job " + $Job.id) -ForegroundColor Green
         } catch {
           $Err = $_.Exception.Message
           $Patch = @{status="failed";error=$Err.Substring(0,[Math]::Min(500,$Err.Length));updated_at=(Get-Date).ToUniversalTime().ToString("o")} | ConvertTo-Json
-          try { Invoke-RestMethod -Method Patch -Uri "$SupabaseUrl/rest/v1/daylight_local_jobs?id=eq.$($Job.id)&user_id=eq.$UserId" -Headers $ClaimHeaders -Body $Patch | Out-Null } catch {}
+          try {
+            $FinishUrl = "$SupabaseUrl/rest/v1/daylight_local_jobs?id=eq.$($Job.id)&user_id=eq.$UserId&status=eq.processing&updated_at=eq.$([Uri]::EscapeDataString($ClaimedAt))"
+            Invoke-RestMethod -Method Patch -Uri $FinishUrl -Headers $ClaimHeaders -Body $Patch | Out-Null
+          } catch {}
           Write-Host ("Job failed: " + $Err) -ForegroundColor Red
         }
       }

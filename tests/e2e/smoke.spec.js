@@ -7,9 +7,10 @@ const SUPABASE_MOCK=[
 "  auth:{getSession:async()=>({data:{session},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null})},",
 "  from:function(table){",
 "   if(table==='daylight_ai_conversations'){window.__daylightConversations=window.__daylightConversations||[];let filters={},payload=null,deleting=false;const q={select(){return q},eq(k,v){filters[k]=v;return q},order(){return q},limit:async()=>({data:window.__daylightConversations.filter(x=>x.user_id===filters.user_id).sort((a,b)=>Date.parse(b.updated_at||b.created_at)-Date.parse(a.updated_at||a.created_at)),error:null}),insert(v){payload=v;return {select(){return {single:async()=>{const row={...payload,id:'qa-conv-'+(window.__daylightConversations.length+1),created_at:new Date().toISOString(),updated_at:payload.updated_at||new Date().toISOString()};window.__daylightConversations.push(row);return {data:row,error:null}}}}}},update(v){payload=v;return q},delete(){deleting=true;return q},maybeSingle:async()=>{const row=window.__daylightConversations.find(x=>x.id===filters.id&&x.user_id===filters.user_id);if(!row)return {data:null,error:null};Object.assign(row,payload);return {data:row,error:null}},then(resolve){const index=window.__daylightConversations.findIndex(x=>x.id===filters.id&&x.user_id===filters.user_id);const row=index>=0?window.__daylightConversations[index]:null;if(deleting&&index>=0)window.__daylightConversations.splice(index,1);else if(payload&&row)Object.assign(row,payload);return Promise.resolve({data:row,error:null}).then(resolve)}};return q}",
+"   if(table==='planner_data'){let filters={},payload=null,mode='select';const q={select(){return q},eq(k,v){filters[k]=v;return q},maybeSingle:async()=>({data:window.__plannerRow||null,error:null}),update(v){payload=v;mode='update';return q},insert(v){payload=v;mode='insert';return q},then(resolve){let data=null,error=null;if(mode==='insert'){if(window.__plannerRow){error={message:'duplicate key value violates unique constraint'}}else{window.__plannerRow={...payload};data=[{updated_at:payload.updated_at}]}}else if(mode==='update'){if(window.__plannerRow&&window.__plannerRow.user_id===filters.user_id&&window.__plannerRow.updated_at===filters.updated_at){Object.assign(window.__plannerRow,payload);data=[{updated_at:payload.updated_at}]}}return Promise.resolve({data,error}).then(resolve)}};return q}",
 "   return {select(){return this},eq(){return this},maybeSingle:async()=>({data:null,error:null}),upsert:async()=>({error:null}),insert(){return {select(){return {single:async()=>({data:{id:'qa-job'},error:null})}}}},single:async()=>({data:{status:'pending',response:null,error:null,updated_at:new Date().toISOString()},error:null})};",
 "  },",
-"  channel:()=>({on(){return this},subscribe(){return this}}),removeChannel:async()=>{},",
+"  channel:()=>{const channel={handlers:[],on(event,filter,handler){this.handlers.push({event,filter,handler});window.__daylightRealtimeHandlers=this.handlers;return this},subscribe(){return this}};return channel},removeChannel:async()=>{},",
 "  functions:{invoke:async(_name,args)=>{const body=args?.body||{};window.__daylightInvocations=window.__daylightInvocations||[];window.__daylightInvocations.push(body);if(body.confirmAction)return {data:{reply:body.confirmAction.type==='save_memory'?'Saved to Daylight memory.':'Removed that saved memory from Daylight.',saved:true},error:null};if(body.message?.toLowerCase().includes('remember'))return {data:{reply:'Please review this memory.',actionProposal:{type:'save_memory',content:'Prefers concise daily planning.',label:'Save this to Daylight memory'}},error:null};if(body.message?.toLowerCase().includes('forget'))return {data:{reply:'Please review this memory deletion.',actionProposal:{type:'forget_memory',memory_id:'123e4567-e89b-12d3-a456-426614174000',content:'Prefers concise daily planning.',label:'Forget this saved memory'}},error:null};if(body.message?.includes('QA_MARKDOWN_XSS'))return {data:{reply:'**Health:** text\\n\\n* item\\n\\n<img src=x onerror=alert(1)>'},error:null};return {data:{reply:'QA response'},error:null}}}",
 " };",
 "}};"
@@ -28,19 +29,324 @@ const baseSeed={
 
 async function boot(page,seed=baseSeed){
  await page.route('**/@supabase/supabase-js@2*',route=>route.fulfill({status:200,contentType:'application/javascript',body:SUPABASE_MOCK}));
- await page.addInitScript(data=>{for(const [key,value] of Object.entries(data))localStorage.setItem(key,JSON.stringify(value));},seed);
+ await page.addInitScript(data=>{for(const [key,value] of Object.entries(data))localStorage.setItem(key,JSON.stringify(value));window.__plannerRow={user_id:'qa-user',data:JSON.parse(JSON.stringify(data)),updated_at:'2026-12-23T13:00:00.000Z'};},seed);
  const errors=[];
  page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())});
  page.on('pageerror',error=>errors.push(error.message));
  await page.goto('/');
  await expect(page.locator('#appShell')).toBeVisible();
  await expect(page.locator('#nav')).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>window.__daylightRealtimeHandlers?.length||0)).toBeGreaterThanOrEqual(2);
  return errors;
 }
 
+test('planner subscribes to realtime INSERT and UPDATE and applies clean remote snapshots',async({page})=>{
+ const errors=await boot(page);
+ const registered=await page.evaluate(()=>window.__daylightRealtimeHandlers?.map(x=>x.filter?.event)||[]);
+ expect(registered).toContain('INSERT');
+ expect(registered).toContain('UPDATE');
+ await page.evaluate(()=>{
+  const baseline=currentPlannerData();
+  window.__plannerRow.data=baseline;
+  lastCloudJson=JSON.stringify(baseline);
+  const handler=window.__daylightRealtimeHandlers.find(x=>x.filter?.event==='INSERT').handler;
+  handler({new:{data:{...baseline,dl_tasks:[{t:'Remote task',cat:'Personal',done:false}]}}});
+ });
+ await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dl_tasks')||'[]').map(({t,cat,done})=>({t,cat,done})))).toEqual([{t:'Remote task',cat:'Personal',done:false}]);
+ expect(errors).toEqual([]);
+});
+
+test('planner realtime UPDATE applies a clean remote snapshot',async({page})=>{
+ const errors=await boot(page);
+ await page.evaluate(()=>{
+  const baseline=currentPlannerData();
+  window.__plannerRow.data=baseline;
+  lastCloudJson=JSON.stringify(baseline);
+  const handler=window.__daylightRealtimeHandlers.find(x=>x.filter?.event==='UPDATE').handler;
+  const remote={...baseline,dl_tasks:[{t:'Remote update',cat:'Business',done:false}]};
+  handler({new:{data:remote,updated_at:'2026-12-23T15:00:00.000Z'}});
+ });
+ await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dl_tasks')||'[]').map(({t,cat,done})=>({t,cat,done})))).toEqual([{t:'Remote update',cat:'Business',done:false}]);
+ expect(errors).toEqual([]);
+});
+
+test('planner realtime updates preserve dirty local data',async({page})=>{
+ await boot(page);
+ await page.evaluate(()=>{
+  tasks=[{t:'Local unsaved task',cat:'Personal',done:false}];
+  window.save('dl_tasks',tasks);
+  const handler=window.__daylightRealtimeHandlers.find(x=>x.filter?.event==='UPDATE').handler;
+  handler({new:{data:{...currentPlannerData(),dl_tasks:[{t:'Remote stale task',cat:'Personal',done:false}]}}});
+ });
+ await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dl_tasks')||'[]'))).toEqual([{t:'Local unsaved task',cat:'Personal',done:false}]);
+});
+
+test('planner compare-and-swap preserves local edits when another device saves first',async({page})=>{
+ await boot(page);
+ await page.evaluate(()=>{
+  tasks=[{t:'My local edit',cat:'Personal',done:false}];
+  window.save('dl_tasks',tasks);
+  window.__plannerRow.data={...currentPlannerData(),dl_tasks:[{t:'Other device edit',cat:'Work',done:false}]};
+  window.__plannerRow.updated_at='2026-12-23T14:00:00.000Z';
+  const handler=window.__daylightRealtimeHandlers.find(x=>x.filter?.event==='UPDATE').handler;
+  handler({new:window.__plannerRow});
+ });
+ await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dl_tasks')||'[]'))).toEqual([{t:'My local edit',cat:'Personal',done:false}]);
+ await expect(page.locator('#cloudStatus')).toContainText('Sync conflict');
+});
+
+test('cloud conflict recovery can restore the latest cloud version',async({page})=>{
+ await boot(page);
+ await page.evaluate(()=>{
+  tasks=[{t:'Local copy',cat:'Personal',done:false}];
+  window.save('dl_tasks',tasks);
+  window.__plannerRow.data={...currentPlannerData(),dl_tasks:[{t:'Cloud copy',cat:'Business',done:false}]};
+  window.__plannerRow.updated_at='2026-12-23T15:00:00.000Z';
+  window.__daylightRealtimeHandlers.find(x=>x.filter?.event==='UPDATE').handler({new:window.__plannerRow});
+ });
+ await expect(page.locator('#cloudStatus')).toContainText('Sync conflict');
+ await page.getByRole('button',{name:'Use cloud version'}).click();
+ await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dl_tasks')||'[]').map(({t,cat,done})=>({t,cat,done})))).toEqual([{t:'Cloud copy',cat:'Business',done:false}]);
+ await expect(page.locator('#cloudStatus')).toContainText('Using the cloud version');
+});
+
+test('cloud conflict recovery can keep this device and retry the save',async({page})=>{
+ await boot(page);
+ await page.evaluate(()=>{
+  tasks=[{t:'Local copy',cat:'Personal',done:false}];
+  window.save('dl_tasks',tasks);
+  window.__plannerRow.data={...currentPlannerData(),dl_tasks:[{t:'Cloud copy',cat:'Business',done:false}]};
+  window.__plannerRow.updated_at='2026-12-23T15:01:00.000Z';
+  window.__daylightRealtimeHandlers.find(x=>x.filter?.event==='UPDATE').handler({new:window.__plannerRow});
+ });
+ await expect(page.locator('#cloudStatus')).toContainText('Sync conflict');
+ await page.evaluate(()=>{tasks=[{t:'Latest local edit',cat:'Personal',done:false}];window.save('dl_tasks',tasks)});
+ await page.getByRole('button',{name:'Keep this device'}).click();
+ await expect.poll(()=>page.evaluate(()=>window.__plannerRow.data.dl_tasks.map(({t,cat,done})=>({t,cat,done})))).toEqual([{t:'Latest local edit',cat:'Personal',done:false}]);
+ await expect(page.locator('#cloudStatus')).toContainText('All changes synced');
+});
+
+test('Daylight AI edge function rejects oversized bodies and uses real India calendar dates',async()=>{
+ const fs=require('fs');
+ const path=require('path');
+ const source=fs.readFileSync(path.join(process.cwd(),'supabase/functions/daylight-chat/index.ts'),'utf8');
+ expect(source).toContain('new TextEncoder().encode(rawBody).byteLength > 128 * 1024');
+ expect(source).toContain('function indiaDateKey(instant = new Date())');
+ expect(source).toContain('timeZone: "Asia/Kolkata"');
+ expect(source).toContain('d.toISOString().slice(0, 10) !== value');
+ expect(source).toContain('const today = indiaDateKey()');
+});
+
+test('Daylight AI hides internal thought parts and always clears its thinking indicator',async()=>{
+ const fs=require('fs');
+ const path=require('path');
+ const edge=fs.readFileSync(path.join(process.cwd(),'supabase/functions/daylight-chat/index.ts'),'utf8');
+ const chat=fs.readFileSync(path.join(process.cwd(),'daylight-ai.js'),'utf8');
+ expect(edge).toContain('parts.filter((part: any) => part.thought !== true)');
+ expect(chat).toContain("setStatus('Daylight is thinking…')");
+ expect(chat).toContain('typingRow?.remove();typingRow=null;');
+ expect(chat).toContain('if(timeoutId)clearTimeout(timeoutId);');
+});
+
+test('Today dashboard shows daily command centre and responsive summary',async({page})=>{
+ await boot(page);
+ await expect(page.locator('.today-hero')).toBeVisible();
+ await expect(page.locator('.today-hero h1')).toBeVisible();
+ await expect(page.locator('.today-hero-stats')).toBeVisible();
+ await expect(page.getByRole('button',{name:/Quick capture/})).toBeVisible();
+ await page.setViewportSize({width:390,height:844});
+ await expect(page.locator('.today-hero-stats')).toBeVisible();
+ const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);
+ expect(overflow).toBeFalsy();
+});
+
+test('planner backup export produces a readable JSON snapshot',async({page})=>{
+ await boot(page);
+ const downloadPromise=page.waitForEvent('download');
+ await page.evaluate(()=>exportData());
+ const download=await downloadPromise;
+ expect(download.suggestedFilename()).toMatch(/^daylight-backup-\d{4}-\d{2}-\d{2}\.json$/);
+ const filePath=await download.path();
+ const fs=require('fs');
+ const backup=JSON.parse(fs.readFileSync(filePath,'utf8'));
+ expect(backup).toHaveProperty('dl_tasks');
+ expect(backup).toHaveProperty('dl_habits');
+ expect(Array.isArray(backup.dl_tasks)).toBeTruthy();
+});
+
+test('planner backup import restores a valid JSON snapshot',async({page})=>{
+ await boot(page);
+ const backup={dl_tasks:[{t:'Restored QA task',cat:'Personal',done:false}],dl_habits:[],dl_groceries:[]};
+ page.once('dialog',dialog=>dialog.accept());
+ const chooserPromise=page.waitForEvent('filechooser');
+ await page.evaluate(()=>importData());
+ const chooser=await chooserPromise;
+ await chooser.setFiles({name:'daylight-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
+ await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dl_tasks')||'[]')[0]?.t)).toBe('Restored QA task');
+});
+
+test('rejected cloud sync requests keep local data and show a recoverable status',async({page})=>{
+ await boot(page);
+ await page.evaluate(async()=>{
+  tasks.push({t:'Offline-safe local task',cat:'Personal',done:false});
+  cloudClient.from=()=>({update(){return {eq(){return {eq(){return {select(){return Promise.reject(new Error('network unavailable'))}}}}}}}});
+  await pushCloudData();
+ });
+ await expect(page.locator('#cloudStatus')).toContainText('Sync paused');
+ await expect(page.locator('#cloudStatus')).toContainText('saved on this device');
+ await expect.poll(()=>page.evaluate(()=>tasks.some(x=>x.t==='Offline-safe local task'))).toBeTruthy();
+});
+
+test('offline and reconnect events provide clear cloud sync feedback',async({page})=>{
+ await boot(page);
+ await page.evaluate(()=>window.dispatchEvent(new Event('offline')));
+ await expect(page.locator('#cloudStatus')).toContainText('Offline');
+ await expect(page.locator('#cloudStatus')).toContainText('this device');
+ await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+ await expect(page.locator('#cloudStatus')).toContainText(/Connection restored|Syncing|All changes synced/);
+});
+
+test('sign-out cleanup removes only planner data from the local browser cache',async({page})=>{
+ await boot(page);
+ await page.evaluate(()=>clearLocalPlannerData());
+ const result=await page.evaluate(()=>({
+  tasks:localStorage.getItem('dl_tasks'),
+  notes:localStorage.getItem('dl_notes'),
+  money:localStorage.getItem('dl_expenses'),
+  conflict:localStorage.getItem('dl_cloud_conflict_backup'),
+  auth:Object.keys(localStorage).filter(k=>k.includes('auth-token')).length
+ }));
+ expect(result.tasks).toBeNull();
+ expect(result.notes).toBeNull();
+ expect(result.money).toBeNull();
+ expect(result.conflict).toBeNull();
+});
+
+test('mobile sign-in panel fits viewport without horizontal clipping',async({page})=>{
+ await boot(page);
+ await page.setViewportSize({width:390,height:844});
+ await page.evaluate(()=>{
+  document.getElementById('appShell').style.display='none';
+  document.getElementById('authPanel').style.display='grid';
+ });
+ const panel=page.locator('#authPanel'),card=page.locator('#authPanel .auth-card');
+ await expect(panel).toBeVisible();
+ await expect(card).toBeVisible();
+ const metrics=await page.evaluate(()=>{
+  const panel=document.getElementById('authPanel'),card=panel.querySelector('.auth-card');
+  return {viewport:innerWidth,document:document.documentElement.scrollWidth,panel:panel.getBoundingClientRect().width,cardRight:card.getBoundingClientRect().right,columns:getComputedStyle(panel).gridTemplateColumns};
+ });
+ expect(metrics.document).toBeLessThanOrEqual(metrics.viewport);
+ expect(metrics.cardRight).toBeLessThanOrEqual(metrics.viewport+1);
+ expect(metrics.columns.split(' ').length).toBe(1);
+});
+
+test('switching planner tabs restores the lightweight entrance animation',async({page})=>{
+ await boot(page);
+ await page.getByRole('button',{name:'Work',exact:true}).click();
+ await expect(page.locator('#view')).toContainText(/work/i);
+ await expect(page.locator('#view')).toHaveClass(/motion-enter/);
+ await expect(page.locator('#view')).toHaveCSS('animation-name','daylightViewEnter');
+ await page.getByRole('button',{name:'Checklist',exact:true}).click();
+ await expect(page.locator('#view')).toContainText(/checklist/i);
+ await expect(page.locator('#view')).toHaveCSS('animation-name','daylightViewEnter');
+});
+
+test('tab transitions work with browser back and forward navigation',async({page})=>{
+ await boot(page);
+ await page.getByRole('button',{name:'Work',exact:true}).click();
+ await page.getByRole('button',{name:'Checklist',exact:true}).click();
+ await page.goBack();
+ await expect(page.locator('#view')).toHaveCSS('animation-name','daylightViewEnter');
+ await expect(page.getByRole('button',{name:'Work',exact:true})).toHaveClass(/active/);
+ await page.goForward();
+ await expect(page.locator('#view')).toHaveCSS('animation-name','daylightViewEnter');
+ await expect(page.getByRole('button',{name:'Checklist',exact:true})).toHaveClass(/active/);
+});
+
+test('reduced-motion preference disables tab and page entrance animations',async({page})=>{
+ await boot(page);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.getByRole('button',{name:'Work',exact:true}).click();
+ await expect(page.locator('#view')).not.toHaveClass(/motion-enter/);
+ await expect(page.getByRole('button',{name:'Work',exact:true})).toHaveCSS('animation-name','none');
+});
+
+test('cloud planner cache is isolated when the authenticated account changes',async()=>{
+ const fs=require('fs');
+ const path=require('path');
+ const source=fs.readFileSync(path.join(process.cwd(),'index.html'),'utf8');
+ const sessionStart=source.indexOf('async function startCloudSession(user){');
+ const sessionBody=source.slice(sessionStart,source.indexOf('async function signInOrCreate',sessionStart));
+ expect(sessionBody).toContain("localStorage.getItem('dl_active_account_id')");
+ expect(sessionBody).toContain('previousAccountId!==user.id)clearLocalPlannerData()');
+ expect(sessionBody).toContain("localStorage.setItem('dl_active_account_id',user.id)");
+ expect(sessionBody.indexOf('previousAccountId!==user.id')).toBeLessThan(sessionBody.indexOf('const generation=++cloudSessionGeneration'));
+ const authStart=source.indexOf('cloudClient.auth.onAuthStateChange((event,session)=>{');
+ const authBody=source.slice(authStart,source.indexOf('});',authStart)+3);
+ expect(authBody).toContain("if(event==='SIGNED_OUT')");
+ expect(authBody).toContain('cloudSessionGeneration++');
+ expect(authBody).toContain('location.reload()');
+ expect(authBody).toContain('cloudUser.id!==session.user.id');
+ expect(source).toContain('let authRequestPending=false,plannerSignOutInProgress=false;');
+ expect(authBody).toContain('if(!plannerSignOutInProgress)location.reload()');
+ expect(source).toContain('plannerSignOutInProgress=true;');
+ expect(authBody).toContain('if(!cloudUser)void startCloudSession(session.user)');
+});
+
+test('Daylight AI confirmed writes remain scoped to the signed-in user and reject stale planner versions',async()=>{
+ const fs=require('fs');
+ const path=require('path');
+ const source=fs.readFileSync(path.join(process.cwd(),'supabase/functions/daylight-chat/index.ts'),'utf8');
+ expect(source).toContain('"&user_id=eq." + encodeURIComponent(user.id)');
+ expect(source).toContain('"&updated_at=eq." + encodeURIComponent(current.updated_at)');
+ expect(source).toContain('Prefer: "return=representation"');
+ expect(source).toContain('if (!Array.isArray(savedRows) || !savedRows.length) return respond(409');
+ expect(source).toContain('"&user_id=eq." + encodeURIComponent(user.id)');
+ expect(source).toContain('method: "DELETE"');
+ expect(source).toContain('if (!Array.isArray(deleted) || !deleted.length) return respond(409');
+});
+
+test('confirmed Daylight AI notebook writes append real line breaks',async()=>{
+ const fs=require('fs');
+ const path=require('path');
+ const source=fs.readFileSync(path.join(process.cwd(),'supabase/functions/daylight-chat/index.ts'),'utf8');
+ expect(source).toContain('old + "\\n\\n" + note');
+ expect(source).not.toContain('old + "\\\\n\\\\n" + note');
+});
+
+test('Daylight AI CORS only reflects trusted Daylight Vercel origins',async()=>{
+ const fs=require('fs');
+ const path=require('path');
+ const source=fs.readFileSync(path.join(process.cwd(),'supabase/functions/daylight-chat/index.ts'),'utf8');
+ expect(source).not.toContain('"Access-Control-Allow-Origin": "*"');
+ expect(source).toContain('function isAllowedOrigin(origin: string): boolean');
+ expect(source).toContain('allowedExactOrigins.has(origin)');
+ for(const productionOrigin of ['https://daylight-life-os-aswin.vercel.app','https://daylight-life-os-gules.vercel.app','https://daylight-life-os-git-main-personal-5748.vercel.app']) expect(source).toContain(productionOrigin);
+ expect(source).toContain('daylight-life-[a-z0-9]+-personal-5748');
+ expect(source).toContain('daylight-life-os-git-[a-z0-9-]+-personal-5748');
+ const trustedPreview = /^https:\/\/daylight-life-os-git-[a-z0-9-]+-personal-5748\.vercel\.app$/;
+ expect(trustedPreview.test('https://daylight-life-os-git-fix-daylight-reliabil-ef851c-personal-5748.vercel.app')).toBeTruthy();
+ expect(trustedPreview.test('https://untrusted.example.com')).toBeFalsy();
+ expect(source).toContain('if (origin && !isAllowedOrigin(origin))');
+ expect(source).toContain('Access-Control-Allow-Origin": origin');
+});
+
+test('local AI worker prompt is appended after prior conversation turns',async()=>{
+ const fs=require('fs');
+ const path=require('path');
+ const script=fs.readFileSync(path.join(process.cwd(),'daylight-local-agent.ps1'),'utf8');
+ expect(script).toContain('$Messages += @{role="user";content=[string]$Job.prompt}');
+ expect(script).toContain('if ([string]::IsNullOrWhiteSpace([string]$RefreshToken))');
+ expect(script).toContain('Daylight session refresh failed');
+ expect(script).toContain('$ClaimedAt = (Get-Date).ToUniversalTime().ToString("o")');
+ expect(script).toContain('&status=eq.processing&updated_at=eq.$([Uri]::EscapeDataString($ClaimedAt))');
+ expect(script).toContain('Recovered after the local agent stopped before completing this job.');
+});
+
 test('all planner tabs render and their primary buttons respond without browser errors',async({page})=>{
  const errors=await boot(page);
- const tabs=['Today','Week','Work','Calendar','Groceries','Self-care','Fitness','Notebook','Notes','Money','Rules'];
+ const tabs=['Today','Week','Work','Calendar','Checklist','Self-care','Fitness','Notebook','Notes','Money','Rules'];
  for(const name of tabs){
   await page.getByRole('button',{name,exact:true}).first().click();
   await expect(page.locator('#view')).toBeVisible();
@@ -210,7 +516,7 @@ test('Today ritual progress rolls to zero at midnight IST',async({page})=>{
  const history=await page.evaluate(()=>JSON.parse(localStorage.getItem('dl_completion_by_date')));
  expect(history['2026-12-14'].habits).toHaveLength(5);
  expect(history['2026-12-15'].habits).toEqual([]);
- await expect(page.locator('.progressmeta')).toContainText('0 / 5 rituals completed');
+ await expect(page.locator('.today-progress-copy')).toContainText('0 of 5 rituals done');
  expect(errors).toEqual([]);
 });
 
@@ -353,5 +659,49 @@ test('Cancelling a Daylight memory proposal sends no confirmed action',async({pa
  await expect(page.locator('#dl-chat-messages')).toContainText('No changes made.');
  const confirmed=await page.evaluate(()=>window.__daylightInvocations.filter(x=>x.confirmed===true));
  expect(confirmed).toHaveLength(0);
+ expect(errors).toEqual([]);
+});
+
+test('Daylight AI forget-memory has an authenticated DELETE grant protected by ownership RLS',async()=>{
+ const fs=require('fs');
+ const path=require('path');
+ const migration=fs.readFileSync(path.join(process.cwd(),'supabase/migrations/20261223160000_grant_ai_memories_authenticated_delete.sql'),'utf8');
+ const schema=fs.readFileSync(path.join(process.cwd(),'supabase/migrations/202612070001_ai_memories.sql'),'utf8');
+ expect(migration.toLowerCase()).toContain('grant delete on public.ai_memories to authenticated');
+ expect(migration.toLowerCase()).not.toContain('to anon');
+ expect(schema).toContain('for delete to authenticated');
+ expect(schema).toContain('using (auth.uid() = user_id)');
+});
+
+test('Checklist supports buy and to-do items, filters, completion and clearing without losing existing groceries',async({page})=>{
+ const seed={...baseSeed,dl_groceries:[{t:'Buy rice',done:false},{t:'Clear desk',done:false},{t:'Already finished',done:true}]};
+ const errors=await boot(page,seed);
+ await page.locator('#nav').getByRole('button',{name:'Checklist',exact:true}).click();
+ const navState=await page.evaluate(()=>({hash:location.hash,nav:document.querySelector('#nav button.active')?.textContent,view:document.querySelector('#view')?.textContent||''}));
+ expect(navState).toMatchObject({hash:'#/checklist',nav:'Checklist'});
+ expect(errors).toEqual([]);
+ await expect(page.locator('#view')).toContainText('My checklist');
+ await expect(page.locator('#view')).toContainText('2 remaining · 1 completed');
+ await expect(page.locator('#view')).toContainText('Buy rice');
+ await expect(page.locator('#view')).toContainText('Clear desk');
+ await expect(page.locator('#view')).not.toContainText('Already finished');
+ await page.getByRole('button',{name:/Completed/}).click();
+ await expect(page.locator('#view')).toContainText('Already finished');
+ await expect(page.locator('#view')).not.toContainText('Buy rice');
+ await page.getByRole('button',{name:/All/}).click();
+ await expect(page.locator('#view')).toContainText('Buy rice');
+ await page.getByRole('button',{name:/To do/}).click();
+ await page.getByLabel('New checklist item').fill('Buy detergent');
+ await page.getByRole('button',{name:'Add checklist item'}).click();
+ await expect(page.locator('#view')).toContainText('Buy detergent');
+ await page.locator('[data-checklist-index="0"] input').click();
+ await expect(page.locator('#view')).toContainText('2 remaining · 2 completed');
+ page.once('dialog',dialog=>dialog.accept());
+ await page.getByRole('button',{name:'Clear completed'}).click();
+ await expect(page.locator('#view')).not.toContainText('Already finished');
+ await expect(page.locator('#view')).not.toContainText('Buy rice');
+ await expect(page.locator('#view')).toContainText('Buy detergent');
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('dl_groceries')));
+ expect(saved).toEqual([{t:'Clear desk',done:false},{t:'Buy detergent',done:false}]);
  expect(errors).toEqual([]);
 });

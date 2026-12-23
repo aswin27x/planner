@@ -13,7 +13,7 @@ main{display:grid;gap:15px}.hero{background:var(--paper);border:1px solid var(--
 nav button{transition:background .22s ease,color .22s ease,transform .22s ease}nav button:active{transform:scale(.96)}
 #view{min-width:0}
 #view .card,#view .hero{animation:none}
-.task input{transition:transform .18s ease}.task input:checked{transform:scale(1.08)}.row-action{padding:4px 7px!important;font-size:10px!important;flex:none}.task{flex-wrap:wrap;transition:background .2s ease,border-color .2s ease}.task span{min-width:65px}.task:focus-within{background:#faf7f0}.task-complete-pop{animation:taskCompletePop .34s ease-out}.weektask{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.weektask:focus-within{border-color:#c49a7d}.weektask-complete-pop{animation:taskCompletePop .34s ease-out}@keyframes taskCompletePop{0%{transform:scale(1);background:#fffefa}45%{transform:scale(1.012);background:#edf2e9}100%{transform:scale(1);background:#fffefa}}@media(hover:hover){.weektask:hover{transform:translateY(-2px);box-shadow:0 9px 22px #4c433214}.task:hover{background:#faf8f3}}
+.task input{transition:transform .18s ease}.task input:checked{transform:scale(1.08)}.checklist-filter[aria-pressed="true"]{background:#292923;color:#fff;border-color:#292923}.checklist-filter{transition:background .18s ease,color .18s ease,border-color .18s ease}.row-action{padding:4px 7px!important;font-size:10px!important;flex:none}.task{flex-wrap:wrap;transition:background .2s ease,border-color .2s ease}.task span{min-width:65px}.task:focus-within{background:#faf7f0}.task-complete-pop{animation:taskCompletePop .34s ease-out}.weektask{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.weektask:focus-within{border-color:#c49a7d}.weektask-complete-pop{animation:taskCompletePop .34s ease-out}@keyframes taskCompletePop{0%{transform:scale(1);background:#fffefa}45%{transform:scale(1.012);background:#edf2e9}100%{transform:scale(1);background:#fffefa}}@media(hover:hover){.weektask:hover{transform:translateY(-2px);box-shadow:0 9px 22px #4c433214}.task:hover{background:#faf8f3}}
 @keyframes pageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 
 /* Dashboard polish: quiet depth, responsive motion, and clear interaction feedback */
@@ -38,12 +38,34 @@ nav button{transition:background .22s ease,color .22s ease,transform .22s ease}n
 #view.motion-enter>.today-stack>*:nth-child(2),#view.motion-enter>.grid>*:nth-child(2){animation-delay:35ms}
 #view.motion-enter>.today-stack>*:nth-child(3),#view.motion-enter>.grid>*:nth-child(3){animation-delay:70ms}
 #view.motion-enter>.today-stack>*:nth-child(4),#view.motion-enter>.grid>*:nth-child(4){animation-delay:105ms}
-@media(prefers-reduced-motion:reduce){#view .card,#view .hero,#view .brief-card,#view .focus-item,#view .bar i,#view .ring{transition:none!important}#view.motion-enter>*{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#view .card,#view .hero,#view .brief-card,#view .focus-item,#view .bar i,#view .ring{transition:none!important}#view.motion-enter,#view.motion-enter>* ,nav button.active{animation:none!important}}
 
 @keyframes cardIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 .weekplanner-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.weeknav{display:flex;gap:7px;align-items:center}.weekboard{display:grid;grid-template-columns:repeat(7,minmax(145px,1fr));gap:9px;overflow-x:auto;padding:2px 1px 10px;scroll-snap-type:x proximity}.weekcol{background:#f2efe8;border:1px solid var(--line);border-radius:14px;padding:10px;min-height:210px;scroll-snap-align:start}.weekcol.todaycol{border-color:#c49a7d;background:#f4eee7}.weekcolhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.weekcolhead b{font-size:12px}.weekcolhead small{display:block;color:var(--muted);font-size:10px}.weektask{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px;margin:7px 0;box-shadow:var(--shadow)}.weektasktop{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:7px}.weektasktop input{grid-column:1;grid-row:1;margin:2px 0 0;accent-color:#a9866e}.weektaskname{grid-column:2;grid-row:1;min-width:0;font-size:11px;overflow-wrap:anywhere;word-break:normal;line-height:1.4}.weektasktop .row-action,.weektasktop .priority{grid-row:2;justify-self:start}.weektasktop .row-action:first-of-type{grid-column:1}.weektasktop .row-action:nth-of-type(2){grid-column:2}.weektasktop .priority{grid-column:1/-1;grid-row:3}.weektask.done .weektaskname{text-decoration:line-through;color:#aaa}.priority{font-size:9px;border-radius:20px;padding:2px 6px;background:#eee9e0;color:#746b60}.priority.high{background:#f1dfd8;color:#8d594a}.priority.low{background:#e5ecdf;color:#62745d}.weektask select{width:100%;margin-top:7px;border:1px solid var(--line);border-radius:7px;background:#fffefa;padding:5px;font-size:10px;color:#777}.weekadd{display:flex;gap:5px;margin-top:9px}.weekadd input{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px;font-size:10px;background:#fffefa}.weekadd button{border:0;border-radius:8px;background:#292923;color:white;padding:0 10px}.weekinbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}.weekinbox .weektask{margin:0}.weektools{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.weektools select{border:1px solid var(--line);border-radius:8px;background:#fffefa;padding:6px;font-size:10px;max-width:100%}.weekstats{display:flex;gap:18px;flex-wrap:wrap}.weekstats strong{font:500 22px Georgia,serif;display:block}.weekstats span{font-size:10px;color:var(--muted)}
 .calday{font-family:inherit;text-align:left;cursor:pointer;color:var(--ink);width:100%;border:1px solid var(--line);transition:background .18s ease,border-color .18s ease,outline-color .18s ease}.calday.selected{outline:2px solid #c49a7d;outline-offset:-2px;background:#f4eee7}.calday.muted{cursor:default;pointer-events:none}.calday small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Today dashboard — daily command centre */
+.today-hero{grid-template-columns:minmax(0,1.25fr) minmax(240px,.75fr);gap:20px 26px;padding:26px 28px;background:linear-gradient(125deg,#fffefa 0%,#f4efe7 58%,#ecebe4 100%);border-color:#e6ddd1}
+.today-hero:before{content:"";position:absolute;width:300px;height:300px;border:1px solid #cdbba633;border-radius:50%;right:16%;top:-205px;box-shadow:0 0 0 24px #cdbba610,0 0 0 48px #cdbba608;pointer-events:none}
+.today-hero-copy{min-width:0}.today-hero .eyebrow{display:flex;align-items:center;gap:8px;letter-spacing:.14em;font-size:9px}
+.today-live-dot{width:7px;height:7px;border-radius:50%;background:#91a184;box-shadow:0 0 0 4px #91a18420}
+.today-hero h1{font-size:clamp(34px,4.5vw,49px);margin:12px 0 8px}.today-hero-period{color:#b58d72}.today-hero p{font-size:12px}.today-hero-separator{color:#b69a81;padding:0 5px}
+.today-hero-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:20px}
+.today-hero-action{border:0;border-radius:10px;padding:10px 13px;background:#292923;color:#fff;font-size:11px;cursor:pointer;box-shadow:0 4px 12px #29292318}
+.today-hero-link{border:0;background:transparent;color:#756c60;font-size:11px;cursor:pointer;padding:8px 0}.today-hero-link span{color:#a17c61;margin-left:4px}
+.today-hero-side{display:flex;align-items:center;justify-content:flex-end;gap:14px;position:relative;z-index:1}
+.today-progress-ring{width:92px;height:92px;flex:none;background:conic-gradient(#a9876d var(--p),#e7e0d5 0)}
+.today-progress-ring:before{background:#f8f5ef}.today-progress-ring strong{font-size:21px}
+.today-progress-copy{display:grid;gap:5px;max-width:160px;font-size:10px;color:#77736a}
+.today-progress-copy b{font-size:12px;color:#34332e}.today-progress-copy small{color:#9b816c;margin-top:2px}
+.today-hero-stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #ded5c9;padding-top:15px;gap:10px}
+.today-hero-stats>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;padding:0 14px;border-right:1px solid #ded5c9}
+.today-hero-stats>div:first-child{padding-left:0}.today-hero-stats>div:last-child{border:0}
+.today-hero-stats span{font-size:10px;color:#80776c}.today-hero-stats strong{grid-column:2;grid-row:1/3;font:500 26px Georgia,serif;color:#39372f}
+.today-hero-stats small{font-size:9px;color:#a49a8e}
+@media(max-width:650px){.today-hero{grid-template-columns:1fr;padding:19px;gap:17px}.today-hero-side{justify-content:flex-start}.today-hero-stats{gap:4px;padding-top:12px}.today-hero-stats>div{padding:0 7px}.today-hero-stats strong{font-size:22px}.today-hero-stats span{font-size:9px}.today-hero-actions{margin-top:15px}}
+@media(max-width:370px){.today-hero-stats{grid-template-columns:1fr}.today-hero-stats>div{grid-template-columns:1fr auto;padding:8px 0;border-right:0;border-bottom:1px solid #ded5c9}.today-hero-stats>div:last-child{border-bottom:0}.today-hero-stats strong{grid-column:2;grid-row:1/3}}
 
 /* Daylight dashboard refresh */
 .today-stack{display:grid;gap:14px}.today-topgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.85fr);gap:14px}
@@ -272,7 +294,35 @@ button:focus-visible,.field:focus-visible,.addrow input:focus-visible{outline:2p
 #appShell.motion-enter .app{animation:daylightAppEnter 360ms var(--motion-ease) both}
 @keyframes daylightAppEnter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 .task input:checked{accent-color:#a9866e}
-</style></head>
+</style><style>
+/* Mobile auth layout: prevent the desktop min-width grid from clipping the form. */
+html,body{max-width:100%;overflow-x:hidden}
+#authPanel.auth-layout{width:100%;max-width:100%;min-width:0;grid-template-columns:minmax(0,1fr);overflow:hidden}
+#authPanel .auth-showcase,#authPanel .auth-form-wrap,#authPanel .auth-card{min-width:0;max-width:100%}
+#authPanel .auth-card{width:100%}
+@media(min-width:761px){#authPanel.auth-layout{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}}
+@media(max-width:760px){
+ #authPanel.auth-layout{grid-template-columns:minmax(0,1fr)!important;gap:14px;padding:12px}
+ #authPanel .auth-showcase{width:100%;min-height:210px;padding:20px 16px}
+ #authPanel .auth-ai-character{--orb-size:88px;margin-bottom:10px}
+ #authPanel .auth-showcase h1{font-size:26px}
+ #authPanel .auth-showcase p{font-size:11px}
+ #authPanel .auth-ai-caption{margin-top:9px}
+ #authPanel .auth-form-wrap{width:100%;padding:0}
+ #authPanel .auth-card{width:100%;padding:21px 19px;border-radius:18px}
+ #authPanel .auth-card .brand{margin-bottom:18px}
+ #authPanel .auth-card .sectiontitle{font-size:27px}
+ #authPanel .auth-card .sectiondesc{margin-bottom:18px}
+ #authPanel .auth-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #authPanel .auth-actions button{min-width:0;padding-inline:8px}
+}
+@media(max-width:380px){
+ #authPanel.auth-layout{padding:9px}
+ #authPanel .auth-card{padding:18px 15px}
+ #authPanel .auth-actions{grid-template-columns:1fr}
+}
+</style>
+</head>
 <body>
 <style>
 #authPanel.auth-layout{display:none;min-height:100vh;grid-template-columns:minmax(0,1.08fr) minmax(360px,.92fr);align-items:stretch;gap:clamp(24px,5vw,72px);padding:clamp(20px,5vw,64px);background:var(--bg)}
@@ -409,10 +459,10 @@ button:focus-visible,.field:focus-visible,.addrow input:focus-visible{outline:2p
 <script src="/daily-progress.js"></script>
 <script src="/money-core.js"></script>
 <script>
-const tabs=['Today','Week','Work','Calendar','Groceries','Self-care','Fitness','Notebook','Notes','Money','Rules'];
-const pageNames=['Today','Week','Work','Calendar','Groceries','Self-care','Fitness','Notebook','Notes','Money','Rules'];
+const tabs=['Today','Week','Work','Calendar','Checklist','Self-care','Fitness','Notebook','Notes','Money','Rules'];
+const pageNames=['Today','Week','Work','Calendar','Checklist','Self-care','Fitness','Notebook','Notes','Money','Rules'];
 const pageSlug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-function pageFromHash(){const slug=location.hash.replace(/^#\/?/,'').toLowerCase();return pageNames.find(t=>pageSlug(t)===slug)||'Today'}
+function pageFromHash(){const slug=location.hash.replace(/^#\/?/,'').toLowerCase();if(slug==='groceries')return 'Checklist';return pageNames.find(t=>pageSlug(t)===slug)||'Today'}
 let active=pageFromHash();
 const iso=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}; const indiaDateKey=instant=>window.DaylightDailyProgress.indiaDateKey(instant); const indiaDate=instant=>{const [y,m,d]=indiaDateKey(instant).split('-').map(Number);return new Date(y,m-1,d,12)}; let today=indiaDate(new Date()); let key=indiaDateKey();
 const store={tasks:'dl_tasks',notes:'dl_notes',expenses:'dl_expenses',habits:'dl_habits',weight:'dl_weight',groceries:'dl_groceries',events:'dl_events'};
@@ -422,7 +472,7 @@ function save(k,v){localStorage.setItem(k,JSON.stringify(v));scheduleCloudSave()
 const SUPABASE_URL='https://ojmybetstbcefmzkxtow.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_NejmBNIKOckfaSyM60xerg_j0roTymV';
 const cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
-let cloudUser=null, cloudChannel=null, cloudTimer=null, applyingCloud=false, lastCloudJson='';
+let cloudUser=null, cloudChannel=null, cloudTimer=null, applyingCloud=false, lastCloudJson='',cloudUpdatedAt=null,cloudSessionGeneration=0;
 const cloudKeys=['dl_tasks','dl_notes','dl_expenses','dl_habits','dl_weight','dl_groceries','dl_events','dl_rules','dl_reflections','dl_money_accounts','dl_money_categories','dl_subscriptions','dl_idea_notes','dl_habit_history','dl_habit_day','dl_completion_by_date'];
 function currentPlannerData(){
   const d={};
@@ -430,7 +480,6 @@ function currentPlannerData(){
     const raw=localStorage.getItem(k);
     if(raw!==null){try{d[k]=JSON.parse(raw)}catch{d[k]=raw}}
   }
-  // Include the live in-memory values so a brand-new account gets the default planner too.
   if(typeof tasks!=='undefined')d.dl_tasks=tasks;
   if(typeof notes!=='undefined')d.dl_notes=notes;
   if(typeof expenses!=='undefined')d.dl_expenses=expenses;
@@ -450,7 +499,6 @@ function currentPlannerData(){
 function applyPlannerData(data){
   applyingCloud=true;
   for(const k of cloudKeys){if(Object.prototype.hasOwnProperty.call(data||{},k))localStorage.setItem(k,JSON.stringify(data[k]));}
-  // Keep the live in-memory app state in sync without a full-page reload.
   if(data&&Object.prototype.hasOwnProperty.call(data,'dl_tasks'))tasks=data.dl_tasks;
   if(data&&Object.prototype.hasOwnProperty.call(data,'dl_notes'))notes=data.dl_notes;
   if(data&&Object.prototype.hasOwnProperty.call(data,'dl_expenses'))expenses=data.dl_expenses;
@@ -470,49 +518,190 @@ function applyPlannerData(data){
   applyingCloud=false;
   migrateLegacyCompletions();
 }
-function setCloudStatus(message){const el=document.getElementById('cloudStatus');if(el)el.textContent=message;}
-function scheduleCloudSave(){if(!cloudUser||applyingCloud)return;clearTimeout(cloudTimer);setCloudStatus('Syncing…');cloudTimer=setTimeout(pushCloudData,650);}
-async function pushCloudData(){
+let cloudConflict=null;
+function setCloudStatus(message){
+  const el=document.getElementById('cloudStatus');if(!el)return;
+  if(cloudConflict){
+    el.textContent=message+' · ';
+    const keep=document.createElement('button');keep.className='secondary';keep.textContent='Keep this device';keep.style.marginLeft='6px';keep.onclick=()=>resolveCloudConflict('local');
+    const use=document.createElement('button');use.className='secondary';use.textContent='Use cloud version';use.style.marginLeft='6px';use.onclick=()=>resolveCloudConflict('remote');
+    el.append(keep,use);
+  }else el.textContent=message;
+}
+function storeCloudConflict(localData,message){
+  cloudConflict={userId:cloudUser?.id||null,localData:JSON.parse(JSON.stringify(localData)),message,createdAt:new Date().toISOString()};
+  try{localStorage.setItem('dl_cloud_conflict_backup',JSON.stringify(cloudConflict))}catch(error){console.error('Could not persist cloud conflict backup',error)}
+  setCloudStatus(message);
+}
+async function resolveCloudConflict(choice){
+  if(!cloudConflict||!cloudUser)return;
+  const conflict=cloudConflict;
+  if(conflict.userId&&conflict.userId!==cloudUser.id){setCloudStatus('Conflict belongs to a different account. Sign in to that account to recover it.');return}
+  setCloudStatus('Resolving cloud conflict…');
+  const {data:row,error}=await cloudClient.from('planner_data').select('data,updated_at').eq('user_id',cloudUser.id).maybeSingle();
+  if(error){setCloudStatus('Could not load the latest cloud version · '+error.message);return}
+  if(choice==='remote'){
+    if(row?.data){applyPlannerData(row.data);lastCloudJson=JSON.stringify(row.data);cloudUpdatedAt=row.updated_at||null;nav();render()}
+    else{setCloudStatus('No cloud version exists to restore. Your local backup is still safe.');return}
+  }else{
+    if(row?.data){cloudUpdatedAt=row.updated_at||null;lastCloudJson=JSON.stringify(row.data)}
+    else{cloudUpdatedAt=null;lastCloudJson=''}
+    // Preserve the latest local state, including edits made while the conflict
+    // prompt was open; scheduleCloudSave keeps this snapshot backed up.
+    const latestLocalData=currentPlannerData();
+    applyPlannerData(latestLocalData);
+    lastCloudJson=row?.data?JSON.stringify(row.data):'';
+    cloudConflict=null;
+    try{localStorage.removeItem('dl_cloud_conflict_backup')}catch{}
+    await pushCloudData();
+    if(cloudConflict)return;
+    nav();render();
+    return;
+  }
+  cloudConflict=null;
+  try{localStorage.removeItem('dl_cloud_conflict_backup')}catch{}
+  setCloudStatus('Using the cloud version · changes synced');
+}
+
+let cloudSaveInFlight=false,cloudSaveQueued=false;
+function scheduleCloudSave(){
   if(!cloudUser||applyingCloud)return;
-  const data=currentPlannerData(), serialized=JSON.stringify(data);
-  if(serialized===lastCloudJson){setCloudStatus('All changes synced');return;}
-  // Mark this snapshot before the network write so our own Realtime echo is ignored.
-  // Otherwise the echo can arrive before the upsert promise resolves and render() replaces
-  // the active textarea, dropping focus/cursor while the user is typing.
-  const previousCloudJson=lastCloudJson;
-  lastCloudJson=serialized;
-  const {error}=await cloudClient.from('planner_data').upsert({user_id:cloudUser.id,data,updated_at:new Date().toISOString()},{onConflict:'user_id'});
-  if(error){if(lastCloudJson===serialized)lastCloudJson=previousCloudJson;setCloudStatus('Sync paused · '+error.message);return;}
-  setCloudStatus('All changes synced');
+  if(cloudConflict){
+    // Keep backing up edits made while the conflict dialog is open; the recovery
+    // choice must preserve the latest local state, not only the first conflict snapshot.
+    cloudConflict.localData=currentPlannerData();
+    try{localStorage.setItem('dl_cloud_conflict_backup',JSON.stringify(cloudConflict))}catch(error){console.error('Could not update cloud conflict backup',error)}
+    setCloudStatus(cloudConflict.message||'Sync conflict · your local edits are backed up.');
+    return;
+  }
+  clearTimeout(cloudTimer);setCloudStatus('Syncing…');cloudTimer=setTimeout(()=>{cloudTimer=null;pushCloudData()},650);
+}
+async function pushCloudData(){
+  if(!cloudUser||applyingCloud||cloudConflict)return;
+  if(cloudSaveInFlight){cloudSaveQueued=true;return;}
+  const saveUser=cloudUser,saveGeneration=cloudSessionGeneration;
+  cloudSaveInFlight=true;
+  try{
+    do{
+      cloudSaveQueued=false;
+      if(saveGeneration!==cloudSessionGeneration||cloudUser?.id!==saveUser.id||applyingCloud)return;
+      const data=currentPlannerData(),serialized=JSON.stringify(data);
+      if(serialized===lastCloudJson){setCloudStatus('All changes synced');break;}
+      const now=new Date().toISOString();
+      let result;
+      if(cloudUpdatedAt){
+        // Compare-and-swap: update only the exact cloud version this device last read.
+        // If another device saved first, zero rows are returned and local data is kept.
+        result=await cloudClient.from('planner_data').update({data,updated_at:now})
+          .eq('user_id',saveUser.id).eq('updated_at',cloudUpdatedAt).select('updated_at');
+      }else{
+        // First-device bootstrap: INSERT rather than upsert, so a competing first
+        // login cannot silently replace the row created by another device.
+        result=await cloudClient.from('planner_data').insert({user_id:saveUser.id,data,updated_at:now}).select('updated_at');
+      }
+      // A sign-out/account switch can happen while the request is in flight.
+      // Never let the old account's response mutate the new session's version state.
+      if(saveGeneration!==cloudSessionGeneration||cloudUser?.id!==saveUser.id)break;
+      if(result.error){
+        const duplicate=/duplicate|unique/i.test(result.error.message||'');
+        if(duplicate)storeCloudConflict(data,'Sync conflict · another device created your cloud planner. Choose which version to keep.');else setCloudStatus('Sync paused · '+result.error.message);
+        break;
+      }
+      const saved=Array.isArray(result.data)?result.data[0]:null;
+      if(!saved){
+        storeCloudConflict(data,'Sync conflict · choose which version to keep.');
+        break;
+      }
+      cloudUpdatedAt=saved.updated_at||now;
+      lastCloudJson=serialized;
+      if(JSON.stringify(currentPlannerData())!==lastCloudJson)cloudSaveQueued=true;
+      else setCloudStatus('All changes synced');
+    }while(cloudSaveQueued);
+  }catch(error){
+    // Network failures reject the Supabase request instead of returning result.error.
+    // Keep the local-first data intact, show a useful status, and let the online
+    // listener or the next local edit schedule a safe retry.
+    console.error('Daylight cloud sync failed:',error);
+    if(saveGeneration===cloudSessionGeneration&&cloudUser?.id===saveUser.id){
+      setCloudStatus('Sync paused · your changes are saved on this device. Reconnect to retry.');
+    }
+  }finally{
+    cloudSaveInFlight=false;
+    if(cloudSaveQueued&&cloudUser&&!applyingCloud){cloudSaveQueued=false;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{cloudTimer=null;pushCloudData()},0);}
+  }
 }
 async function startCloudSession(user){
+  // A browser's planner cache belongs to one account only. Keep it for the same
+  // user across ordinary sign-outs, but never bootstrap it into a different user.
+  const previousAccountId=localStorage.getItem('dl_active_account_id');
+  if(previousAccountId&&previousAccountId!==user.id)clearLocalPlannerData();
+  localStorage.setItem('dl_active_account_id',user.id);
+  const generation=++cloudSessionGeneration;
   cloudUser=user;
+  cloudConflict=null;
+  cloudUpdatedAt=null;lastCloudJson='';
   document.getElementById('authPanel').style.display='none';
   document.getElementById('appShell').style.display='block';
   document.getElementById('appShell').classList.remove('motion-enter');
   void document.getElementById('appShell').offsetWidth;
   document.getElementById('appShell').classList.add('motion-enter');
   setCloudStatus('Connecting to your private planner…');
+  try{
+    const savedConflict=JSON.parse(localStorage.getItem('dl_cloud_conflict_backup')||'null');
+    if(savedConflict&&savedConflict.userId===user.id&&savedConflict.localData){
+      cloudConflict=savedConflict;
+      applyPlannerData(savedConflict.localData);
+      lastCloudJson=JSON.stringify(savedConflict.localData);
+      setCloudStatus(savedConflict.message||'A previous sync conflict needs your choice.');
+    }
+  }catch(error){console.error('Could not restore cloud conflict backup',error)}
   const {data:row,error}=await cloudClient.from('planner_data').select('data,updated_at').eq('user_id',user.id).maybeSingle();
+  if(generation!==cloudSessionGeneration||cloudUser?.id!==user.id)return;
   if(error){setCloudStatus('Cloud connection error · '+error.message);return;}
-  if(row&&row.data&&Object.keys(row.data).length){
+  cloudUpdatedAt=row?.updated_at||null;
+  if(cloudConflict){cloudUpdatedAt=row?.updated_at||null;setCloudStatus(cloudConflict.message||'A previous sync conflict needs your choice.');}
+  else if(row&&row.data&&Object.keys(row.data).length){
     const remote=JSON.stringify(row.data);
     const local=JSON.stringify(currentPlannerData());
     if(remote!==local){applyPlannerData(row.data);lastCloudJson=remote;nav();render();}
-    lastCloudJson=remote;
+    else lastCloudJson=remote;
   }else{
     // First login: migrate this browser's existing V1 planner into the user's cloud row.
     await pushCloudData();
+    if(generation!==cloudSessionGeneration||cloudUser?.id!==user.id)return;
   }
+  // Subscribe to INSERT and UPDATE. INSERT matters when another device creates
+  // the first cloud row while this device is already open.
   if(cloudChannel)await cloudClient.removeChannel(cloudChannel);
-  cloudChannel=cloudClient.channel('planner-'+user.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'planner_data',filter:'user_id=eq.'+user.id},payload=>{
-    const incoming=payload.new&&payload.new.data;if(!incoming)return;
-    const serialized=JSON.stringify(incoming);if(serialized===lastCloudJson)return;
-    applyPlannerData(incoming);lastCloudJson=serialized;nav();render();
-  }).subscribe();
-  setCloudStatus('All changes synced · '+user.email);
+  if(generation!==cloudSessionGeneration||cloudUser?.id!==user.id)return;
+  const applyRemotePayload=payload=>{
+    if(generation!==cloudSessionGeneration||cloudUser?.id!==user.id||cloudConflict)return;
+    const incoming=payload.new&&payload.new.data;
+    if(!incoming)return;
+    const serialized=JSON.stringify(incoming);
+    if(serialized===lastCloudJson)return;
+    // A remote snapshot must never replace unsaved local edits or race an in-flight
+    // local write. Queue a fresh local save instead; its serialized save loop sends
+    // the latest local snapshot once the current request finishes.
+    if(cloudSaveInFlight||cloudSaveQueued||JSON.stringify(currentPlannerData())!==lastCloudJson){
+      cloudSaveQueued=true;
+      clearTimeout(cloudTimer);
+      cloudTimer=setTimeout(()=>{cloudTimer=null;pushCloudData()},0);
+      return;
+    }
+    applyPlannerData(incoming);
+    lastCloudJson=serialized;
+    cloudUpdatedAt=payload.new.updated_at||cloudUpdatedAt;
+    nav();render();
+  };
+  cloudChannel=cloudClient.channel('planner-'+user.id)
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'planner_data',filter:'user_id=eq.'+user.id},applyRemotePayload)
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'planner_data',filter:'user_id=eq.'+user.id},applyRemotePayload)
+    .subscribe();
+  if(cloudConflict)setCloudStatus(cloudConflict.message||'A cloud sync conflict needs your choice.');
+  else setCloudStatus('All changes synced · '+user.email);
 }
-let authRequestPending=false;
+let authRequestPending=false,plannerSignOutInProgress=false;
 async function signInOrCreate(mode){
   if(authRequestPending)return;
   const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
@@ -530,12 +719,70 @@ async function signInOrCreate(mode){
   }catch(error){msg.textContent=error?.message||'Unable to sign in. Please try again.';}
   finally{authRequestPending=false;buttons.forEach(button=>button.disabled=false);}
 }
-async function signOutPlanner(){await cloudClient.auth.signOut();cloudUser=null;if(cloudChannel)await cloudClient.removeChannel(cloudChannel);document.getElementById('appShell').style.display='none';document.getElementById('appShell').classList.remove('motion-enter');document.getElementById('authPanel').style.display='grid';setCloudStatus('Signed out');}
+function clearLocalPlannerData(){
+  // Planner records are stored in browser localStorage for offline-first use.
+  // Clear only planner keys after a confirmed sign-out so another account on
+  // this browser can never inherit the previous account's unsynced local data.
+  for(const key of cloudKeys)localStorage.removeItem(key);
+  localStorage.removeItem('dl_cloud_conflict_backup');
+  localStorage.removeItem('dl_active_account_id');
+}
+async function signOutPlanner(){
+  if(!cloudUser){await cloudClient.auth.signOut();location.reload();return;}
+  clearTimeout(cloudTimer);cloudTimer=null;
+  if(cloudConflict){setCloudStatus('Resolve the cloud sync conflict before signing out so neither version is lost.');return;}
+  if(cloudSaveInFlight){setCloudStatus('A cloud save is still finishing. Wait for “All changes synced”, then sign out.');return;}
+  const unsaved=cloudSaveQueued||JSON.stringify(currentPlannerData())!==lastCloudJson;
+  if(unsaved){
+    setCloudStatus('Saving your latest changes before signing out…');
+    try{await pushCloudData()}catch(error){setCloudStatus('Sign-out paused because the latest changes could not be saved. Check your connection and try again.');return;}
+    if(cloudConflict||cloudSaveInFlight||JSON.stringify(currentPlannerData())!==lastCloudJson){
+      setCloudStatus('Sign-out paused: your latest changes are not confirmed in the cloud. Resolve sync before signing out.');return;
+    }
+  }
+  cloudSessionGeneration++;
+  if(cloudChannel){await cloudClient.removeChannel(cloudChannel);cloudChannel=null;}
+  plannerSignOutInProgress=true;
+  const {error}=await cloudClient.auth.signOut();
+  if(error){plannerSignOutInProgress=false;setCloudStatus('Could not sign out: '+error.message);return;}
+  plannerSignOutInProgress=false;
+  cloudUser=null;cloudUpdatedAt=null;lastCloudJson='';cloudSaveQueued=false;cloudConflict=null;
+  clearLocalPlannerData();
+  // Reload to discard in-memory planner objects as well as the old account's
+  // local cache before the next person signs in on this device.
+  location.reload();
+}
 async function bootCloudAuth(){
   const {data}=await cloudClient.auth.getSession();
   if(data.session)await startCloudSession(data.session.user);
   else{document.getElementById('authPanel').style.display='grid';document.getElementById('appShell').style.display='none';}
-  cloudClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session&&!cloudUser)startCloudSession(session.user);});
+  cloudClient.auth.onAuthStateChange((event,session)=>{
+    if(event==='SIGNED_OUT'){
+      // A sign-out from another tab/device invalidates this tab too. Keep the
+      // same account's local-first cache; startCloudSession clears it if a
+      // different account signs in later.
+      cloudSessionGeneration++;
+      clearTimeout(cloudTimer);cloudTimer=null;cloudSaveQueued=false;
+      const previousChannel=cloudChannel;cloudChannel=null;
+      if(previousChannel)void cloudClient.removeChannel(previousChannel);
+      cloudUser=null;cloudUpdatedAt=null;lastCloudJson='';cloudConflict=null;
+      if(!plannerSignOutInProgress)location.reload();
+      return;
+    }
+    if(event==='SIGNED_IN'&&session){
+      if(cloudUser&&cloudUser.id!==session.user.id){
+        // Force a clean boot so the account-id guard runs before any local
+        // planner state can be uploaded for the newly authenticated account.
+        cloudSessionGeneration++;
+        clearTimeout(cloudTimer);cloudTimer=null;cloudSaveQueued=false;
+        const previousChannel=cloudChannel;cloudChannel=null;
+        if(previousChannel)void cloudClient.removeChannel(previousChannel);
+        cloudUser=null;location.reload();
+        return;
+      }
+      if(!cloudUser)void startCloudSession(session.user);
+    }
+  });
 }
 
 let tasks=load(store.tasks,[
@@ -571,6 +818,7 @@ function go(t){
 }
 function animateView(){
   const view=document.getElementById('view');
+  if(!view||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   view.classList.remove('motion-enter');
   void view.offsetWidth;
   view.classList.add('motion-enter');
@@ -608,7 +856,29 @@ function taskCard(title,cat='Personal',todayOnly=false){let arr=tasks.filter(x=>
 function habitCard(){return `<section class="card"><div class="cardhead"><h3>Daily rituals</h3><span class="pill">${habits.filter(h=>habitIsDone(h)).length}/${habits.length}</span></div>${habits.map((h,i)=>{const done=habitIsDone(h);return `<div class="task ${done?'done':''}"><input type="checkbox" ${done?'checked':''} onchange="habitToggle(${i})"><span>${esc(h.t)} <small class="tiny">${habitStreak(h)} day streak</small></span><button type="button" class="secondary row-action" onclick="editHabit(${i})" aria-label="Edit routine">Edit</button><button type="button" class="secondary row-action" onclick="deleteHabit(${i})" aria-label="Delete routine">Delete</button></div>`}).join('')+habitHistorySummary()}<div class="addrow"><input id="newHabit" placeholder="Add a habit…" onkeydown="if(event.key==='Enter')addHabit()"><button class="add" onclick="addHabit()">+</button></div></section>`}
 function addHabit(){let e=document.getElementById('newHabit'),v=e.value.trim();if(!v)return;habits.push({id:newHabitId(),t:v,done:false});save(store.habits,habits);render()}
 function week(){let start=new Date(today);start.setDate(today.getDate()-((today.getDay()+6)%7));return Array.from({length:7},(_,i)=>{let d=new Date(start);d.setDate(start.getDate()+i);return `<div class="day ${iso(d)===key?'today':''}"><b>${d.toLocaleDateString('en',{weekday:'short'})}</b><strong>${d.getDate()}</strong>${iso(d)===key?'<em></em>':''}</div>`}).join('')}
-function hero(){const p=todayProgress();return `<section class="hero"><div><div class="eyebrow">Your personal space · ${today.toLocaleDateString('en',{month:'long',year:'numeric'})}</div><h1>${today.toLocaleDateString('en',{weekday:'long'})}</h1><p>${dateLabel(today)} &nbsp;·&nbsp; Make today count, one small step at a time.</p></div><div class="progressbox"><div class="ring" style="--p:${p.percent*3.6}deg"><strong>${p.percent}%</strong></div><div class="progressmeta"><b>Daily progress</b><br>${p.totalTasks?`${p.doneTasks} of ${p.totalTasks} tasks completed`:(p.totalHabits?'No tasks scheduled today':'No tasks today')}<br>${p.doneHabits} / ${p.totalHabits} rituals completed<br><span>Keep your own pace ✳</span></div></div></section>`}
+function hero(){
+ const p=todayProgress();
+ const openTasks=tasks.filter(x=>x.dueDate===key&&!taskIsDone(x,key)).length;
+ const todayEvents=events.filter(e=>e.date===key).length;
+ const remainingHabits=Math.max(0,p.totalHabits-p.doneHabits);
+ return `<section class="hero today-hero">
+  <div class="today-hero-copy">
+   <div class="eyebrow"><span class="today-live-dot"></span> DAYLIGHT · YOUR DAILY SPACE · ${today.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</div>
+   <h1>${today.toLocaleDateString('en',{weekday:'long'})}<span class="today-hero-period">.</span></h1>
+   <p>${dateLabel(today)} <span class="today-hero-separator">/</span> Make room for what matters.</p>
+   <div class="today-hero-actions"><button class="today-hero-action" onclick="document.getElementById('captureText')?.focus()">＋ Quick capture</button><button class="today-hero-link" onclick="go('Week')">Plan your week <span>↗</span></button></div>
+  </div>
+  <div class="today-hero-side">
+   <div class="today-progress-ring ring" style="--p:${p.percent*3.6}deg"><strong>${p.percent}%</strong></div>
+   <div class="today-progress-copy"><b>Daily progress</b><span>${p.doneTasks} of ${p.totalTasks} tasks done</span><span>${p.doneHabits} of ${p.totalHabits} rituals done</span><small>${p.percent===100?'A beautiful finish. Well done.':'Small steps add up.'}</small></div>
+  </div>
+  <div class="today-hero-stats">
+   <div><span>Tasks to do</span><strong>${openTasks}</strong><small>Due today</small></div>
+   <div><span>Rituals left</span><strong>${remainingHabits}</strong><small>Daily habits</small></div>
+   <div><span>On your calendar</span><strong>${todayEvents}</strong><small>Events today</small></div>
+  </div>
+ </section>`;
+}
 function todayFocus(){
  const pending=tasks.filter(x=>x.dueDate===key&&!taskIsDone(x,key)).slice(0,3);
  return pending.length?pending.map((x,i)=>`<div class="focus-item"><span class="focus-num">${i+1}</span><span>${esc(x.t)}</span><small>${esc(x.cat||'Personal')}</small></div>`).join(''):'<p class="sub">Everything is checked off. Enjoy the breathing room ✳</p>';
@@ -664,7 +934,28 @@ function calendarView(){const first=calendarMonth(),y=first.getFullYear(),m=firs
 function addEvent(){let t=document.getElementById('eventTitle').value.trim(),d=selectedCalendarDate;if(!t||!d)return;events.push({title:t,date:d});save(store.events,events);render()}
 function editEvent(i){const e=events[i];if(!e)return;const title=prompt('Edit event title:',e.title);if(title===null)return;if(!title.trim()){alert('Event title cannot be empty.');return}const date=prompt('Event date (YYYY-MM-DD):',e.date);if(date===null)return;if(!isValidISODate(date)){alert('Please enter a valid date in YYYY-MM-DD format.');return}e.title=title.trim();e.date=date;save(store.events,events);render()}
 function deleteEvent(i){if(!events[i]||!confirm('Delete this calendar event?'))return;events.splice(i,1);save(store.events,events);render()}
-function groceriesView(){return `<h2 class="sectiontitle">Groceries & shopping</h2><p class="sectiondesc">A simple list for things to pick up.</p><section class="card"><div class="cardhead"><h3>Shopping list</h3><span class="pill">${groceries.filter(x=>!x.done).length} to get</span></div>${groceries.map((x,i)=>`<label class="task ${x.done?'done':''}"><input type="checkbox" ${x.done?'checked':''} onchange="groceries[${i}].done=!groceries[${i}].done;save(store.groceries,groceries);render()"><span>${esc(x.t)}</span><button class="secondary" onclick="event.preventDefault();groceries.splice(${i},1);save(store.groceries,groceries);render()">Remove</button></label>`).join('')}<div class="addrow"><input id="groceryNew" placeholder="Add item…" onkeydown="if(event.key==='Enter')addGrocery()"><button class="add" onclick="addGrocery()">+</button></div></section>`}
+let checklistFilter='open';
+function groceriesView(){
+ const open=groceries.filter(x=>!x.done).length,done=groceries.length-open;
+ const visible=groceries.map((x,i)=>({...x,index:i})).filter(x=>checklistFilter==='all'||(checklistFilter==='done'?x.done:!x.done));
+ return `<h2 class="sectiontitle">Checklist</h2><p class="sectiondesc">Keep track of things to buy, tasks to finish, and anything you don't want to forget.</p>
+ <section class="card">
+  <div class="cardhead"><h3>My checklist</h3><span class="pill">${open} remaining · ${done} completed</span></div>
+  <div class="weektools" role="group" aria-label="Checklist filter">
+   <button class="secondary checklist-filter" aria-pressed="${checklistFilter==='open'}" onclick="setChecklistFilter('open')">To do (${open})</button>
+   <button class="secondary checklist-filter" aria-pressed="${checklistFilter==='done'}" onclick="setChecklistFilter('done')">Completed (${done})</button>
+   <button class="secondary checklist-filter" aria-pressed="${checklistFilter==='all'}" onclick="setChecklistFilter('all')">All (${groceries.length})</button>
+  </div>
+  <div class="checklist-items" style="margin-top:12px">${visible.length?visible.map(x=>`<label class="task ${x.done?'done':''}" data-checklist-index="${x.index}"><input aria-label="Mark ${esc(x.t)} as ${x.done?'not done':'done'}" type="checkbox" ${x.done?'checked':''} onchange="toggleGrocery(${x.index})"><span>${esc(x.t)}</span><button class="secondary row-action" type="button" aria-label="Remove ${esc(x.t)}" onclick="event.preventDefault();removeGrocery(${x.index})">Remove</button></label>`).join(''):`<p class="sub" style="padding:14px 0">${checklistFilter==='done'?'Nothing completed yet. Tick an item when it is finished.':checklistFilter==='all'?'Your checklist is empty. Add something below.':'All clear — nothing left to do.'}</p>`}</div>
+  <div class="addrow"><input id="groceryNew" aria-label="New checklist item" placeholder="Add something to buy or do…" onkeydown="if(event.key==='Enter')addGrocery()"><button class="add" type="button" aria-label="Add checklist item" onclick="addGrocery()">+</button></div>
+  ${done?`<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="secondary" type="button" onclick="clearCompletedGroceries()">Clear completed</button></div>`:''}
+ </section>`;
+}
+function setChecklistFilter(value){if(!['open','done','all'].includes(value))return;checklistFilter=value;render()}
+function toggleGrocery(index){if(!groceries[index])return;groceries[index].done=!groceries[index].done;save(store.groceries,groceries);render()}
+function removeGrocery(index){if(!groceries[index])return;groceries.splice(index,1);save(store.groceries,groceries);render()}
+function clearCompletedGroceries(){const count=groceries.filter(x=>x.done).length;if(!count||!confirm('Clear '+count+' completed checklist item'+(count===1?'':'s')+'?'))return;groceries=groceries.filter(x=>!x.done);save(store.groceries,groceries);render()}
+function addGrocery(){let e=document.getElementById('groceryNew'),v=e.value.trim();if(!v)return;groceries.push({t:v,done:false});checklistFilter='open';save(store.groceries,groceries);render()}
 function addGrocery(){let e=document.getElementById('groceryNew'),v=e.value.trim();if(!v)return;groceries.push({t:v,done:false});save(store.groceries,groceries);render()}
 function selfcareView(){return `<h2 class="sectiontitle">Self-care</h2><p class="sectiondesc">Small routines that help you feel looked after.</p><div class="grid">${habitCard()}<section class="card"><div class="cardhead"><h3>Simple reset</h3></div>${['Morning: wash, hydrate, get ready','During the day: water + short breaks','Evening: clean up and unwind','Night: prepare for tomorrow'].map(x=>`<div class="listitem">${x}</div>`).join('')}</section></div>`}
 function fitnessView(){return `<h2 class="sectiontitle">Fitness & wellbeing</h2><p class="sectiondesc">Build consistency, stamina and mobility at your own pace.</p><div class="grid"><section class="card"><div class="cardhead"><h3>Weight log</h3><span class="pill">kg</span></div><div class="metric">${weight!==''?esc(weight)+' kg':'No weight saved'}</div><div class="sub">Latest saved weight</div><div class="addrow"><input id="weightNew" type="number" step=".1" class="field" placeholder="Update weight (kg)"><button class="primary" onclick="saveWeight()">Save</button><button type="button" class="secondary" onclick="editWeight()">Edit</button><button type="button" class="secondary" onclick="deleteWeight()">Delete</button></div></section><section class="card"><div class="cardhead"><h3>Movement checklist</h3></div>${['Walk 20–30 minutes','Mobility / stretching','Light strength work','Rest and recover'].map((x,i)=>`<div class="listitem"><span>${x}</span><span class="tag">${i===3?'Recovery':'Optional'}</span></div>`).join('')}</section></div>`}
@@ -770,11 +1061,18 @@ function showSubscriptionReminders(){const due=subscriptions.filter(x=>x.status=
 
 function rulesView(){return `<h2 class="sectiontitle">My rules</h2><p class="sectiondesc">A few reminders to keep your days intentional.</p><div class="grid"><section class="card"><div class="quote">“Consistency over intensity.”</div><div class="listitem">Protect your peace and attention.</div><div class="listitem">Track the money, not just the sales.</div><div class="listitem">Finish the important thing first.</div><div class="listitem">Make time for health and people.</div><div class="listitem">Review, learn, improve, repeat.</div></section><section class="card"><div class="cardhead"><h3>Add your own rule</h3></div><div class="addrow"><input id="ruleNew" placeholder="A rule to live by…"><button class="add" onclick="addRule()">+</button></div><div id="customRules"></div></section></div>`}
 let rules=load('dl_rules',[]);function addRule(){let e=document.getElementById('ruleNew'),v=e.value.trim();if(!v)return;rules.push(v);save('dl_rules',rules);render()}
-function render(){refreshDayContext();let map={'Today':todayView,'Week':weekView,'Work':workView,'Calendar':calendarView,'Groceries':groceriesView,'Self-care':selfcareView,'Fitness':fitnessView,'Notebook':notebookView,'Notes':notesView,'Money':moneyView,'Rules':rulesView};document.getElementById('view').innerHTML=map[active]();if(pendingTaskMotion){const target=[...document.querySelectorAll('#view [data-task-id]')].find(el=>el.dataset.taskId===pendingTaskMotion.id);if(target)target.classList.add(active==='Week'?'weektask-complete-pop':'task-complete-pop');pendingTaskMotion=null}if(active==='Money'){const saveButton=document.getElementById('moneySaveButton');if(saveButton)saveButton.addEventListener('click',addMoney)}if(active==='Notebook'){document.getElementById('notes').addEventListener('input',e=>{notes=e.target.value;save(store.notes,notes);document.getElementById('noteStatus').textContent='Saved just now'})}if(active==='Notes'){const title=document.getElementById('ideaTitle'),content=document.getElementById('ideaContent');title?.addEventListener('input',e=>updateIdeaNote('title',e.target.value));content?.addEventListener('input',e=>updateIdeaNote('content',e.target.value))}if(active==='Rules')document.getElementById('customRules').innerHTML=rules.map(x=>`<div class="listitem">${esc(x)}</div>`).join('');if(active==='Money')showSubscriptionReminders()}
+function render(){refreshDayContext();let map={'Today':todayView,'Week':weekView,'Work':workView,'Calendar':calendarView,'Checklist':groceriesView,'Self-care':selfcareView,'Fitness':fitnessView,'Notebook':notebookView,'Notes':notesView,'Money':moneyView,'Rules':rulesView};document.getElementById('view').innerHTML=map[active]();if(pendingTaskMotion){const target=[...document.querySelectorAll('#view [data-task-id]')].find(el=>el.dataset.taskId===pendingTaskMotion.id);if(target)target.classList.add(active==='Week'?'weektask-complete-pop':'task-complete-pop');pendingTaskMotion=null}if(active==='Money'){const saveButton=document.getElementById('moneySaveButton');if(saveButton)saveButton.addEventListener('click',addMoney)}if(active==='Notebook'){document.getElementById('notes').addEventListener('input',e=>{notes=e.target.value;save(store.notes,notes);document.getElementById('noteStatus').textContent='Saved just now'})}if(active==='Notes'){const title=document.getElementById('ideaTitle'),content=document.getElementById('ideaContent');title?.addEventListener('input',e=>updateIdeaNote('title',e.target.value));content?.addEventListener('input',e=>updateIdeaNote('content',e.target.value))}if(active==='Rules')document.getElementById('customRules').innerHTML=rules.map(x=>`<div class="listitem">${esc(x)}</div>`).join('');if(active==='Money')showSubscriptionReminders()}
 // Day rollover is scheduled for the next midnight in Asia/Kolkata below.
 let dayRolloverTimer=null;
 function scheduleDayRollover(){clearTimeout(dayRolloverTimer);const delay=window.DaylightDailyProgress.msUntilNextIndiaMidnight(new Date());dayRolloverTimer=setTimeout(()=>{const previous=key;refreshDayContext();if(key!==previous||lastDay!==key||habitDay!==key)render();scheduleDayRollover()},delay+50)}
 function checkDayRollover(){const previous=key;refreshDayContext();if(key!==previous||lastDay!==key||habitDay!==key)render();scheduleDayRollover()}
+window.addEventListener('offline',()=>setCloudStatus('Offline · changes stay on this device until you reconnect'));
+window.addEventListener('online',()=>{
+  if(cloudUser){
+    if(JSON.stringify(currentPlannerData())!==lastCloudJson)scheduleCloudSave();
+    else setCloudStatus('Connection restored · all changes synced');
+  }
+});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDayRollover()});
 window.addEventListener('focus',checkDayRollover);
 if(!location.hash)history.replaceState({page:active},'','#/'+pageSlug(active));
