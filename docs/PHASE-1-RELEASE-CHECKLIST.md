@@ -21,8 +21,8 @@ This checklist separates repository/CI checks from live integration checks. Do n
 
 ## Remaining live release gates
 
-1. **Supabase Auth:** enable leaked-password protection in Authentication > Settings > Password Security. This is a dashboard setting and is not changed by repository migrations. Re-run Supabase security checks afterwards.
-2. **Edge Function:** deployed `daylight-chat` is currently older than the hardened repository source. Before deployment, verify the exact production and preview Vercel origins against the CORS allowlist. Deploy only the reviewed `supabase/functions/daylight-chat/index.ts` with JWT verification enabled, then test sign-in, AI read, and confirmed write flows in production.
+1. **Supabase Auth:** the connected Supabase organization is currently on the Free plan. Supabase documents leaked-password protection as Pro plan and above, so this setting cannot be enabled on the current plan. If the user chooses to upgrade, enable it in Authentication > Settings > Password Security and rerun the security checks. Do not upgrade or incur a subscription cost without explicit approval.
+2. **Edge Function:** deployed `daylight-chat` is version 8 and still uses wildcard CORS, while the hardened branch source uses an origin allowlist, request-size validation, and stricter date validation. Verified Vercel project domains include `daylight-life-os-aswin.vercel.app` and `daylight-life-os-gules.vercel.app`; the production main-branch alias and current branch-preview alias are also covered by the allowlist rules. The latest branch preview deployment is READY on commit `e685f0d`. Deploy only the reviewed `supabase/functions/daylight-chat/index.ts` with JWT verification enabled, then test sign-in, AI read, and confirmed write flows in production.
 3. **Windows Local AI:** run the PowerShell agent on the target Windows machine with Ollama available; verify authentication, job pickup, response write-back, sign-out, and restart behaviour.
 4. **Multi-device sync:** use two authenticated browser sessions for the same test account; verify edits converge and a stale update produces a conflict instead of silently overwriting newer data.
 5. **Backup restore:** perform a real export and restore with a disposable test account before relying on backup as a recovery mechanism.
@@ -33,6 +33,9 @@ This checklist separates repository/CI checks from live integration checks. Do n
 - Keep Edge Function JWT verification enabled.
 - Keep write actions behind explicit user confirmation.
 - Do not deploy the Edge Function until the allowlist includes the actual production origin and excludes untrusted preview domains.
+- The Vercel preview deployment for `fix/daylight-reliability-audit` is READY on commit `e685f0da7f74ccdf7bdf6142b82fc683f14309d3`; its branch URL matches the preview-origin matcher. The project’s current production deployment remains on `main`.
+- Vercel runtime error inspection over the last hour returned no runtime errors. Detailed runtime logs are not retained for a 24-hour window on the current Hobby plan; the supported short-window query returned no matching preview errors.
+- Supabase logs show no `daylight-chat` Edge Function invocation in the inspected 24-hour window, so production AI request behaviour cannot be inferred from those logs.
 
 ## Release decision
 
