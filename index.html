@@ -13,7 +13,7 @@ main{display:grid;gap:15px}.hero{background:var(--paper);border:1px solid var(--
 nav button{transition:background .22s ease,color .22s ease,transform .22s ease}nav button:active{transform:scale(.96)}
 #view{min-width:0}
 #view .card,#view .hero{animation:none}
-.task input{transition:transform .18s ease}.task input:checked{transform:scale(1.08)}.row-action{padding:4px 7px!important;font-size:10px!important;flex:none}.task{flex-wrap:wrap;transition:background .2s ease,border-color .2s ease}.task span{min-width:65px}.task:focus-within{background:#faf7f0}.task-complete-pop{animation:taskCompletePop .34s ease-out}.weektask{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.weektask:focus-within{border-color:#c49a7d}.weektask-complete-pop{animation:taskCompletePop .34s ease-out}@keyframes taskCompletePop{0%{transform:scale(1);background:#fffefa}45%{transform:scale(1.012);background:#edf2e9}100%{transform:scale(1);background:#fffefa}}@media(hover:hover){.weektask:hover{transform:translateY(-2px);box-shadow:0 9px 22px #4c433214}.task:hover{background:#faf8f3}}
+.task input{transition:transform .18s ease}.task input:checked{transform:scale(1.08)}.checklist-filter[aria-pressed="true"]{background:#292923;color:#fff;border-color:#292923}.checklist-filter{transition:background .18s ease,color .18s ease,border-color .18s ease}.row-action{padding:4px 7px!important;font-size:10px!important;flex:none}.task{flex-wrap:wrap;transition:background .2s ease,border-color .2s ease}.task span{min-width:65px}.task:focus-within{background:#faf7f0}.task-complete-pop{animation:taskCompletePop .34s ease-out}.weektask{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.weektask:focus-within{border-color:#c49a7d}.weektask-complete-pop{animation:taskCompletePop .34s ease-out}@keyframes taskCompletePop{0%{transform:scale(1);background:#fffefa}45%{transform:scale(1.012);background:#edf2e9}100%{transform:scale(1);background:#fffefa}}@media(hover:hover){.weektask:hover{transform:translateY(-2px);box-shadow:0 9px 22px #4c433214}.task:hover{background:#faf8f3}}
 @keyframes pageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 
 /* Dashboard polish: quiet depth, responsive motion, and clear interaction feedback */
@@ -908,7 +908,7 @@ function groceriesView(){
  <section class="card">
   <div class="cardhead"><h3>My checklist</h3><span class="pill">${open} remaining · ${done} completed</span></div>
   <div class="weektools" role="group" aria-label="Checklist filter">
-   <button class="secondary" aria-pressed="${checklistFilter==='open'}" onclick="setChecklistFilter('open')">To do (${open})</button>
+   <button class="secondary checklist-filter" aria-pressed="${checklistFilter==='open'}" onclick="setChecklistFilter('open')">To do (${open})</button>
    <button class="secondary" aria-pressed="${checklistFilter==='done'}" onclick="setChecklistFilter('done')">Completed (${done})</button>
    <button class="secondary" aria-pressed="${checklistFilter==='all'}" onclick="setChecklistFilter('all')">All (${groceries.length})</button>
   </div>
