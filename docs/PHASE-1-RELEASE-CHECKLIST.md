@@ -18,8 +18,10 @@ This checklist separates repository/CI checks from live integration checks. Do n
 - Lint, unit tests, build, and browser regression suite must pass on the exact release commit.
 - Browser coverage includes mobile login, tab navigation and view entrance animation, browser Back/Forward tab history, reduced-motion behaviour, offline/reconnect messaging, rejected cloud-sync requests, account cache cleanup, backup export/import test flows, and source-level Edge Function and Local AI worker guards.
 - Backup export/import browser coverage is test-environment coverage; it does not replace a real restore using a disposable account.
-- Confirm the passing workflow SHA matches the proposed release commit. Latest verified run: Daylight QA #214 passed lint, unit tests, build, and all iPhone-viewport Playwright browser tests on `4fa39cdce07110c5649d6778d283cd645e31b987`: https://github.com/aswin27x/planner/actions/runs/51373445704.
-- Daylight AI notebook append now stores actual paragraph breaks (two newline characters) rather than literal `\\n` text; a regression test guards against reintroducing the double-escaped form.
+- Latest verified run: Daylight QA #219 passed lint, unit tests, build, and all iPhone-viewport Playwright browser tests on exact current application commit `469e3fac6a46e5820ec6aadc2d90a259bc1aa3ba`: https://github.com/aswin27x/planner/actions/runs/51375386776.
+- Cloud account isolation hardening is included in that passing commit: local planner cache ownership is tracked, a different account clears the previous account's cache before syncing, cross-tab sign-out invalidates old sync requests, and intentional sign-out is coordinated with pending saves. Regression coverage checks these paths.
+- Daylight AI confirmed planner writes remain scoped to the signed-in user and use updated_at compare-and-swap checks; empty saved rows are rejected as conflicts.
+- Daylight AI notebook append stores actual paragraph breaks (two newline characters) rather than literal escaped newline text; a regression test guards against reintroducing the double-escaped form.
 
 ## Remaining live release gates
 
@@ -35,7 +37,8 @@ This checklist separates repository/CI checks from live integration checks. Do n
 - Keep Edge Function JWT verification enabled.
 - Keep write actions behind explicit user confirmation.
 - Do not deploy the Edge Function until the allowlist includes the actual production origin and excludes untrusted preview domains.
-- Latest branch preview deployment is READY on commit `4fa39cdce07110c5649d6778d283cd645e31b987`: https://daylight-life-os-git-fix-daylight-reliabil-ef851c-personal-5748.vercel.app. The project's current production deployment remains on `main`.
+- The latest exact-commit Vercel preview for `469e3fac6a46e5820ec6aadc2d90a259bc1aa3ba` has not been created. Vercel reported its free-plan deployment limit: more than 100 deployments in 24 hours (`api-deployments-free-per-day`). The previously READY preview is for an older commit and must not be represented as containing the latest account-isolation changes. Do not upgrade the plan or incur a cost without explicit approval.
+- The project's current production deployment remains on `main`; no production deployment was performed as part of this work.
 - Vercel runtime error inspection over the last hour returned no runtime errors. Detailed runtime logs are not retained for a 24-hour window on the current Hobby plan; the supported short-window query returned no matching preview errors.
 - Supabase logs showed no `daylight-chat` Edge Function invocation in the inspected 24-hour window, so production AI request behaviour cannot be inferred from those logs.
 
@@ -48,4 +51,4 @@ This checklist separates repository/CI checks from live integration checks. Do n
 
 ## Release decision
 
-Phase 1 is not fully signed off until all remaining live release gates above have evidence. A passing CI run alone is not a production-readiness certification.
+Phase 1 is not fully signed off until all remaining live release gates above have evidence. A passing CI run alone is not a production-readiness certification. The latest exact-commit preview is also pending because of the Vercel free-plan deployment limit.
