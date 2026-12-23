@@ -455,18 +455,20 @@
       const userId=session.user.id,history=getHistory(userId);
       history.push({id:'msg-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),role:'user',content:message});setHistory(userId,history);
       addMessageRow(history[history.length-1],history.length-1);input.value='';
-      const typingRow=addTypingRow();
-      setStatus('Connecting to Gemini…');
+      let typingRow=addTypingRow();
+      setStatus('Daylight is thinking…');
       const invokePromise=cloudClient.functions.invoke('daylight-chat',{body:{message,history:history.slice(-12),context:plannerContext()}});
-      const timeoutPromise=new Promise((_,reject)=>setTimeout(()=>reject(new Error('Daylight AI took too long to respond. Please check your connection and try again.')),35000));
+      let timeoutId;
+      const timeoutPromise=new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error('Daylight AI took too long to respond. Please check your connection and try again.')),35000)});
       const {data:result,error}=await Promise.race([invokePromise,timeoutPromise]);
+      clearTimeout(timeoutId);
       if(error){
         let detail='';
         try{const payload=await error.context?.json();detail=payload?.error||payload?.message||''}catch{}
         throw new Error(detail||error.message||'The AI service could not respond.');
       }
       if(!result||typeof result.reply!=='string')throw new Error('Daylight returned an unexpected response. Please try again.');
-      typingRow.remove();
+      typingRow?.remove();typingRow=null;
       const assistantMessage={id:'msg-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),role:'assistant',content:result.reply};
       history.push(assistantMessage);setHistory(userId,history);
       addMessageRow(assistantMessage,history.length-1);scrollChatToBottom();
@@ -475,11 +477,13 @@
       if(chatSaved)setStatus('Ready');
       setOrbState('speaking');setTimeout(()=>setOrbState('idle'),1600);
     }catch(error){
-      const typing=$('dl-chat-messages').querySelector('[data-typing="true"]');if(typing)typing.remove();
+      typingRow?.remove();typingRow=null;
       const errorMessage={id:'msg-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),role:'assistant',content:error instanceof Error?error.message:'Daylight could not complete that request.'};
       addMessageRow(errorMessage,-1,{actions:false});$('dl-chat-messages').lastElementChild?.querySelector('.dl-chat-msg')?.classList.add('error');
       setStatus('Not sent · check your connection and try again');setOrbState('idle');scrollChatToBottom();
     }finally{
+      if(timeoutId)clearTimeout(timeoutId);
+      typingRow?.remove();
       sending=false;$('dl-chat-send').disabled=false;
     }
   }
