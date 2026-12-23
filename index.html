@@ -516,6 +516,7 @@ async function pushCloudData(){
 async function startCloudSession(user){
   const generation=++cloudSessionGeneration;
   cloudUser=user;
+  cloudUpdatedAt=null;lastCloudJson='';
   document.getElementById('authPanel').style.display='none';
   document.getElementById('appShell').style.display='block';
   document.getElementById('appShell').classList.remove('motion-enter');
@@ -526,6 +527,7 @@ async function startCloudSession(user){
   if(generation!==cloudSessionGeneration||cloudUser?.id!==user.id)return;
   if(error){setCloudStatus('Cloud connection error · '+error.message);return;}
   if(row&&row.data&&Object.keys(row.data).length){
+    cloudUpdatedAt=row.updated_at||null;
     const remote=JSON.stringify(row.data);
     const local=JSON.stringify(currentPlannerData());
     if(remote!==local){applyPlannerData(row.data);lastCloudJson=remote;nav();render();}
@@ -551,11 +553,12 @@ async function startCloudSession(user){
     if(cloudSaveInFlight||cloudSaveQueued||JSON.stringify(currentPlannerData())!==lastCloudJson){
       cloudSaveQueued=true;
       clearTimeout(cloudTimer);
-      cloudTimer=setTimeout(pushCloudData,0);
+      cloudTimer=setTimeout(()=>{cloudTimer=null;pushCloudData()},0);
       return;
     }
     applyPlannerData(incoming);
     lastCloudJson=serialized;
+    cloudUpdatedAt=payload.new.updated_at||cloudUpdatedAt;
     nav();render();
   };
   cloudChannel=cloudClient.channel('planner-'+user.id)
@@ -582,7 +585,7 @@ async function signInOrCreate(mode){
   }catch(error){msg.textContent=error?.message||'Unable to sign in. Please try again.';}
   finally{authRequestPending=false;buttons.forEach(button=>button.disabled=false);}
 }
-async function signOutPlanner(){await cloudClient.auth.signOut();cloudUser=null;if(cloudChannel)await cloudClient.removeChannel(cloudChannel);document.getElementById('appShell').style.display='none';document.getElementById('appShell').classList.remove('motion-enter');document.getElementById('authPanel').style.display='grid';setCloudStatus('Signed out');}
+async function signOutPlanner(){cloudSessionGeneration++;clearTimeout(cloudTimer);cloudTimer=null;cloudUpdatedAt=null;lastCloudJson='';cloudSaveQueued=false;await cloudClient.auth.signOut();cloudUser=null;if(cloudChannel)await cloudClient.removeChannel(cloudChannel);document.getElementById('appShell').style.display='none';document.getElementById('appShell').classList.remove('motion-enter');document.getElementById('authPanel').style.display='grid';setCloudStatus('Signed out');}
 async function bootCloudAuth(){
   const {data}=await cloudClient.auth.getSession();
   if(data.session)await startCloudSession(data.session.user);
