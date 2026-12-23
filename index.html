@@ -1008,11 +1008,20 @@ let moneyFabTimer=null,moneyLongTriggered=false;function moneyFabStart(){moneyLo
 
 function moneyRenderPortal(){
  let portal=document.getElementById('moneyPortal');
- if(!portal){portal=document.createElement('div');portal.id='moneyPortal';portal.className='money-portal';document.body.appendChild(portal)}
- portal.innerHTML=moneySheetOpen?moneySheetMarkup():'';
- portal.hidden=!moneySheetOpen;
- portal.style.display=moneySheetOpen?'block':'none';
- portal.style.pointerEvents=moneySheetOpen?'auto':'none';
+ if(!moneySheetOpen){
+  if(portal)portal.remove();
+  return;
+ }
+ if(!portal){
+  portal=document.createElement('div');
+  portal.id='moneyPortal';
+  portal.className='money-portal';
+  document.body.appendChild(portal);
+ }
+ portal.hidden=false;
+ portal.style.display='block';
+ portal.style.pointerEvents='auto';
+ portal.innerHTML=moneySheetMarkup();
 }
 function moneyOpenSheet(type='Expense',date=key){moneySheetOpen=true;moneyEntryType=type;moneyAmountExpr='';moneySelectedCategory='';moneySelectedSub='';moneySelectedAccount=moneySelectedAccount||moneyAccounts[0]?.id;moneyEntryDate=date;moneyEntryNote='';moneyEditId=null;render();moneyRenderPortal()}
 function moneyCloseSheet(){moneySheetOpen=false;render();moneyRenderPortal()}
