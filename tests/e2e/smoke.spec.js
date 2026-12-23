@@ -154,7 +154,7 @@ test('planner backup export produces a readable JSON snapshot',async({page})=>{
  const downloadPromise=page.waitForEvent('download');
  await page.evaluate(()=>exportData());
  const download=await downloadPromise;
- expect(download.suggestedFilename()).toMatch(/^daylight-backup-\\d{4}-\\d{2}-\\d{2}\\.json$/);
+ expect(download.suggestedFilename()).toMatch(/^daylight-backup-\d{4}-\d{2}-\d{2}\.json$/);
  const filePath=await download.path();
  const fs=require('fs');
  const backup=JSON.parse(fs.readFileSync(filePath,'utf8'));
