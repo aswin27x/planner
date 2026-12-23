@@ -28,8 +28,8 @@ test('spending summary calculates category ranking and full historical-month dai
  const result=core.spendingSummary(rows,'2026-11',new Date('2026-12-15T10:00:00'));
  assert.equal(result.total,350);
  assert.equal(result.transactionCount,3);
- assert.equal(result.topCategory.name,'Food');
- assert.equal(result.topCategory.amount,150);
+ assert.equal(result.topCategory.name,'Transport');
+ assert.equal(result.topCategory.amount,200);
  assert.equal(result.averagePerElapsedDay,350/30);
 });
 
@@ -41,9 +41,9 @@ test('habit weekly summary includes empty days and calculates consistency',()=>{
   '2026-12-19':{habits:['walk']}
  };
  const result=core.habitWeeklySummary(habits,history,'2026-12-19',3);
- assert.equal(result.completed,5);
+ assert.equal(result.completed,4);
  assert.equal(result.possible,6);
- assert.equal(result.consistency,83);
+ assert.equal(result.consistency,67);
  assert.deepEqual(result.daily.map(x=>x.done),[1,2,1]);
 });
 
