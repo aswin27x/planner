@@ -162,6 +162,17 @@ test('Daylight AI exposes Gemini and local Ollama provider modes with account pe
  await expect.poll(()=>page.evaluate(()=>localStorage.getItem('dl_ai_provider_qa-user'))).toBe('local');
  await provider.selectOption('gemini');
  await expect(page.locator('#dl-chat-status')).toContainText('Gemini Cloud is ready');
+ const voice=page.locator('#dl-chat-voice');
+ await expect(voice).toBeVisible();
+ await expect(voice).toHaveText('🔈 Voice off');
+ const voiceSupported=await page.evaluate(()=>!!(window.speechSynthesis&&window.SpeechSynthesisUtterance));
+ if(voiceSupported){
+  await voice.click();
+  await expect(voice).toHaveText('🔊 Voice on');
+  await expect.poll(()=>page.evaluate(()=>localStorage.getItem('dl_ai_voice_qa-user'))).toBe('1');
+  await voice.click();
+  await expect(voice).toHaveText('🔈 Voice off');
+ }
  expect(errors).toEqual([]);
 });
 
