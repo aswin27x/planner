@@ -149,6 +149,22 @@ test('Today dashboard shows daily command centre and responsive summary',async({
  expect(overflow).toBeFalsy();
 });
 
+test('sign-out cleanup removes only planner data from the local browser cache',async({page})=>{
+ await boot(page);
+ await page.evaluate(()=>clearLocalPlannerData());
+ const result=await page.evaluate(()=>({
+  tasks:localStorage.getItem('dl_tasks'),
+  notes:localStorage.getItem('dl_notes'),
+  money:localStorage.getItem('dl_expenses'),
+  conflict:localStorage.getItem('dl_cloud_conflict_backup'),
+  auth:Object.keys(localStorage).filter(k=>k.includes('auth-token')).length
+ }));
+ expect(result.tasks).toBeNull();
+ expect(result.notes).toBeNull();
+ expect(result.money).toBeNull();
+ expect(result.conflict).toBeNull();
+});
+
 test('mobile sign-in panel fits viewport without horizontal clipping',async({page})=>{
  await boot(page);
  await page.setViewportSize({width:390,height:844});
