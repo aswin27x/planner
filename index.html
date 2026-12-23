@@ -617,7 +617,8 @@ async function startCloudSession(user){
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'planner_data',filter:'user_id=eq.'+user.id},applyRemotePayload)
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'planner_data',filter:'user_id=eq.'+user.id},applyRemotePayload)
     .subscribe();
-  setCloudStatus('All changes synced · '+user.email);
+  if(cloudConflict)setCloudStatus(cloudConflict.message||'A cloud sync conflict needs your choice.');
+  else setCloudStatus('All changes synced · '+user.email);
 }
 let authRequestPending=false;
 async function signInOrCreate(mode){
