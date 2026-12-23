@@ -29,7 +29,7 @@ const baseSeed={
 
 async function boot(page,seed=baseSeed){
  await page.route('**/@supabase/supabase-js@2*',route=>route.fulfill({status:200,contentType:'application/javascript',body:SUPABASE_MOCK}));
- await page.addInitScript(data=>{for(const [key,value] of Object.entries(data))localStorage.setItem(key,JSON.stringify(value));},seed);
+ await page.addInitScript(data=>{for(const [key,value] of Object.entries(data))localStorage.setItem(key,JSON.stringify(value));window.__plannerRow={user_id:'qa-user',data:JSON.parse(JSON.stringify(data)),updated_at:'2026-12-23T13:00:00.000Z'};},seed);
  const errors=[];
  page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())});
  page.on('pageerror',error=>errors.push(error.message));
