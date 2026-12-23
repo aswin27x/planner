@@ -55,7 +55,7 @@ test('planner realtime UPDATE applies a clean remote snapshot',async({page})=>{
  const errors=await boot(page);
  await page.evaluate(()=>{
   const handler=window.__daylightRealtimeHandlers.find(x=>x.event==='UPDATE').handler;
-  const remote={...JSON.parse(JSON.stringify(window.__daylightRealtimeHandlers&&{})),dl_tasks:[{t:'Remote update',cat:'Business',done:false}]};
+  const remote={dl_tasks:[{t:'Remote update',cat:'Business',done:false}]};
   handler({new:{data:remote}});
  });
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dl_tasks')||'[]'))).toEqual([{t:'Remote update',cat:'Business',done:false}]);
