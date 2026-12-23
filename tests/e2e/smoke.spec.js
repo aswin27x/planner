@@ -825,3 +825,27 @@ test('Phase 3 Money Insights includes monthly comparison and downloadable CSV re
  expect(download.suggestedFilename()).toBe('daylight-money-'+month+'.csv');
  expect(errors).toEqual([]);
 });
+
+
+test('Daylight V2 shell uses a desktop sidebar and a compact mobile navigation',async({page})=>{
+ const errors=await boot(page);
+ await page.setViewportSize({width:1440,height:900});
+ const desktop=await page.evaluate(()=>{
+  const nav=document.querySelector('#appShell nav');
+  const app=document.querySelector('#appShell .app');
+  return {position:getComputedStyle(nav).position,direction:getComputedStyle(nav).flexDirection,width:nav.getBoundingClientRect().width,paddingLeft:getComputedStyle(app).paddingLeft};
+ });
+ expect(desktop.position).toBe('fixed');
+ expect(desktop.direction).toBe('column');
+ expect(desktop.width).toBeGreaterThanOrEqual(170);
+ expect(Number.parseFloat(desktop.paddingLeft)).toBeGreaterThanOrEqual(220);
+ await page.setViewportSize({width:390,height:844});
+ const mobile=await page.evaluate(()=>{
+  const nav=document.querySelector('#appShell nav');
+  return {position:getComputedStyle(nav).position,direction:getComputedStyle(nav).flexDirection,scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth};
+ });
+ expect(mobile.position).toBe('sticky');
+ expect(mobile.direction).toBe('row');
+ expect(mobile.scrollWidth).toBeLessThanOrEqual(mobile.viewport);
+ expect(errors).toEqual([]);
+});
