@@ -126,6 +126,17 @@ test('cloud conflict recovery can keep this device and retry the save',async({pa
  await expect(page.locator('#cloudStatus')).toContainText('All changes synced');
 });
 
+test('Daylight AI edge function rejects oversized bodies and uses real India calendar dates',async()=>{
+ const fs=require('fs');
+ const path=require('path');
+ const source=fs.readFileSync(path.join(process.cwd(),'supabase/functions/daylight-chat/index.ts'),'utf8');
+ expect(source).toContain('new TextEncoder().encode(rawBody).byteLength > 128 * 1024');
+ expect(source).toContain('function indiaDateKey(instant = new Date())');
+ expect(source).toContain('timeZone: "Asia/Kolkata"');
+ expect(source).toContain('d.toISOString().slice(0, 10) !== value');
+ expect(source).toContain('const today = indiaDateKey()');
+});
+
 test('local AI worker prompt is appended after prior conversation turns',async()=>{
  const fs=require('fs');
  const path=require('path');
