@@ -36,6 +36,7 @@ async function boot(page,seed=baseSeed){
  await page.goto('/');
  await expect(page.locator('#appShell')).toBeVisible();
  await expect(page.locator('#nav')).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>window.__daylightRealtimeHandlers?.length||0)).toBeGreaterThanOrEqual(2);
  return errors;
 }
 
