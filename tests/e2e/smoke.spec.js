@@ -618,3 +618,33 @@ test('Daylight AI forget-memory has an authenticated DELETE grant protected by o
  expect(schema).toContain('for delete to authenticated');
  expect(schema).toContain('using (auth.uid() = user_id)');
 });
+
+test('Checklist supports buy and to-do items, filters, completion and clearing without losing existing groceries',async({page})=>{
+ const seed={...baseSeed,dl_groceries:[{t:'Buy rice',done:false},{t:'Clear desk',done:false},{t:'Already finished',done:true}]};
+ const errors=await boot(page,seed);
+ await page.getByRole('button',{name:'Checklist',exact:true}).click();
+ await expect(page.locator('#view')).toContainText('My checklist');
+ await expect(page.locator('#view')).toContainText('2 remaining · 1 completed');
+ await expect(page.locator('#view')).toContainText('Buy rice');
+ await expect(page.locator('#view')).toContainText('Clear desk');
+ await expect(page.locator('#view')).not.toContainText('Already finished');
+ await page.getByRole('button',{name:/Completed/}).click();
+ await expect(page.locator('#view')).toContainText('Already finished');
+ await expect(page.locator('#view')).not.toContainText('Buy rice');
+ await page.getByRole('button',{name:/All/}).click();
+ await expect(page.locator('#view')).toContainText('Buy rice');
+ await page.getByRole('button',{name:/To do/}).click();
+ await page.getByLabel('New checklist item').fill('Buy detergent');
+ await page.getByRole('button',{name:'Add checklist item'}).click();
+ await expect(page.locator('#view')).toContainText('Buy detergent');
+ await page.locator('[data-checklist-index="0"] input').check();
+ await expect(page.locator('#view')).toContainText('2 remaining · 2 completed');
+ page.once('dialog',dialog=>dialog.accept());
+ await page.getByRole('button',{name:'Clear completed'}).click();
+ await expect(page.locator('#view')).not.toContainText('Already finished');
+ await expect(page.locator('#view')).not.toContainText('Buy rice');
+ await expect(page.locator('#view')).toContainText('Buy detergent');
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('dl_groceries')));
+ expect(saved).toEqual([{t:'Clear desk',done:false},{t:'Buy detergent',done:false}]);
+ expect(errors).toEqual([]);
+});
