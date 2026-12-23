@@ -1011,6 +1011,7 @@ function moneyRenderPortal(){
  if(!portal){portal=document.createElement('div');portal.id='moneyPortal';portal.className='money-portal';document.body.appendChild(portal)}
  portal.innerHTML=moneySheetOpen?moneySheetMarkup():'';
  portal.hidden=!moneySheetOpen;
+ portal.style.display=moneySheetOpen?'block':'none';
  portal.style.pointerEvents=moneySheetOpen?'auto':'none';
 }
 function moneyOpenSheet(type='Expense',date=key){moneySheetOpen=true;moneyEntryType=type;moneyAmountExpr='';moneySelectedCategory='';moneySelectedSub='';moneySelectedAccount=moneySelectedAccount||moneyAccounts[0]?.id;moneyEntryDate=date;moneyEntryNote='';moneyEditId=null;render();moneyRenderPortal()}
