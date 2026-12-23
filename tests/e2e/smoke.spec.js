@@ -623,7 +623,9 @@ test('Checklist supports buy and to-do items, filters, completion and clearing w
  const seed={...baseSeed,dl_groceries:[{t:'Buy rice',done:false},{t:'Clear desk',done:false},{t:'Already finished',done:true}]};
  const errors=await boot(page,seed);
  await page.locator('#nav').getByRole('button',{name:'Checklist',exact:true}).click();
- await expect(page.locator('#nav button.active')).toHaveText('Checklist');
+ const navState=await page.evaluate(()=>({hash:location.hash,active,nav:document.querySelector('#nav button.active')?.textContent,view:document.querySelector('#view')?.textContent||''}));
+ expect(navState).toMatchObject({hash:'#/checklist',active:'Checklist',nav:'Checklist'});
+ expect(errors).toEqual([]);
  await expect(page.locator('#view')).toContainText('My checklist');
  await expect(page.locator('#view')).toContainText('2 remaining · 1 completed');
  await expect(page.locator('#view')).toContainText('Buy rice');
