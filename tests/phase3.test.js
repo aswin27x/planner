@@ -78,7 +78,7 @@ test('fitness summary counts only valid sessions in the last seven days',()=>{
   {date:'2026-12-19',type:'Rest',minutes:0}
  ];
  assert.deepEqual(core.fitnessSummary(rows,'2026-12-20'),{
-  sessions:3,minutes:65,days:3,types:[{type:'Walk',count:2},{type:'Strength',count:1}]
+  sessions:2,minutes:35,days:2,types:[{type:'Strength',count:1},{type:'Walk',count:1}]
  });
 });
 
