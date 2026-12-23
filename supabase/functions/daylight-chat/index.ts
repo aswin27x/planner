@@ -56,6 +56,11 @@ const functionDeclarations = [
     } }
   },
   {
+    name: "get_day_overview",
+    description: "Read a concise overview of today's planner: tasks due today, calendar events, habits, and remaining checklist items. Use for daily briefings and questions about what the user should focus on today.",
+    parameters: { type: "OBJECT", properties: {} }
+  },
+  {
     name: "get_calendar_events",
     description: "Read calendar events in a date range. Use this for schedule, plans, and upcoming events.",
     parameters: { type: "OBJECT", properties: {
@@ -79,6 +84,21 @@ const functionDeclarations = [
     name: "get_groceries",
     description: "Read the user checklist, including items to buy and tasks to do, and identify completed versus remaining items.",
     parameters: { type: "OBJECT", properties: {} }
+  },
+  {
+    name: "propose_add_checklist_item",
+    description: "Propose adding one item to the user's Checklist. Never claim it is saved until the user confirms.",
+    parameters: { type: "OBJECT", properties: { item: { type: "STRING", description: "A concise checklist item." } }, required: ["item"] }
+  },
+  {
+    name: "propose_complete_checklist_item",
+    description: "Propose marking one existing Checklist item complete. Use its exact title and never claim completion until confirmed.",
+    parameters: { type: "OBJECT", properties: { item: { type: "STRING" } }, required: ["item"] }
+  },
+  {
+    name: "propose_remove_checklist_item",
+    description: "Propose removing one existing Checklist item. Use its exact title and never claim removal until confirmed.",
+    parameters: { type: "OBJECT", properties: { item: { type: "STRING" } }, required: ["item"] }
   },
   {
     name: "get_fitness_summary",
@@ -162,6 +182,26 @@ function executeReadTool(name: string, args: any, data: Record<string, any>, tod
       });
       return { total: all.length, matched: filtered.length, tasks: filtered.slice(0, 60).map((t) => ({ title: String(t.t || ""), category: String(t.cat || "Uncategorised"), status: t.done ? "completed" : "pending", date: t.date || t.day || null })) };
     }
+    case "get_day_overview": {
+      const tasks = safeArray(data.dl_tasks).filter((task) => task && typeof task === "object");
+      const dueToday = tasks.filter((task) => validDate(task.date || task.day) === today && !task.done);
+      const overdue = tasks.filter((task) => {
+        const due = validDate(task.date || task.day);
+        return due && due < today && !task.done;
+      });
+      const events = safeArray(data.dl_events).filter((event) => event && validDate(event.date) === today);
+      const habits = safeArray(data.dl_habits);
+      const checklist = safeArray(data.dl_groceries);
+      return {
+        date: today,
+        tasks_due_today: dueToday.map((task) => ({ title: String(task.t || ""), category: String(task.cat || "Uncategorised") })),
+        overdue_tasks: overdue.map((task) => ({ title: String(task.t || ""), due_date: validDate(task.date || task.day), category: String(task.cat || "Uncategorised") })),
+        calendar_events: events.map((event) => ({ title: String(event.title || ""), date: event.date })),
+        habits: habits.map((habit) => ({ title: String(habit?.t || ""), status: habit?.done ? "completed" : "pending" })),
+        checklist_remaining: checklist.filter((item) => !item?.done).map((item) => String(item?.t || "")).slice(0, 60),
+        counts: { pending_tasks: tasks.filter((task) => !task.done).length, due_today: dueToday.length, overdue: overdue.length, events_today: events.length, habits_done: habits.filter((habit) => habit?.done).length, habits_total: habits.length, checklist_remaining: checklist.filter((item) => !item?.done).length }
+      };
+    }
     case "get_calendar_events": {
       const from = validDate(args?.from_date) || today;
       const to = validDate(args?.to_date) || addDays(from, 30);
@@ -186,6 +226,8 @@ function executeReadTool(name: string, args: any, data: Record<string, any>, tod
       const all = safeArray(data.dl_groceries);
       return { total: all.length, remaining: all.filter((x) => !x?.done).length, items: all.slice(0, 100).map((x) => ({ item: String(x?.t || ""), status: x?.done ? "obtained" : "to_get" })) };
     }
+    case "get_checklist":
+      return { total: safeArray(data.dl_groceries).length, remaining: safeArray(data.dl_groceries).filter((x) => !x?.done).length, items: safeArray(data.dl_groceries).slice(0, 100).map((x) => ({ item: String(x?.t || ""), status: x?.done ? "completed" : "pending" })) };
     case "get_fitness_summary":
       return { latest_saved_weight_kg: data.dl_weight ?? null, workout_history_available: false, note: "Daylight currently stores the latest weight value only, not dated weight history or completed workout records." };
     case "get_notes_and_rules":
@@ -287,6 +329,26 @@ Deno.serve(async (req: Request) => {
         data.dl_tasks = safeArray(data.dl_tasks);
         data.dl_tasks.push({ t: title, cat: category, done: false });
         summary = "Task added: " + title + ".";
+      } else if (action.type === "add_checklist_item") {
+        const item = clean(action.item, 160);
+        if (!item) return respond(400, { error: "A checklist item is required." });
+        data.dl_groceries = safeArray(data.dl_groceries);
+        if (data.dl_groceries.some((entry) => String(entry?.t || "").trim().toLowerCase() === item.toLowerCase())) return respond(409, { error: "That checklist item already exists. No changes were made." });
+        data.dl_groceries.push({ t: item, done: false });
+        summary = "Added to your Checklist: " + item + ".";
+      } else if (action.type === "complete_checklist_item" || action.type === "remove_checklist_item") {
+        const item = clean(action.item, 160);
+        data.dl_groceries = safeArray(data.dl_groceries);
+        const matches = data.dl_groceries.filter((entry) => entry && typeof entry === "object" && String(entry.t || "").trim().toLowerCase() === item.toLowerCase());
+        if (!item || matches.length !== 1) return respond(409, { error: matches.length ? "I found more than one matching checklist item. Please be more specific." : "I couldn't find exactly one matching checklist item. No changes were made." });
+        if (action.type === "complete_checklist_item") {
+          if (matches[0].done) return respond(409, { error: "That checklist item is already completed." });
+          matches[0].done = true;
+          summary = "Completed checklist item: " + matches[0].t + ".";
+        } else {
+          data.dl_groceries = data.dl_groceries.filter((entry) => entry !== matches[0]);
+          summary = "Removed checklist item: " + item + ".";
+        }
       } else if (action.type === "complete_task" || action.type === "edit_task") {
         const title = clean(action.current_title || action.title, 160);
         const matches = safeArray(data.dl_tasks).filter(t => t && typeof t === "object" && String(t.t || "").trim().toLowerCase() === title.toLowerCase());
@@ -357,9 +419,9 @@ Deno.serve(async (req: Request) => {
       "You are Daylight, the personal assistant inside Daylight Life OS.",
       "Speak with a distinct, warm, capable, JARVIS-like personality: natural, friendly, thoughtful, concise and practical. Do not imitate Gemini or describe yourself as Gemini.",
       "You can read this user's Daylight planner and propose safe write actions. Use proposal tools for adding notes, creating events, adding/editing/completing tasks. Never write until the user explicitly confirms the on-screen proposal. Do not claim an action is saved before confirmation.",
-      "Available tools: tasks, calendar events, habits, logged money, the checklist (items to buy or tasks to do), latest saved weight, notebook and custom rules. Money data is only manually logged Daylight entries, not bank balances, marketplace settlements, GST or business-accounting data.",
+      "Available tools: a daily overview, tasks, calendar events, habits, logged money, the checklist (items to buy or tasks to do), latest saved weight, notebook and custom rules. Money data is only manually logged Daylight entries, not bank balances, marketplace settlements, GST or business-accounting data.",
       "Never claim workout history or dated weight trends: only the latest saved weight is stored. Do not treat generic dashboard suggestions as user-recorded data.",
-      "You may propose adding notes, creating calendar events, and adding/editing/completing tasks. All other writes are unavailable. Never claim a proposed action was completed until the confirmation request succeeds.",
+      "You may propose adding notes, creating calendar events, adding/editing/completing tasks, and adding/completing/removing checklist items. Every write must be proposed for explicit on-screen confirmation. All other writes are unavailable. Never claim a proposed action was completed until the confirmation request succeeds.",
       "Use saved memories only when relevant. These are explicit user-approved memories; IDs may only be used to propose forgetting a specific item at the user's request: " + JSON.stringify(memories),
       "If the user clearly asks you to remember a durable preference, routine, goal, or ongoing fact, use propose_save_memory. First show the exact concise memory and require confirmation. Do not save sensitive credentials, account numbers, health diagnoses, or temporary details. If the user asks you to forget a saved memory, identify the exact item and use propose_forget_memory; require confirmation. Never claim either action succeeded until confirmed.",
       "Today's date: " + today,
@@ -417,6 +479,9 @@ Deno.serve(async (req: Request) => {
           else if (name === "propose_add_note") { const text = typeof args.text === "string" ? args.text.trim().slice(0,1500) : ""; if (text) { action={type:"add_note",text}; label="Add this note to your Notebook"; } }
           else if (name === "propose_create_event") { const title=typeof args.title==="string"?args.title.trim().slice(0,120):"", date=validDate(args.date); if(title&&date){action={type:"create_event",title,date};label="Create this calendar event";} }
           else if (name === "propose_add_task") { const title=typeof args.title==="string"?args.title.trim().slice(0,160):""; if(title){action={type:"add_task",title,category:["Personal","Business","Health"].includes(args.category)?args.category:"Personal"};label="Add this task";} }
+          else if (name === "propose_add_checklist_item") { const item=typeof args.item==="string"?args.item.trim().slice(0,160):""; if(item){action={type:"add_checklist_item",item};label="Add to Checklist";} }
+          else if (name === "propose_complete_checklist_item") { const item=typeof args.item==="string"?args.item.trim().slice(0,160):""; if(item){action={type:"complete_checklist_item",item};label="Complete checklist item";} }
+          else if (name === "propose_remove_checklist_item") { const item=typeof args.item==="string"?args.item.trim().slice(0,160):""; if(item){action={type:"remove_checklist_item",item};label="Remove checklist item";} }
           else if (name === "propose_complete_task") { const title=typeof args.title==="string"?args.title.trim().slice(0,160):""; if(title){action={type:"complete_task",title};label="Mark this task complete";} }
           else if (name === "propose_edit_task") { const current_title=typeof args.current_title==="string"?args.current_title.trim().slice(0,160):"",new_title=typeof args.new_title==="string"?args.new_title.trim().slice(0,160):"",category=["Personal","Business","Health"].includes(args.category)?args.category:""; if(current_title&&(new_title||category)){action={type:"edit_task",current_title,new_title,category};label="Update this task";} }
           if (action) return respond(200,{reply:"I can do that. Please review the change below and confirm before I save it.",actionProposal:{...action,label}});
