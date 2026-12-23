@@ -18,7 +18,8 @@ This checklist separates repository/CI checks from live integration checks. Do n
 - Lint, unit tests, build, and browser regression suite must pass on the exact release commit.
 - Browser coverage includes mobile login, tab navigation and view entrance animation, browser Back/Forward tab history, reduced-motion behaviour, offline/reconnect messaging, rejected cloud-sync requests, account cache cleanup, backup export/import test flows, and source-level Edge Function and Local AI worker guards.
 - Backup export/import browser coverage is test-environment coverage; it does not replace a real restore using a disposable account.
-- Confirm the passing workflow SHA matches the proposed release commit. Latest verified run: Daylight QA #212 passed on `776a9103364f66e1c1e0e0de4d7c5d1c7c884e34`: https://github.com/aswin27x/planner/actions/runs/51372154321.
+- Confirm the passing workflow SHA matches the proposed release commit. Latest verified run: Daylight QA #214 passed lint, unit tests, build, and all iPhone-viewport Playwright browser tests on `4fa39cdce07110c5649d6778d283cd645e31b987`: https://github.com/aswin27x/planner/actions/runs/51373445704.
+- Daylight AI notebook append now stores actual paragraph breaks (two newline characters) rather than literal `\\n` text; a regression test guards against reintroducing the double-escaped form.
 
 ## Remaining live release gates
 
@@ -34,7 +35,7 @@ This checklist separates repository/CI checks from live integration checks. Do n
 - Keep Edge Function JWT verification enabled.
 - Keep write actions behind explicit user confirmation.
 - Do not deploy the Edge Function until the allowlist includes the actual production origin and excludes untrusted preview domains.
-- Latest branch preview deployment is READY on commit `776a9103364f66e1c1e0e0de4d7c5d1c7c884e34`: https://daylight-life-os-git-fix-daylight-reliabil-ef851c-personal-5748.vercel.app. The project's current production deployment remains on `main`.
+- Latest branch preview deployment is READY on commit `4fa39cdce07110c5649d6778d283cd645e31b987`: https://daylight-life-os-git-fix-daylight-reliabil-ef851c-personal-5748.vercel.app. The project's current production deployment remains on `main`.
 - Vercel runtime error inspection over the last hour returned no runtime errors. Detailed runtime logs are not retained for a 24-hour window on the current Hobby plan; the supported short-window query returned no matching preview errors.
 - Supabase logs showed no `daylight-chat` Edge Function invocation in the inspected 24-hour window, so production AI request behaviour cannot be inferred from those logs.
 
