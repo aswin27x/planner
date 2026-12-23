@@ -87,6 +87,34 @@ test('planner compare-and-swap preserves local edits when another device saves f
  await expect(page.locator('#cloudStatus')).toContainText('Sync conflict');
 });
 
+test('cloud conflict recovery can restore the latest cloud version',async({page})=>{
+ await boot(page);
+ await page.evaluate(()=>{
+  window.save('dl_tasks',[{t:'Local copy',cat:'Personal',done:false}]);
+  window.__plannerRow.data={dl_tasks:[{t:'Cloud copy',cat:'Business',done:false}]};
+  window.__plannerRow.updated_at='2026-12-23T15:00:00.000Z';
+  window.__daylightRealtimeHandlers.find(x=>x.event==='UPDATE').handler({new:window.__plannerRow});
+ });
+ await expect(page.locator('#cloudStatus')).toContainText('Sync conflict');
+ await page.getByRole('button',{name:'Use cloud version'}).click();
+ await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dl_tasks')||'[]'))).toEqual([{t:'Cloud copy',cat:'Business',done:false}]);
+ await expect(page.locator('#cloudStatus')).toContainText('Using the cloud version');
+});
+
+test('cloud conflict recovery can keep this device and retry the save',async({page})=>{
+ await boot(page);
+ await page.evaluate(()=>{
+  window.save('dl_tasks',[{t:'Local copy',cat:'Personal',done:false}]);
+  window.__plannerRow.data={dl_tasks:[{t:'Cloud copy',cat:'Business',done:false}]};
+  window.__plannerRow.updated_at='2026-12-23T15:01:00.000Z';
+  window.__daylightRealtimeHandlers.find(x=>x.event==='UPDATE').handler({new:window.__plannerRow});
+ });
+ await expect(page.locator('#cloudStatus')).toContainText('Sync conflict');
+ await page.getByRole('button',{name:'Keep this device'}).click();
+ await expect.poll(()=>page.evaluate(()=>window.__plannerRow.data.dl_tasks)).toEqual([{t:'Local copy',cat:'Personal',done:false}]);
+ await expect(page.locator('#cloudStatus')).toContainText('All changes synced');
+});
+
 test('local AI worker prompt is appended after prior conversation turns',async()=>{
  const fs=require('fs');
  const path=require('path');
