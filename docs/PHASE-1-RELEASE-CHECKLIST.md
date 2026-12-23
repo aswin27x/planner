@@ -11,6 +11,7 @@ This checklist separates repository/CI checks from live integration checks. Do n
 - Anonymous role has no SELECT or INSERT privileges on `daylight_local_jobs`.
 - Authenticated role has the SELECT, INSERT, and UPDATE privileges required by the Local AI queue.
 - The Local AI queue schema already exists in production under an earlier migration. Do not reapply a duplicate table migration.
+- The `ai_memories` table has a user-owned DELETE RLS policy; apply the new authenticated DELETE grant migration before enabling the forget-memory action in production.
 
 ## Repository and CI checks
 
