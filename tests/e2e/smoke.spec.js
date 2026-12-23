@@ -241,6 +241,26 @@ test('switching planner tabs restores the lightweight entrance animation',async(
  await expect(page.locator('#view')).toHaveCSS('animation-name','daylightViewEnter');
 });
 
+test('tab transitions work with browser back and forward navigation',async({page})=>{
+ await boot(page);
+ await page.getByRole('button',{name:'Work',exact:true}).click();
+ await page.getByRole('button',{name:'Groceries',exact:true}).click();
+ await page.goBack();
+ await expect(page.locator('#view')).toHaveCSS('animation-name','daylightViewEnter');
+ await expect(page.getByRole('button',{name:'Work',exact:true})).toHaveClass(/active/);
+ await page.goForward();
+ await expect(page.locator('#view')).toHaveCSS('animation-name','daylightViewEnter');
+ await expect(page.getByRole('button',{name:'Groceries',exact:true})).toHaveClass(/active/);
+});
+
+test('reduced-motion preference disables tab and page entrance animations',async({page})=>{
+ await boot(page);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.getByRole('button',{name:'Work',exact:true}).click();
+ await expect(page.locator('#view')).not.toHaveClass(/motion-enter/);
+ await expect(page.getByRole('button',{name:'Work',exact:true})).toHaveCSS('animation-name','none');
+});
+
 test('Daylight AI CORS only reflects trusted Daylight Vercel origins',async()=>{
  const fs=require('fs');
  const path=require('path');
