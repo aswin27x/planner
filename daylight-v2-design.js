@@ -105,9 +105,7 @@
   #appShell nav button,#appShell .card,#appShell .hero{transition:none!important}
   #appShell nav button.active{animation:none!important}
  }
- `;
-
-   /* Interaction fixes from mobile acceptance review */
+ /* Interaction fixes from mobile acceptance review */
   #appShell .brand>span{
    text-transform:none!important;
    letter-spacing:0!important;
