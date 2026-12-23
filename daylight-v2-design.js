@@ -142,7 +142,7 @@
    overscroll-behavior:contain;
   }
   @media(max-width:600px){
-   #appShell .money-sheet-backdrop{align-items:center}
+   #appShell .money-sheet-backdrop{align-items:center!important}
    #appShell .money-sheet{width:100%;max-height:calc(100dvh - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
   }
  
