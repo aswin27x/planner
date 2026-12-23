@@ -39,7 +39,7 @@ The full GitHub QA workflow is required before calling the code complete: lint, 
 
 ## Acceptance checklist
 
-- [ ] QA workflow passes on the exact Phase 2 head.
+- [x] QA workflow passed on commit `0e8a2b5059912e5811a7b13dab2c174e4fc03e6f` (QA #244): lint, unit tests, production build, and iPhone viewport browser tests all passed. [Run details](https://github.com/aswin27x/planner/actions/runs/51385370412).
 - [ ] Gemini Cloud is selected by default and answers using the signed-in user's planner data.
 - [ ] Daily overview correctly distinguishes overdue tasks, today's tasks/events, completed habits, and remaining Checklist items.
 - [ ] Adding, completing, and removing Checklist items always shows a confirmation proposal first.
