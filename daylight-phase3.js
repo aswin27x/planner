@@ -22,7 +22,7 @@
  function install(win){
   if(win.__daylightPhase3Installed)return;win.__daylightPhase3Installed=true;
   const doc=win.document,$=id=>doc.getElementById(id),safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=v=>'₹'+num(v).toLocaleString('en-IN',{maximumFractionDigits:2}),read=(k,d)=>{try{return JSON.parse(win.localStorage.getItem(k))??d}catch{return d}};
-  let weightHistory=read('dl_weight_history',[]),fitnessSessions=read('dl_fitness_sessions',[]);if(!Array.isArray(weightHistory))weightHistory=[];if(!Array.isArray(fitnessSessions))fitnessSessions=[];
+  let weightHistory=read('dl_weight_history',[]),fitnessSessions=read('dl_fitness_sessions',[]);if(!Array.isArray(weightHistory))weightHistory=[];if(!Array.isArray(fitnessSessions))fitnessSessions=[];const legacyWeights=read('dl_wlog',[]);if(Array.isArray(legacyWeights)){const knownDates=new Set(weightHistory.map(x=>x?.date));legacyWeights.forEach(x=>{const date=x?.d,kg=Number(x?.w);if(validDate(date)&&Number.isFinite(kg)&&kg>0&&!knownDates.has(date)){weightHistory.push({id:'weight_'+date,date,weight:kg});knownDates.add(date)}});if(legacyWeights.length)win.localStorage.setItem('dl_weight_history',JSON.stringify(weightHistory))}
   if(typeof cloudKeys!=='undefined')['dl_weight_history','dl_fitness_sessions'].forEach(k=>{if(!cloudKeys.includes(k))cloudKeys.push(k)});
   const oldCurrent=win.currentPlannerData,oldApply=win.applyPlannerData;
   if(typeof oldCurrent==='function')win.currentPlannerData=function(){const d=oldCurrent();d.dl_weight_history=weightHistory;d.dl_fitness_sessions=fitnessSessions;return d};
