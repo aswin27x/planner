@@ -73,6 +73,19 @@ test('planner realtime updates preserve dirty local data',async({page})=>{
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dl_tasks')||'[]'))).toEqual([{t:'Local unsaved task',cat:'Personal',done:false}]);
 });
 
+test('planner compare-and-swap preserves local edits when another device saves first',async({page})=>{
+ await boot(page);
+ await page.evaluate(()=>{
+  window.save('dl_tasks',[{t:'My local edit',cat:'Personal',done:false}]);
+  window.__plannerRow.data={dl_tasks:[{t:'Other device edit',cat:'Work',done:false}]};
+  window.__plannerRow.updated_at='2026-12-23T14:00:00.000Z';
+  const handler=window.__daylightRealtimeHandlers.find(x=>x.event==='UPDATE').handler;
+  handler({new:window.__plannerRow});
+ });
+ await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dl_tasks')||'[]'))).toEqual([{t:'My local edit',cat:'Personal',done:false}]);
+ await expect(page.locator('#cloudStatus')).toContainText('Sync conflict');
+});
+
 test('local AI worker prompt is appended after prior conversation turns',async()=>{
  const fs=require('fs');
  const path=require('path');
