@@ -184,6 +184,7 @@
 
   const $=id=>document.getElementById(id);
   let pendingProposal=null, minimized=false, activeConversationId=null, activeUserId=null, voiceOutputEnabled=false;
+  window.DaylightAIContext={getUserId:()=>activeUserId};
   const close=()=>{panel.classList.remove('open');launcher.setAttribute('aria-expanded','false');minimized=false;window.speechSynthesis?.cancel();launcher.style.display=window.cloudClient?'grid':'none'};
   const minimize=()=>{minimized=true;panel.classList.remove('open');launcher.setAttribute('aria-expanded','false');launcher.style.display='grid'};
   const open=()=>{panel.classList.add('open');launcher.setAttribute('aria-expanded','true');launcher.style.display='none';if(!minimized)renderHistory();minimized=false};
@@ -361,10 +362,14 @@
     const utterance=new window.SpeechSynthesisUtterance(spoken);
     utterance.lang='en-IN';utterance.rate=.96;utterance.pitch=1;
     const voices=window.speechSynthesis.getVoices?.()||[];
+    const userId=activeUserId||window.cloudUser?.id||'guest';
+    const preferred=localStorage.getItem('dl_ai_voice_choice_'+userId)||'';
+    const selected=voices.find(voice=>voice.voiceURI===preferred);
     const indian=voices.find(voice=>String(voice.lang||'').toLowerCase()==='en-in');
-    if(indian)utterance.voice=indian;
-    utterance.onstart=()=>setOrbState('speaking');
-    utterance.onend=()=>setOrbState('idle');
+    if(selected)utterance.voice=selected;else if(indian)utterance.voice=indian;
+    utterance.rate=.94;utterance.pitch=1.02;
+    utterance.onstart=()=>{setStatus('Speaking…');setOrbState('speaking')};
+    utterance.onend=()=>{setStatus('Ready');setOrbState('idle')};
     utterance.onerror=()=>{setStatus('Voice playback is unavailable in this browser.');setOrbState('idle')};
     window.speechSynthesis.speak(utterance);
   }
@@ -439,16 +444,13 @@
     }catch(err){bubble.classList.add('error');bubble.textContent=err.message;setStatus('Save failed · no success reported');setOrbState('idle');}
     finally{$('dl-chat-send').disabled=false}
   }
-  function plannerContext(){
-    return {activeSection:typeof active!=='undefined'?active:'Today'};
-  }
   function localPlannerSnapshot(){
     const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback}catch{return fallback}};
     return {
       tasks:read('dl_tasks',[]),calendar:read('dl_events',[]),habits:read('dl_habits',[]),
       groceries:read('dl_groceries',[]),notes:read('dl_notes',''),rules:read('dl_rules',[]),
-      expenses:read('dl_expenses',[]),latestWeight:read('dl_weight',null),
-      activeSection:plannerContext().activeSection,today:window.DaylightDailyProgress?.indiaDateKey(new Date())||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date())
+      habitHistory:read('dl_completion_by_date',{}),expenses:read('dl_expenses',[]),latestWeight:read('dl_weight',null),weightHistory:read('dl_weight_history',[]),fitnessSessions:read('dl_fitness_sessions',[]),
+      activeSection:typeof active!=='undefined'?active:'Today',today:window.DaylightDailyProgress?.indiaDateKey(new Date())||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date())
     };
   }
   async function sendLocal(message,history){
@@ -502,7 +504,7 @@
         result={reply:localReply};
       }else{
         setStatus('Daylight is thinking…');
-        const invokePromise=cloudClient.functions.invoke('daylight-chat',{body:{message,history:history.slice(-12),context:plannerContext()}});
+        const invokePromise=cloudClient.functions.invoke('daylight-chat',{body:{message,history:history.slice(-12)}});
         timeoutId=null;
         const timeoutPromise=new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error('Daylight AI took too long to respond. Please check your connection and try again.')),35000)});
         const response=await Promise.race([invokePromise,timeoutPromise]);

@@ -872,6 +872,41 @@ test('Phase 4 companion opens as an immersive responsive experience and exits cl
  expect(errors).toEqual([]);
 });
 
+test('companion exposes device voice controls and reacts empathetically to replies',async({page})=>{
+ const errors=await boot(page);
+ await page.locator('#dl-chat-launcher').click();
+ await page.getByRole('button',{name:'Meet companion'}).click();
+ await expect(page.locator('#dl-companion-voice-select')).toBeVisible();
+ await expect(page.locator('#dl-companion-mic')).toBeVisible();
+ await expect(page.locator('#dl-companion-voice-toggle')).toBeVisible();
+ await page.evaluate(()=>{
+  const row=document.createElement('div');row.className='dl-chat-row assistant';
+  const bubble=document.createElement('div');bubble.className='dl-chat-msg assistant';bubble.textContent='I hear you. That sounds hard. Take your time.';
+  row.appendChild(bubble);document.getElementById('dl-chat-messages').appendChild(row);
+ });
+ await expect(page.locator('.dl-companion-stage')).toHaveAttribute('data-mood','empathetic');
+ await expect(page.locator('#dl-companion-greeting')).toHaveText("I'm with you.");
+ expect(errors).toEqual([]);
+});
+
+test('Daylight chat does not upload a duplicate local planner snapshot',async({page})=>{
+ const errors=await boot(page);
+ await page.evaluate(()=>{
+  localStorage.setItem('dl_notes',JSON.stringify('Private notebook contents must not be sent.'));
+  localStorage.setItem('dl_weight',JSON.stringify('79'));
+ });
+ await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
+ await page.locator('#dl-chat-input').fill('Help me plan my day.');
+ await page.locator('#dl-chat-send').click();
+ await expect(page.locator('#dl-chat-messages')).toContainText('QA response');
+ const sent=await page.evaluate(()=>window.__daylightInvocations[0]);
+ expect(sent).not.toHaveProperty('context');
+ expect(JSON.stringify(sent)).not.toContain('Private notebook contents');
+ expect(JSON.stringify(sent)).not.toContain('79');
+ expect(errors).toEqual([]);
+});
+
+
 test('mobile checklist filters remain readable and show a clear selected state',async({page})=>{
  const seed={...baseSeed,dl_groceries:[{t:'Buy rice',done:false},{t:'Clear desk',done:false},{t:'Already finished',done:true}]};
  const errors=await boot(page,seed);

@@ -31,7 +31,7 @@ The repository retains an experimental Windows local-agent worker (`daylight-loc
 
 ## Daylight Companion
 
-Daylight includes an optional immersive anime-inspired companion mode within its authenticated AI chat. It uses the existing conversation history and account-scoped memory workflow, browser speech controls, and explicit confirmation for planner changes. The companion illustration and gentle expressions are lightweight inline SVG/CSS; this is not a 3D avatar or real-time lip-sync experience. See `docs/PHASE-4-COMPANION.md` for scope and limitations.
+Daylight includes an immersive anime-inspired companion mode inside its authenticated AI chat, with responsive expression states, device voice selection, browser speech input/output, and server-side planner read tools. A weekly overview combines task progress, calendar events, habit consistency and remaining Checklist items. Planner changes remain behind explicit confirmation. The character uses lightweight SVG/CSS and browser-native speech rather than 3D animation or real-time lip-sync. See `docs/PHASE-4-COMPANION.md` for privacy details and limitations.
 
 ## Development checks
 

@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { buildWeeklyOverview, isPlannerTaskCompleted, taskDueDate } from "./planner-context.mjs";
 
 const corsBaseHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -61,6 +62,14 @@ const functionDeclarations = [
     parameters: { type: "OBJECT", properties: {} }
   },
   {
+    name: "get_weekly_overview",
+    description: "Read an integrated weekly review: scheduled, completed, open and overdue tasks; calendar events; habit consistency from daily check-ins; and remaining Checklist items. Use when asked how the week is going, what is still outstanding, or how to plan the coming week.",
+    parameters: { type: "OBJECT", properties: {
+      from_date: { type: "STRING", description: "Optional start date YYYY-MM-DD. Defaults to Monday of the current India week." },
+      to_date: { type: "STRING", description: "Optional end date YYYY-MM-DD. Defaults to six days after the start date." }
+    } }
+  },
+  {
     name: "get_calendar_events",
     description: "Read calendar events in a date range. Use this for schedule, plans, and upcoming events.",
     parameters: { type: "OBJECT", properties: {
@@ -107,7 +116,7 @@ const functionDeclarations = [
   },
   {
     name: "get_fitness_summary",
-    description: "Read the latest saved weight value. The app does not currently store workout history.",
+    description: "Read saved weight history and manually logged movement sessions. Use only when the user asks about fitness or wellbeing records.",
     parameters: { type: "OBJECT", properties: {} }
   },
 
@@ -178,35 +187,41 @@ function executeReadTool(name: string, args: any, data: Record<string, any>, tod
       const status = ["all", "pending", "completed"].includes(args?.status) ? args.status : "all";
       const category = typeof args?.category === "string" ? args.category.toLowerCase() : "";
       const all = safeArray(data.dl_tasks);
+      const history = data.dl_completion_by_date && typeof data.dl_completion_by_date === "object" ? data.dl_completion_by_date : {};
       const filtered = all.filter((task) => {
         if (!task || typeof task !== "object") return false;
-        if (status === "pending" && task.done) return false;
-        if (status === "completed" && !task.done) return false;
-        if (category && String(task.cat || "").toLowerCase() !== category) return false;
+        const date = taskDueDate(task);
+        const done = isPlannerTaskCompleted(task, date, history);
+        if (status === "pending" && done) return false;
+        if (status === "completed" && !done) return false;
+        if (category && String(task.cat || task.category || "").toLowerCase() !== category) return false;
         return true;
       });
-      return { total: all.length, matched: filtered.length, tasks: filtered.slice(0, 60).map((t) => ({ title: String(t.t || ""), category: String(t.cat || "Uncategorised"), status: t.done ? "completed" : "pending", date: t.date || t.day || null })) };
+      return { total: all.length, matched: filtered.length, tasks: filtered.slice(0, 60).map((t) => { const date = taskDueDate(t); return { title: String(t.t || t.title || ""), category: String(t.cat || t.category || "Uncategorised"), status: isPlannerTaskCompleted(t, date, history) ? "completed" : "pending", date }; }) };
     }
     case "get_day_overview": {
       const tasks = safeArray(data.dl_tasks).filter((task) => task && typeof task === "object");
-      const dueToday = tasks.filter((task) => validDate(task.date || task.day) === today && !task.done);
-      const overdue = tasks.filter((task) => {
-        const due = validDate(task.date || task.day);
-        return due && due < today && !task.done;
-      });
+      const history = data.dl_completion_by_date && typeof data.dl_completion_by_date === "object" ? data.dl_completion_by_date : {};
+      const done = (task, date) => isPlannerTaskCompleted(task, date, history);
+      const dueToday = tasks.filter((task) => taskDueDate(task) === today && !done(task, today));
+      const overdue = tasks.filter((task) => { const due = taskDueDate(task); return due && due < today && !done(task, due); });
       const events = safeArray(data.dl_events).filter((event) => event && validDate(event.date) === today);
       const habits = safeArray(data.dl_habits);
+      const completedHabitIds = Array.isArray(history[today]?.habits) ? history[today].habits : [];
+      const habitDone = habit => habit?.done === true || (!!habit?.id && completedHabitIds.includes(habit.id));
       const checklist = safeArray(data.dl_groceries);
       return {
         date: today,
-        tasks_due_today: dueToday.map((task) => ({ title: String(task.t || ""), category: String(task.cat || "Uncategorised") })),
-        overdue_tasks: overdue.map((task) => ({ title: String(task.t || ""), due_date: validDate(task.date || task.day), category: String(task.cat || "Uncategorised") })),
+        tasks_due_today: dueToday.map((task) => ({ title: String(task.t || task.title || ""), category: String(task.cat || task.category || "Uncategorised") })),
+        overdue_tasks: overdue.map((task) => ({ title: String(task.t || task.title || ""), due_date: taskDueDate(task), category: String(task.cat || task.category || "Uncategorised") })),
         calendar_events: events.map((event) => ({ title: String(event.title || ""), date: event.date })),
-        habits: habits.map((habit) => ({ title: String(habit?.t || ""), status: habit?.done ? "completed" : "pending" })),
+        habits: habits.map((habit) => ({ title: String(habit?.t || ""), status: habitDone(habit) ? "completed" : "pending" })),
         checklist_remaining: checklist.filter((item) => !item?.done).map((item) => String(item?.t || "")).slice(0, 60),
-        counts: { pending_tasks: tasks.filter((task) => !task.done).length, due_today: dueToday.length, overdue: overdue.length, events_today: events.length, habits_done: habits.filter((habit) => habit?.done).length, habits_total: habits.length, checklist_remaining: checklist.filter((item) => !item?.done).length }
+        counts: { pending_tasks: tasks.filter((task) => !done(task, taskDueDate(task) || today)).length, due_today: dueToday.length, overdue: overdue.length, events_today: events.length, habits_done: habits.filter(habitDone).length, habits_total: habits.length, checklist_remaining: checklist.filter((item) => !item?.done).length }
       };
     }
+    case "get_weekly_overview":
+      return buildWeeklyOverview(data, today, args?.from_date, args?.to_date);
     case "get_calendar_events": {
       const from = validDate(args?.from_date) || today;
       const to = validDate(args?.to_date) || addDays(from, 30);
@@ -217,7 +232,10 @@ function executeReadTool(name: string, args: any, data: Record<string, any>, tod
     }
     case "get_habits": {
       const habits = safeArray(data.dl_habits);
-      return { total: habits.length, completed: habits.filter((h) => h?.done).length, habits: habits.slice(0, 60).map((h) => ({ title: String(h?.t || ""), status: h?.done ? "completed" : "pending" })) };
+      const history = data.dl_completion_by_date && typeof data.dl_completion_by_date === "object" ? data.dl_completion_by_date : {};
+      const completedIds = Array.isArray(history[today]?.habits) ? history[today].habits : [];
+      const isDone = h => h?.done === true || (!!h?.id && completedIds.includes(h.id));
+      return { total: habits.length, completed: habits.filter(isDone).length, habits: habits.slice(0, 60).map((h) => ({ title: String(h?.t || ""), status: isDone(h) ? "completed" : "pending" })) };
     }
     case "get_money_summary": {
       const month = typeof args?.month === "string" && /^\d{4}-\d{2}$/.test(args.month) ? args.month : "";
@@ -233,8 +251,24 @@ function executeReadTool(name: string, args: any, data: Record<string, any>, tod
     }
     case "get_checklist":
       return { total: safeArray(data.dl_groceries).length, remaining: safeArray(data.dl_groceries).filter((x) => !x?.done).length, items: safeArray(data.dl_groceries).slice(0, 100).map((x) => ({ item: String(x?.t || ""), status: x?.done ? "completed" : "pending" })) };
-    case "get_fitness_summary":
-      return { latest_saved_weight_kg: data.dl_weight ?? null, workout_history_available: false, note: "Daylight currently stores the latest weight value only, not dated weight history or completed workout records." };
+    case "get_fitness_summary": {
+      const weights = safeArray(data.dl_weight_history).filter(item => item && validDate(item.date) && Number.isFinite(Number(item.weight)) && Number(item.weight) > 0).slice().sort((a,b) => a.date.localeCompare(b.date));
+      const sessions = safeArray(data.dl_fitness_sessions).filter(item => item && validDate(item.date) && Number(item.minutes) > 0).slice().sort((a,b) => b.date.localeCompare(a.date));
+      const start = addDays(today, -6);
+      const recent = sessions.filter(item => item.date >= start && item.date <= today);
+      return {
+        latest_saved_weight_kg: weights.length ? Number(weights[weights.length - 1].weight) : (data.dl_weight ?? null),
+        weight_history: weights.slice(-12).map(item => ({ date: item.date, weight_kg: Number(item.weight) })),
+        weight_change_from_first_recorded_kg: weights.length > 1 ? Number((Number(weights[weights.length - 1].weight) - Number(weights[0].weight)).toFixed(1)) : null,
+        movement_last_7_days: {
+          sessions: recent.length,
+          total_minutes: recent.reduce((sum,item) => sum + Number(item.minutes), 0),
+          active_days: new Set(recent.map(item => item.date)).size,
+          entries: recent.slice(0, 20).map(item => ({ type: String(item.type || "Movement"), date: item.date, minutes: Number(item.minutes), note: String(item.note || "").slice(0, 120) }))
+        },
+        note: "Movement entries and weight logs are manually recorded in Daylight. They do not represent automatically measured activity or medical records."
+      };
+    }
     case "get_notes_and_rules":
       return { notebook: typeof data.dl_notes === "string" ? data.dl_notes.slice(0, 4000) : "", custom_rules: safeArray(data.dl_rules).slice(0, 50) };
     default:
@@ -422,10 +456,11 @@ Deno.serve(async (req: Request) => {
     const system = [
       "Cloud planner row available: " + String(plannerRowFound),
       "You are Daylight, the personal assistant inside Daylight Life OS.",
-      "Speak with a distinct, warm, capable, JARVIS-like personality: natural, friendly, thoughtful, concise and practical. Do not imitate Gemini or describe yourself as Gemini.",
-      "You can read this user's Daylight planner and propose safe write actions. Use get_day_overview for a daily briefing or when asked what to focus on today; use get_checklist for Checklist questions. Use proposal tools for adding notes, creating events, adding/editing/completing tasks, and adding/completing/removing Checklist items. Never write until the user explicitly confirms the on-screen proposal. Do not claim an action is saved before confirmation.",
-      "Available tools: a daily overview, tasks, calendar events, habits, logged money, the checklist (items to buy or tasks to do), latest saved weight, notebook and custom rules. Money data is only manually logged Daylight entries, not bank balances, marketplace settlements, GST or business-accounting data.",
-      "Never claim workout history or dated weight trends: only the latest saved weight is stored. Do not treat generic dashboard suggestions as user-recorded data.",
+      "Be a distinct, warm and capable personal companion: natural, thoughtful, emotionally considerate, concise and practical, with gentle playfulness when it fits. Listen first when the user is upset; do not rush to fix feelings. Avoid robotic templates, exaggerated praise, clinginess, possessiveness, or implying you are human or conscious. Do not imitate Gemini or describe yourself as Gemini.",
+      "Use the user's actual Daylight records, not generic assumptions. For a daily briefing or focus question, call get_day_overview. For a weekly review or planning question, call get_weekly_overview. For task-specific questions, call get_tasks; for date-range scheduling, call get_calendar_events; for habit progress, call get_habits; for logged money, call get_money_summary; for fitness or weight history, call get_fitness_summary; for Checklist questions, call get_checklist; and for Notebook or personal rules, call get_notes_and_rules only when asked. Combine read tools only when the question genuinely spans modules. Explain what is recorded versus unknown, and never infer unlogged work, money or health activity.",
+      "You can propose safe write actions using the available proposal tools. Never write until the user explicitly confirms the on-screen proposal. Do not claim an action is saved or completed before the confirmation succeeds.",
+      "Available tools: daily and weekly overviews, tasks, calendar events, habits, manually logged money, Checklist, saved weight history, manually logged movement sessions, Notebook and custom rules. Money data is only manually logged Daylight entries, not bank balances, marketplace settlements, GST or business-accounting data.",
+      "Fitness and weight data are user-entered records, not automatic device measurements or medical records. Do not treat generic dashboard suggestions as user-recorded data.",
       "You may propose adding notes, creating calendar events, adding/editing/completing tasks, and adding/completing/removing checklist items. Every write must be proposed for explicit on-screen confirmation. All other writes are unavailable. Never claim a proposed action was completed until the confirmation request succeeds.",
       "Use saved memories only when relevant. These are explicit user-approved memories; IDs may only be used to propose forgetting a specific item at the user's request: " + JSON.stringify(memories),
       "If the user clearly asks you to remember a durable preference, routine, goal, or ongoing fact, use propose_save_memory. First show the exact concise memory and require confirmation. Do not save sensitive credentials, account numbers, health diagnoses, or temporary details. If the user asks you to forget a saved memory, identify the exact item and use propose_forget_memory; require confirmation. Never claim either action succeeded until confirmed.",
