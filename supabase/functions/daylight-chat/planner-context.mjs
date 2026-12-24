@@ -50,8 +50,10 @@ export function buildWeeklyOverview(data = {}, today, fromDate, toDate) {
     return date && date >= from && date <= to;
   }).sort((a, b) => String(a.date).localeCompare(String(b.date)));
 
+  const observedEnd = to < anchor ? to : anchor;
+  const observedDays = observedEnd < from ? 0 : Math.round((Date.parse(observedEnd + "T00:00:00Z") - Date.parse(from + "T00:00:00Z")) / 86400000) + 1;
   let completedHabitChecks = 0;
-  for (let offset = 0; offset < span; offset++) {
+  for (let offset = 0; offset < observedDays; offset++) {
     const date = addPlannerDays(from, offset);
     const ids = Array.isArray(history[date]?.habits) ? history[date].habits : [];
     completedHabitChecks += habits.filter(habit => {
@@ -59,7 +61,7 @@ export function buildWeeklyOverview(data = {}, today, fromDate, toDate) {
       return !!habit.id && ids.includes(habit.id);
     }).length;
   }
-  const possibleHabitChecks = habits.length * span;
+  const possibleHabitChecks = habits.length * observedDays;
   const pendingChecklist = checklist.filter(item => item && !item.done);
 
   const summarizeTask = ({ task, date }) => ({
@@ -90,6 +92,7 @@ export function buildWeeklyOverview(data = {}, today, fromDate, toDate) {
     },
     habits: {
       total: habits.length,
+      observed_days: observedDays,
       completed_check_ins: completedHabitChecks,
       possible_check_ins: possibleHabitChecks,
       consistency_percent: possibleHabitChecks ? Math.round(completedHabitChecks / possibleHabitChecks * 100) : 0,
