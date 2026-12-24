@@ -1,0 +1,109 @@
+/* Daylight — calm V2 experience layer
+   Layout first: navigation stays above the workspace on every screen. */
+:root{
+  --dx-bg:#f5f2ec;--dx-paper:#fffdf9;--dx-ink:#302d28;--dx-muted:#827b70;
+  --dx-line:#e9e2d8;--dx-walnut:#9b795f;--dx-sage:#dce4d7;--dx-lav:#e9e4f0;
+  --dx-shadow:0 8px 28px rgba(53,43,31,.045);
+}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 86% 0%,rgba(224,216,234,.24),transparent 30%),var(--dx-bg);color:var(--dx-ink)}
+#appShell .app{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;
+  width:min(100%,1380px);max-width:1380px;min-height:100dvh;margin:0 auto;
+  padding:22px clamp(16px,3vw,42px) 20px;gap:14px;align-items:start;
+}
+#appShell .top{grid-column:1;grid-row:1;min-height:54px;margin:0;padding:0 2px 13px;border-bottom:1px solid rgba(206,195,180,.55)}
+#appShell .top .brand{font-size:18px;letter-spacing:-.05em;color:#39352e}
+#appShell .top .mark{width:35px;height:35px;background:#302d28;box-shadow:0 4px 12px rgba(69,53,35,.12)}
+#appShell .topright{gap:13px}
+#appShell .topright .date{font-size:11px;color:#91897e}
+#appShell .avatar{width:34px;height:34px;border:2px solid #fffaf1;background:#e7dccc;color:#705940}
+#appShell #nav{
+  grid-column:1;grid-row:2;position:sticky;top:0;z-index:30;align-self:start;
+  display:flex;flex-direction:row;align-items:center;gap:5px;width:100%;height:auto;min-height:54px;
+  margin:0;padding:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  border:1px solid rgba(226,218,206,.9);border-radius:16px;
+  background:rgba(255,253,249,.91);box-shadow:0 5px 18px rgba(62,48,32,.045);
+  backdrop-filter:blur(18px);overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+}
+#appShell #nav::-webkit-scrollbar{display:none}
+#appShell #nav:before,#appShell #nav:after{display:none}
+#appShell #nav button{
+  order:initial;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  width:auto;min-width:0;min-height:39px;padding:0 13px;border:1px solid transparent;border-radius:11px;
+  color:#777166;background:transparent;text-align:center;white-space:nowrap;font-size:11px;font-weight:590;
+  transition:background .2s ease,color .2s ease,transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+#appShell #nav button:before{display:none}
+#appShell #nav button.active{background:#302d28;color:#fff;border-color:#302d28;box-shadow:0 4px 11px rgba(48,45,40,.12);animation:dxTabIn .22s ease-out}
+@keyframes dxTabIn{0%{transform:scale(.96)}65%{transform:scale(1.025)}100%{transform:scale(1)}}
+@media(hover:hover){#appShell #nav button:not(.active):hover{background:#f2eee7;color:#39352e;transform:translateY(-1px)}}
+#appShell #view{grid-column:1;grid-row:3;display:grid;align-content:start;gap:16px;min-width:0;width:100%;max-width:1160px;margin:0 auto;padding-top:5px}
+#appShell .foot{grid-column:1;grid-row:4;margin:4px 0 0;padding:14px 0 2px;border-top:1px solid rgba(206,195,180,.45);font-size:10px;color:#a49a8d;line-height:1.8}
+#appShell .sectiontitle{font-size:clamp(25px,3vw,31px);letter-spacing:-.04em;color:#39352e}
+#appShell .sectiondesc{font-size:12px;line-height:1.65;color:#898176}
+#appShell .card,#appShell .hero,#appShell .brief-card,#appShell .money-overview-hero,#appShell .money-overview-section,#appShell .money-insight-card{
+  border:1px solid var(--dx-line);border-radius:18px;background:var(--dx-paper);box-shadow:var(--dx-shadow)
+}
+#appShell .card{padding:19px 20px}
+#appShell .card h3,#appShell .sectiontitle{color:#39352e}
+#appShell .hero{padding:25px 28px}
+#appShell .today-hero{background:linear-gradient(120deg,#fffdf9 0%,#f5f0e8 68%,#eeebf1 100%);border-color:#e6ddd1}
+#appShell .brief-card{background:linear-gradient(135deg,#fffdf9,#f4f0e9)}
+#appShell .focus-item{background:#fffdf9;border-color:#eee7dd;border-radius:12px}
+#appShell .primary,#appShell .add,#appShell .today-hero-action{background:#302d28;border-radius:10px}
+#appShell .secondary{border-color:#e7dfd3;background:#faf7f1;border-radius:10px}
+#appShell .field,#appShell .addrow input{background:#fffefa;border-color:#e8e0d5;border-radius:10px}
+#appShell input:focus,#appShell textarea:focus,#appShell select:focus{outline:0;border-color:#b99a80!important;box-shadow:0 0 0 3px rgba(185,154,128,.15)}
+#appShell .weekcol{border-radius:14px;background:#f4f0e9}
+#appShell .weekcol.todaycol{background:#f4eee7}
+#appShell .weektask{border-radius:11px;box-shadow:0 3px 10px rgba(62,48,32,.035)}
+#appShell .money-tabs{position:sticky;top:64px;z-index:12;margin:8px 0 13px;padding:5px;background:rgba(242,238,230,.94);border:1px solid #e9e1d6;border-radius:12px;backdrop-filter:blur(14px)}
+#appShell .money-tabs button{border-radius:9px;padding:9px 13px;font-size:11px}
+#appShell .money-tabs button.active{background:#302d28}
+#appShell .money-fab{left:auto;right:max(22px,calc((100vw - 1380px)/2 + 22px));bottom:22px;width:54px;height:54px;border-radius:17px;background:#302d28;box-shadow:0 8px 22px rgba(48,45,40,.18)}
+#appShell .money-sheet-backdrop{align-items:center;padding:18px;backdrop-filter:blur(5px)}
+#appShell .money-sheet{width:min(550px,100%);max-height:min(88dvh,820px);border:1px solid #e9e1d6;border-radius:22px;padding:17px 20px max(18px,env(safe-area-inset-bottom));box-shadow:0 24px 80px rgba(34,29,23,.18)}
+#appShell .money-keypad button{border-radius:12px;background:#f5f1e9;border-color:#eee6db}
+#appShell .money-category{border-radius:12px}
+#appShell .money-category.selected{background:#f1e9df;border-color:#a9866e}
+#appShell #view>.card,#appShell #view>.hero,#appShell #view>.today-stack,#appShell #view>.money-app{animation:dxViewEnter .32s cubic-bezier(.2,.7,.2,1) both}
+@keyframes dxViewEnter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+#appShell #view .card{transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s ease,border-color .22s ease}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){#appShell #view .card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(53,43,31,.075);border-color:#ded4c7}}
+#appShell #view .focus-item{transition:transform .18s ease,background .18s ease,border-color .18s ease}
+@media(hover:hover){#appShell #view .focus-item:hover{transform:translateX(2px);background:#fbf8f2;border-color:#e1d6c8}}
+#appShell #view .bar i{transform-origin:left center;transition:width .55s cubic-bezier(.2,.7,.2,1)}
+#appShell #view .ring,#appShell #view .today-progress-ring{transition:background .55s ease}
+#appShell #view button{transition:background .18s ease,color .18s ease,transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+#appShell #view button:active{transform:scale(.975)}
+@media(max-width:760px){
+  #appShell .app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px;padding:12px 13px calc(20px + env(safe-area-inset-bottom))}
+  #appShell .top{min-height:48px;padding:0 1px 10px}
+  #appShell .top .brand{font-size:17px}
+  #appShell .topright .date{display:none}
+  #appShell #nav{position:sticky;top:0;left:auto;right:auto;bottom:auto;width:100%;height:52px;min-height:52px;margin:0;padding:4px;gap:3px;border-radius:13px;box-shadow:0 4px 14px rgba(50,42,32,.07)}
+  #appShell #nav button{flex:0 0 auto;width:auto;min-width:58px;min-height:42px;padding:0 11px;font-size:10px;border-radius:9px}
+  #appShell #view{gap:11px;padding-top:3px}
+  #appShell .foot{margin-top:13px;padding-top:11px;text-align:center}
+  #appShell .today-hero{padding:18px;border-radius:17px}
+  #appShell .card{padding:14px;border-radius:15px}
+  #appShell .money-fab{right:15px;bottom:calc(16px + env(safe-area-inset-bottom));width:50px;height:50px;border-radius:15px}
+  #appShell .money-tabs{top:55px;margin:6px 0 10px}
+  #appShell .money-sheet-backdrop{align-items:flex-end;padding:0}
+  #appShell .money-sheet{width:100%;max-height:94dvh;border-radius:21px 21px 0 0;padding:12px 15px max(14px,env(safe-area-inset-bottom))}
+}
+@media(max-width:520px){
+  #appShell .app{padding:10px 11px calc(18px + env(safe-area-inset-bottom))}
+  #appShell .top{margin-bottom:0}
+  #appShell .today-hero{padding:15px}
+  #appShell .today-hero h1{font-size:clamp(29px,8.5vw,38px)}
+  #appShell .sectiontitle{font-size:25px}
+  #appShell .card{padding:13px}
+  #appShell .money-fab{right:13px;bottom:calc(13px + env(safe-area-inset-bottom))}
+  #appShell .money-sheet{padding:10px 13px max(13px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+  #appShell #view>.card,#appShell #view>.hero,#appShell #view>.today-stack,#appShell #view>.money-app{animation:none!important}
+  #appShell #nav button,#appShell #view .card,#appShell #view button,#appShell #view .bar i,#appShell #view .ring{transition:none!important}
+}
