@@ -885,7 +885,7 @@ test('companion exposes device voice controls and reacts empathetically to repli
   row.appendChild(bubble);document.getElementById('dl-chat-messages').appendChild(row);
  });
  await expect(page.locator('.dl-companion-stage')).toHaveAttribute('data-mood','empathetic');
- await expect(page.locator('#dl-companion-greeting')).toHaveText('I’m with you.');
+ await expect(page.locator('#dl-companion-greeting')).toHaveText("I'm with you.");
  expect(errors).toEqual([]);
 });
 
