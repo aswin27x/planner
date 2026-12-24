@@ -184,6 +184,7 @@
 
   const $=id=>document.getElementById(id);
   let pendingProposal=null, minimized=false, activeConversationId=null, activeUserId=null, voiceOutputEnabled=false;
+  window.DaylightAIContext={getUserId:()=>activeUserId};
   const close=()=>{panel.classList.remove('open');launcher.setAttribute('aria-expanded','false');minimized=false;window.speechSynthesis?.cancel();launcher.style.display=window.cloudClient?'grid':'none'};
   const minimize=()=>{minimized=true;panel.classList.remove('open');launcher.setAttribute('aria-expanded','false');launcher.style.display='grid'};
   const open=()=>{panel.classList.add('open');launcher.setAttribute('aria-expanded','true');launcher.style.display='none';if(!minimized)renderHistory();minimized=false};
