@@ -43,8 +43,8 @@ export function buildWeeklyOverview(data = {}, today, fromDate, toDate) {
   const datedTasks = tasks.map(task => ({ task, date: taskDueDate(task) })).filter(x => x.date);
   const scheduled = datedTasks.filter(x => x.date >= from && x.date <= to);
   const completed = scheduled.filter(x => isPlannerTaskCompleted(x.task, x.date, history));
-  const open = scheduled.filter(x => !completedTask(x.task, x.date, history));
-  const overdue = datedTasks.filter(x => x.date < anchor && !completedTask(x.task, x.date, history));
+  const open = scheduled.filter(x => !isPlannerTaskCompleted(x.task, x.date, history));
+  const overdue = datedTasks.filter(x => x.date < anchor && !isPlannerTaskCompleted(x.task, x.date, history));
   const inRangeEvents = events.filter(event => {
     const date = validPlannerDate(event.date);
     return date && date >= from && date <= to;
