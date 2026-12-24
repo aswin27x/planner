@@ -8,8 +8,21 @@ This lets your laptop run the local Qwen model while Daylight on your phone or a
 - Model already downloaded: `ollama pull qwen2.5:1.5b`
 - A Daylight account (use the same account as the website)
 
+
+## Supabase setup (required once)
+
+Before enabling Local AI, apply the migration
+`supabase/migrations/202612090001_daylight_local_jobs.sql` to the same Supabase project used by Daylight:
+
+1. Open the Supabase Dashboard and select the Daylight project.
+2. Open **SQL Editor** and create a new query.
+3. Paste the complete migration file contents and run it.
+4. Confirm that `public.daylight_local_jobs` exists and that Row Level Security is enabled.
+
+The migration creates the queue table, a lookup index, and per-user SELECT/INSERT/UPDATE policies. It does not use or expose a service-role key. Do not run it against a different Supabase project.
+
 ## Start
-1. Download `daylight-local-agent.ps1` from this repository's `feature/daylight-free-chatbot` branch.
+1. Download `daylight-local-agent.ps1` from the same release branch as the Daylight version you are testing.
 2. Open PowerShell in the downloaded file's folder.
 3. If Windows blocks the script, run this only in that PowerShell window:
    `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`
