@@ -444,33 +444,6 @@
     }catch(err){bubble.classList.add('error');bubble.textContent=err.message;setStatus('Save failed · no success reported');setOrbState('idle');}
     finally{$('dl-chat-send').disabled=false}
   }
-  function plannerContext(){
-    const snapshot=localPlannerSnapshot(),today=snapshot.today,month=today.slice(0,7);
-    const tasks=Array.isArray(snapshot.tasks)?snapshot.tasks:[],events=Array.isArray(snapshot.calendar)?snapshot.calendar:[],habits=Array.isArray(snapshot.habits)?snapshot.habits:[],groceries=Array.isArray(snapshot.groceries)?snapshot.groceries:[],expenses=Array.isArray(snapshot.expenses)?snapshot.expenses:[];
-    const title=x=>String(x?.title||x?.t||x?.name||x?.text||'Untitled').trim().slice(0,100);
-    const due=x=>String(x?.dueDate||x?.date||'');
-    const done=x=>x?.done===true||x?.completed===true||(typeof taskIsDone==='function'&&taskIsDone(x,due(x)||today));
-    const open=tasks.filter(x=>x&&!done(x)),overdue=open.filter(x=>due(x)&&due(x)<today),dueToday=open.filter(x=>due(x)===today);
-    const upcoming=open.filter(x=>due(x)>=today).slice().sort((a,b)=>due(a).localeCompare(due(b))).slice(0,6);
-    const upcomingEvents=events.filter(x=>x&&due(x)>=today).slice().sort((a,b)=>due(a).localeCompare(due(b))).slice(0,5).map(x=>({title:title(x),date:due(x),time:String(x.time||x.startTime||'').slice(0,20)}));
-    const habitHistory=snapshot.habitHistory&&snapshot.habitHistory[today]?.habits||[];
-    const pendingGroceries=groceries.filter(x=>x&&!x.done);
-    const monthly=expenses.filter(x=>x&&String(x.date||'').slice(0,7)===month);
-    const income=monthly.filter(x=>x.type==='Income').reduce((n,x)=>n+Math.max(0,Number(x.amount)||0),0);
-    const spending=monthly.filter(x=>x.type==='Expense').reduce((n,x)=>n+Math.max(0,Number(x.amount)||0),0);
-    const categoryTotals={};monthly.filter(x=>x.type==='Expense').forEach(x=>{const category=String(x.category||'Uncategorised').slice(0,50);categoryTotals[category]=(categoryTotals[category]||0)+(Math.max(0,Number(x.amount)||0))});
-    const topCategories=Object.entries(categoryTotals).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([category,amount])=>({category,amount:Math.round(amount*100)/100}));
-    return {
-      activeSection:snapshot.activeSection,today,timezone:'Asia/Kolkata',
-      tasks:{openCount:open.length,overdueCount:overdue.length,dueToday:dueToday.map(x=>({title:title(x),priority:x.priority||'normal',category:x.category||''})),upcoming:upcoming.map(x=>({title:title(x),dueDate:due(x),priority:x.priority||'normal',category:x.category||''}))},
-      calendar:{upcoming:upcomingEvents},
-      habits:{total:habits.length,completedToday:Array.isArray(habitHistory)?habitHistory.length:0,names:habits.slice(0,8).map(title)},
-      checklist:{pendingCount:pendingGroceries.length,items:pendingGroceries.slice(0,8).map(title)},
-      money:{month,income:Math.round(income*100)/100,expenses:Math.round(spending*100)/100,net:Math.round((income-spending)*100)/100,topExpenseCategories:topCategories},
-      personalRules:(Array.isArray(snapshot.rules)?snapshot.rules:[]).slice(0,5).map(x=>String(x).slice(0,120)),
-      notesAvailable:!!String(snapshot.notes||'').trim()
-    };
-  }
   function localPlannerSnapshot(){
     const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback}catch{return fallback}};
     return {
@@ -531,7 +504,7 @@
         result={reply:localReply};
       }else{
         setStatus('Daylight is thinking…');
-        const invokePromise=cloudClient.functions.invoke('daylight-chat',{body:{message,history:history.slice(-12),context:plannerContext()}});
+        const invokePromise=cloudClient.functions.invoke('daylight-chat',{body:{message,history:history.slice(-12)}});
         timeoutId=null;
         const timeoutPromise=new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error('Daylight AI took too long to respond. Please check your connection and try again.')),35000)});
         const response=await Promise.race([invokePromise,timeoutPromise]);
