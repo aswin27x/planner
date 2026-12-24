@@ -367,8 +367,8 @@
     const indian=voices.find(voice=>String(voice.lang||'').toLowerCase()==='en-in');
     if(selected)utterance.voice=selected;else if(indian)utterance.voice=indian;
     utterance.rate=.94;utterance.pitch=1.02;
-    utterance.onstart=()=>setOrbState('speaking');
-    utterance.onend=()=>setOrbState('idle');
+    utterance.onstart=()=>{setStatus('Speaking…');setOrbState('speaking')};
+    utterance.onend=()=>{setStatus('Ready');setOrbState('idle')};
     utterance.onerror=()=>{setStatus('Voice playback is unavailable in this browser.');setOrbState('idle')};
     window.speechSynthesis.speak(utterance);
   }
