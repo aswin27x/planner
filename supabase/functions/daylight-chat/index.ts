@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { buildWeeklyOverview } from "./planner-context.mjs";
+import { buildWeeklyOverview, isPlannerTaskCompleted, taskDueDate } from "./planner-context.mjs";
 
 const corsBaseHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -187,33 +187,37 @@ function executeReadTool(name: string, args: any, data: Record<string, any>, tod
       const status = ["all", "pending", "completed"].includes(args?.status) ? args.status : "all";
       const category = typeof args?.category === "string" ? args.category.toLowerCase() : "";
       const all = safeArray(data.dl_tasks);
+      const history = data.dl_completion_by_date && typeof data.dl_completion_by_date === "object" ? data.dl_completion_by_date : {};
       const filtered = all.filter((task) => {
         if (!task || typeof task !== "object") return false;
-        if (status === "pending" && task.done) return false;
-        if (status === "completed" && !task.done) return false;
-        if (category && String(task.cat || "").toLowerCase() !== category) return false;
+        const date = taskDueDate(task);
+        const done = isPlannerTaskCompleted(task, date, history);
+        if (status === "pending" && done) return false;
+        if (status === "completed" && !done) return false;
+        if (category && String(task.cat || task.category || "").toLowerCase() !== category) return false;
         return true;
       });
-      return { total: all.length, matched: filtered.length, tasks: filtered.slice(0, 60).map((t) => ({ title: String(t.t || ""), category: String(t.cat || "Uncategorised"), status: t.done ? "completed" : "pending", date: t.date || t.day || null })) };
+      return { total: all.length, matched: filtered.length, tasks: filtered.slice(0, 60).map((t) => { const date = taskDueDate(t); return { title: String(t.t || t.title || ""), category: String(t.cat || t.category || "Uncategorised"), status: isPlannerTaskCompleted(t, date, history) ? "completed" : "pending", date }; }) };
     }
     case "get_day_overview": {
       const tasks = safeArray(data.dl_tasks).filter((task) => task && typeof task === "object");
-      const dueToday = tasks.filter((task) => validDate(task.date || task.day) === today && !task.done);
-      const overdue = tasks.filter((task) => {
-        const due = validDate(task.date || task.day);
-        return due && due < today && !task.done;
-      });
+      const history = data.dl_completion_by_date && typeof data.dl_completion_by_date === "object" ? data.dl_completion_by_date : {};
+      const done = (task, date) => isPlannerTaskCompleted(task, date, history);
+      const dueToday = tasks.filter((task) => taskDueDate(task) === today && !done(task, today));
+      const overdue = tasks.filter((task) => { const due = taskDueDate(task); return due && due < today && !done(task, due); });
       const events = safeArray(data.dl_events).filter((event) => event && validDate(event.date) === today);
       const habits = safeArray(data.dl_habits);
+      const completedHabitIds = Array.isArray(history[today]?.habits) ? history[today].habits : [];
+      const habitDone = habit => habit?.done === true || (!!habit?.id && completedHabitIds.includes(habit.id));
       const checklist = safeArray(data.dl_groceries);
       return {
         date: today,
-        tasks_due_today: dueToday.map((task) => ({ title: String(task.t || ""), category: String(task.cat || "Uncategorised") })),
-        overdue_tasks: overdue.map((task) => ({ title: String(task.t || ""), due_date: validDate(task.date || task.day), category: String(task.cat || "Uncategorised") })),
+        tasks_due_today: dueToday.map((task) => ({ title: String(task.t || task.title || ""), category: String(task.cat || task.category || "Uncategorised") })),
+        overdue_tasks: overdue.map((task) => ({ title: String(task.t || task.title || ""), due_date: taskDueDate(task), category: String(task.cat || task.category || "Uncategorised") })),
         calendar_events: events.map((event) => ({ title: String(event.title || ""), date: event.date })),
-        habits: habits.map((habit) => ({ title: String(habit?.t || ""), status: habit?.done ? "completed" : "pending" })),
+        habits: habits.map((habit) => ({ title: String(habit?.t || ""), status: habitDone(habit) ? "completed" : "pending" })),
         checklist_remaining: checklist.filter((item) => !item?.done).map((item) => String(item?.t || "")).slice(0, 60),
-        counts: { pending_tasks: tasks.filter((task) => !task.done).length, due_today: dueToday.length, overdue: overdue.length, events_today: events.length, habits_done: habits.filter((habit) => habit?.done).length, habits_total: habits.length, checklist_remaining: checklist.filter((item) => !item?.done).length }
+        counts: { pending_tasks: tasks.filter((task) => !done(task, taskDueDate(task) || today)).length, due_today: dueToday.length, overdue: overdue.length, events_today: events.length, habits_done: habits.filter(habitDone).length, habits_total: habits.length, checklist_remaining: checklist.filter((item) => !item?.done).length }
       };
     }
     case "get_weekly_overview":
@@ -228,7 +232,10 @@ function executeReadTool(name: string, args: any, data: Record<string, any>, tod
     }
     case "get_habits": {
       const habits = safeArray(data.dl_habits);
-      return { total: habits.length, completed: habits.filter((h) => h?.done).length, habits: habits.slice(0, 60).map((h) => ({ title: String(h?.t || ""), status: h?.done ? "completed" : "pending" })) };
+      const history = data.dl_completion_by_date && typeof data.dl_completion_by_date === "object" ? data.dl_completion_by_date : {};
+      const completedIds = Array.isArray(history[today]?.habits) ? history[today].habits : [];
+      const isDone = h => h?.done === true || (!!h?.id && completedIds.includes(h.id));
+      return { total: habits.length, completed: habits.filter(isDone).length, habits: habits.slice(0, 60).map((h) => ({ title: String(h?.t || ""), status: isDone(h) ? "completed" : "pending" })) };
     }
     case "get_money_summary": {
       const month = typeof args?.month === "string" && /^\d{4}-\d{2}$/.test(args.month) ? args.month : "";
