@@ -827,18 +827,18 @@ test('Phase 3 Money Insights includes monthly comparison and downloadable CSV re
 });
 
 
-test('Daylight V2 shell uses a desktop sidebar and a compact mobile navigation',async({page})=>{
+test('Daylight V2 shell keeps primary navigation above the workspace on desktop and mobile',async({page})=>{
  const errors=await boot(page);
  await page.setViewportSize({width:1440,height:900});
  const desktop=await page.evaluate(()=>{
   const nav=document.querySelector('#appShell nav');
   const app=document.querySelector('#appShell .app');
-  return {position:getComputedStyle(nav).position,direction:getComputedStyle(nav).flexDirection,width:nav.getBoundingClientRect().width,paddingLeft:getComputedStyle(app).paddingLeft};
+  return {position:getComputedStyle(nav).position,direction:getComputedStyle(nav).flexDirection,width:nav.getBoundingClientRect().width,rows:getComputedStyle(app).gridTemplateRows};
  });
- expect(desktop.position).toBe('fixed');
- expect(desktop.direction).toBe('column');
- expect(desktop.width).toBeGreaterThanOrEqual(170);
- expect(Number.parseFloat(desktop.paddingLeft)).toBeGreaterThanOrEqual(220);
+ expect(desktop.position).toBe('sticky');
+ expect(desktop.direction).toBe('row');
+ expect(desktop.width).toBeGreaterThanOrEqual(900);
+ expect(desktop.rows.split(' ').length).toBeGreaterThanOrEqual(3);
  await page.setViewportSize({width:390,height:844});
  const mobile=await page.evaluate(()=>{
   const nav=document.querySelector('#appShell nav');
@@ -847,6 +847,28 @@ test('Daylight V2 shell uses a desktop sidebar and a compact mobile navigation',
  expect(mobile.position).toBe('sticky');
  expect(mobile.direction).toBe('row');
  expect(mobile.scrollWidth).toBeLessThanOrEqual(mobile.viewport);
+ expect(errors).toEqual([]);
+});
+
+test('Phase 4 companion opens as an immersive responsive experience and exits cleanly',async({page})=>{
+ const errors=await boot(page);
+ await page.locator('#dl-chat-launcher').click();
+ const panel=page.locator('#dl-chat-panel');
+ await expect(panel).toHaveClass(/open/);
+ const toggle=page.getByRole('button',{name:'Meet companion'});
+ await expect(toggle).toBeVisible();
+ await toggle.click();
+ await expect(panel).toHaveClass(/dl-companion-mode/);
+ await expect(page.locator('.dl-companion-stage')).toBeVisible();
+ await expect(page.locator('.dl-companion-art')).toBeVisible();
+ await page.setViewportSize({width:390,height:844});
+ await expect(page.locator('.dl-companion-stage')).toBeVisible();
+ const layout=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,stage:document.querySelector('.dl-companion-stage').getBoundingClientRect().width,mode:getComputedStyle(document.querySelector('#dl-chat-panel')).display}));
+ expect(layout.width).toBeLessThanOrEqual(layout.viewport);
+ expect(layout.stage).toBeLessThanOrEqual(layout.viewport);
+ expect(layout.mode).toBe('grid');
+ await page.keyboard.press('Escape');
+ await expect(panel).not.toHaveClass(/dl-companion-mode/);
  expect(errors).toEqual([]);
 });
 
