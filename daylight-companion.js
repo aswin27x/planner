@@ -57,8 +57,8 @@
   #dl-chat-panel.dl-companion-mode .dl-chat-head #dl-companion-toggle{max-width:100px;font-size:9px;padding:6px 7px}
   #dl-chat-panel.dl-companion-mode .dl-companion-stage{grid-template-columns:82px minmax(0,1fr);gap:4px 8px;padding-left:9px;padding-right:9px}
   #dl-chat-panel.dl-companion-mode .dl-companion-art{width:80px;max-width:80px;height:116px}
-  #dl-chat-panel.dl-companion-mode .dl-companion-voice{grid-template-columns:minmax(0,1fr) auto;gap:4px}
-  #dl-chat-panel.dl-companion-mode #dl-companion-voice-toggle{display:none}
+  #dl-chat-panel.dl-companion-mode .dl-companion-voice{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:4px}
+  #dl-chat-panel.dl-companion-mode #dl-companion-voice-toggle{display:block;grid-column:1/-1;justify-self:end;padding:4px 8px;font-size:9px}
  }
 
  @media(prefers-reduced-motion:reduce){.dl-companion-art,.dl-companion-art .eye{animation:none!important}}
