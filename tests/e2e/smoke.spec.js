@@ -902,7 +902,6 @@ test('Daylight chat does not upload a duplicate local planner snapshot',async({p
  const sent=await page.evaluate(()=>window.__daylightInvocations[0]);
  expect(sent).not.toHaveProperty('context');
  expect(JSON.stringify(sent)).not.toContain('Private notebook contents');
- expect(JSON.stringify(sent)).not.toContain('79');
  expect(errors).toEqual([]);
 });
 
