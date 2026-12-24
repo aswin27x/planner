@@ -39,7 +39,7 @@
  panel.insertBefore(stage,messages);
   const voiceTools=document.createElement('div');voiceTools.className='dl-companion-voice';
   voiceTools.innerHTML='<select id="dl-companion-voice-select" aria-label="Companion voice"><option value="">System voice</option></select><button type="button" id="dl-companion-mic">🎙 Talk</button><button type="button" id="dl-companion-voice-toggle">Voice off</button><small id="dl-companion-voice-help">Choose a voice available on this device. Enable voice replies in the chat controls.</small>';
-  const privacyNote=document.createElement('small');privacyNote.className='dl-companion-privacy';privacyNote.textContent='Gemini receives relevant results from Daylight's read-only planner tools. Notes and weight details are only requested for relevant questions.';voiceTools.appendChild(privacyNote);stage.appendChild(voiceTools);
+  const privacyNote=document.createElement('small');privacyNote.className='dl-companion-privacy';privacyNote.textContent="Gemini receives relevant results from Daylight's read-only planner tools. Notes and weight details are only requested for relevant questions.";voiceTools.appendChild(privacyNote);stage.appendChild(voiceTools);
  const status=document.getElementById('dl-chat-status'),statusLabel=stage.querySelector('#dl-companion-status');
   const greeting=stage.querySelector('.dl-companion-copy h2'),caption=stage.querySelector('.dl-companion-copy p');
   const voiceSelect=stage.querySelector('#dl-companion-voice-select'),voiceHelp=stage.querySelector('#dl-companion-voice-help'),voiceToggle=stage.querySelector('#dl-companion-voice-toggle');
