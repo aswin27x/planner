@@ -28,8 +28,9 @@ test('weekly planner overview combines task, calendar, habit and checklist recor
  assert.equal(result.tasks.overdue,1);
  assert.equal(result.calendar.count,1);
  assert.equal(result.habits.completed_check_ins,2);
- assert.equal(result.habits.possible_check_ins,14);
- assert.equal(result.habits.consistency_percent,14);
+ assert.equal(result.habits.observed_days,4);
+ assert.equal(result.habits.possible_check_ins,8);
+ assert.equal(result.habits.consistency_percent,25);
  assert.deepEqual(result.checklist.items,['Milk']);
  assert.equal(JSON.stringify(result).includes('Private notebook text'),false);
  assert.equal(JSON.stringify(result).includes('79'),false);
