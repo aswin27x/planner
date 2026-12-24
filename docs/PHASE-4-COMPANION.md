@@ -14,8 +14,10 @@
 - Browser voice availability and voice quality vary by operating system and browser. No voice cloning, paid TTS service or external audio upload is introduced.
 
 ## Planner awareness and privacy
-- Gemini receives a compact planner summary: current India date, open and overdue tasks, due-today tasks, upcoming events, habit counts, pending checklist items, monthly income/expense totals and top expense categories.
-- The cloud summary does not include notebook text or the weight log. The companion explains what summary fields are shared when Gemini is selected.
+- The authenticated Supabase Edge Function reads the signed-in user's planner row under the user's access token and RLS; no service-role key is used.
+- Gemini receives results from the read-only tools needed for the question, rather than an extra full planner snapshot from the browser. The available tools cover daily overview, tasks, date-range calendar, habits, logged money, Checklist, latest saved weight, and notes/rules.
+- Adds an integrated weekly overview that combines scheduled/completed/overdue tasks, calendar events, habit consistency from daily check-ins, and remaining Checklist items. Date ranges are bounded to 31 days.
+- Notebook and latest-weight details are retrieved only through their relevant read tools when the user asks about them. The companion explains that relevant planner-tool results are shared with Gemini.
 - Explicitly saved account-scoped memories remain available through the existing memory system.
 - The local Ollama read-only path continues to receive its existing local planner snapshot.
 - The companion cannot write planner data directly. Any supported planner change remains subject to the existing explicit confirmation flow.
