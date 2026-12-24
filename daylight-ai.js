@@ -475,7 +475,7 @@
     return {
       tasks:read('dl_tasks',[]),calendar:read('dl_events',[]),habits:read('dl_habits',[]),
       groceries:read('dl_groceries',[]),notes:read('dl_notes',''),rules:read('dl_rules',[]),
-      expenses:read('dl_expenses',[]),latestWeight:read('dl_weight',null),
+      habitHistory:read('dl_completion_by_date',{}),expenses:read('dl_expenses',[]),latestWeight:read('dl_weight',null),
       activeSection:plannerContext().activeSection,today:window.DaylightDailyProgress?.indiaDateKey(new Date())||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date())
     };
   }
