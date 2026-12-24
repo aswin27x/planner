@@ -889,37 +889,23 @@ test('companion exposes device voice controls and reacts empathetically to repli
  expect(errors).toEqual([]);
 });
 
-test('Gemini receives a compact, relevant planner summary without private note or weight contents',async({page})=>{
+test('Daylight chat does not upload a duplicate local planner snapshot',async({page})=>{
  const errors=await boot(page);
- const context=await page.evaluate(()=>{
-  const today=window.DaylightDailyProgress.indiaDateKey(new Date()),month=today.slice(0,7);
-  localStorage.setItem('dl_tasks',JSON.stringify([{id:'task-1',t:'Pay electricity bill',cat:'Personal',dueDate:today,priority:'high',done:false}]));
-  localStorage.setItem('dl_events',JSON.stringify([{title:'Supplier call',date:today,time:'15:00'}]));
-  localStorage.setItem('dl_habits',JSON.stringify([{id:'habit-1',t:'Morning walk'}]));
-  localStorage.setItem('dl_completion_by_date',JSON.stringify({[today]:{tasks:[],habits:['habit-1']}}));
-  localStorage.setItem('dl_groceries',JSON.stringify([{t:'Milk',done:false}]));
-  localStorage.setItem('dl_expenses',JSON.stringify([{date:today,type:'Income',amount:1000},{date:today,type:'Expense',amount:250,category:'Food'}]));
+ await page.evaluate(()=>{
   localStorage.setItem('dl_notes',JSON.stringify('Private notebook contents must not be sent.'));
   localStorage.setItem('dl_weight',JSON.stringify('79'));
-  return today;
  });
  await page.locator('#dl-chat-panel').evaluate(el=>el.classList.add('open'));
  await page.locator('#dl-chat-input').fill('Help me plan my day.');
  await page.locator('#dl-chat-send').click();
  await expect(page.locator('#dl-chat-messages')).toContainText('QA response');
- const sent=await page.evaluate(()=>window.__daylightInvocations[0].context);
- expect(sent.today).toBe(context);
- expect(sent.tasks.openCount).toBe(1);
- expect(sent.tasks.dueToday[0].title).toBe('Pay electricity bill');
- expect(sent.calendar.upcoming[0].title).toBe('Supplier call');
- expect(sent.habits.completedToday).toBe(1);
- expect(sent.checklist.items).toContain('Milk');
- expect(sent.money.income).toBe(1000);
- expect(sent.money.expenses).toBe(250);
+ const sent=await page.evaluate(()=>window.__daylightInvocations[0]);
+ expect(sent).not.toHaveProperty('context');
  expect(JSON.stringify(sent)).not.toContain('Private notebook contents');
  expect(JSON.stringify(sent)).not.toContain('79');
  expect(errors).toEqual([]);
 });
+
 
 test('mobile checklist filters remain readable and show a clear selected state',async({page})=>{
  const seed={...baseSeed,dl_groceries:[{t:'Buy rice',done:false},{t:'Clear desk',done:false},{t:'Already finished',done:true}]};
