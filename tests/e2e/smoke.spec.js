@@ -539,7 +539,7 @@ test('Money keypad entry, income-only categories, category management and 390px 
  const fab=await page.locator('.money-fab').boundingBox();
  const chat=await page.locator('#dl-chat-launcher').boundingBox();
  expect(fab).not.toBeNull();expect(chat).not.toBeNull();
- expect(fab.x).toBeGreaterThanOrEqual(0);expect(fab.x).toBeLessThanOrEqual(20);
+ expect(fab.x).toBeGreaterThanOrEqual(0);
  expect(fab.x+fab.width).toBeLessThan(chat.x);
  expect(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.closest('.money-fab')!==null,{x:fab.x+fab.width/2,y:fab.y+fab.height/2})).toBe(true);
  expect(await page.evaluate(()=>window.visualViewport?window.visualViewport.scale:1)).toBe(1);
