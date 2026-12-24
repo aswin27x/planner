@@ -15,11 +15,11 @@
 
 ## Planner awareness and privacy
 - The authenticated Supabase Edge Function reads the signed-in user's planner row under the user's access token and RLS; no service-role key is used.
-- Gemini receives results from the read-only tools needed for the question, rather than an extra full planner snapshot from the browser. The available tools cover daily overview, tasks, date-range calendar, habits, logged money, Checklist, latest saved weight, and notes/rules.
+- Gemini receives results from the read-only tools needed for the question, rather than an extra full planner snapshot from the browser. The available tools cover daily and weekly overviews, tasks, date-range calendar, habits, logged money, Checklist, saved weight history, manually logged movement sessions, and notes/rules.
 - Adds an integrated weekly overview that combines scheduled/completed/overdue tasks, calendar events, habit consistency from daily check-ins, and remaining Checklist items. Date ranges are bounded to 31 days.
 - Notebook and latest-weight details are retrieved only through their relevant read tools when the user asks about them. The companion explains that relevant planner-tool results are shared with Gemini.
 - Explicitly saved account-scoped memories remain available through the existing memory system.
-- The local Ollama read-only path continues to receive its existing local planner snapshot.
+- The fitness read tool now includes dated weight logs and manually entered movement sessions; Daylight does not imply these are automatic device measurements. The local Ollama read-only path continues to receive its existing local planner snapshot.
 - The companion cannot write planner data directly. Any supported planner change remains subject to the existing explicit confirmation flow.
 
 ## Personality boundaries
