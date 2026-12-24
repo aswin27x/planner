@@ -116,7 +116,7 @@ const functionDeclarations = [
   },
   {
     name: "get_fitness_summary",
-    description: "Read the latest saved weight value. The app does not currently store workout history.",
+    description: "Read saved weight history and manually logged movement sessions. Use only when the user asks about fitness or wellbeing records.",
     parameters: { type: "OBJECT", properties: {} }
   },
 
@@ -251,8 +251,24 @@ function executeReadTool(name: string, args: any, data: Record<string, any>, tod
     }
     case "get_checklist":
       return { total: safeArray(data.dl_groceries).length, remaining: safeArray(data.dl_groceries).filter((x) => !x?.done).length, items: safeArray(data.dl_groceries).slice(0, 100).map((x) => ({ item: String(x?.t || ""), status: x?.done ? "completed" : "pending" })) };
-    case "get_fitness_summary":
-      return { latest_saved_weight_kg: data.dl_weight ?? null, workout_history_available: false, note: "Daylight currently stores the latest weight value only, not dated weight history or completed workout records." };
+    case "get_fitness_summary": {
+      const weights = safeArray(data.dl_weight_history).filter(item => item && validDate(item.date) && Number.isFinite(Number(item.weight)) && Number(item.weight) > 0).slice().sort((a,b) => a.date.localeCompare(b.date));
+      const sessions = safeArray(data.dl_fitness_sessions).filter(item => item && validDate(item.date) && Number(item.minutes) > 0).slice().sort((a,b) => b.date.localeCompare(a.date));
+      const start = addDays(today, -6);
+      const recent = sessions.filter(item => item.date >= start && item.date <= today);
+      return {
+        latest_saved_weight_kg: weights.length ? Number(weights[weights.length - 1].weight) : (data.dl_weight ?? null),
+        weight_history: weights.slice(-12).map(item => ({ date: item.date, weight_kg: Number(item.weight) })),
+        weight_change_from_first_recorded_kg: weights.length > 1 ? Number((Number(weights[weights.length - 1].weight) - Number(weights[0].weight)).toFixed(1)) : null,
+        movement_last_7_days: {
+          sessions: recent.length,
+          total_minutes: recent.reduce((sum,item) => sum + Number(item.minutes), 0),
+          active_days: new Set(recent.map(item => item.date)).size,
+          entries: recent.slice(0, 20).map(item => ({ type: String(item.type || "Movement"), date: item.date, minutes: Number(item.minutes), note: String(item.note || "").slice(0, 120) }))
+        },
+        note: "Movement entries and weight logs are manually recorded in Daylight. They do not represent automatically measured activity or medical records."
+      };
+    }
     case "get_notes_and_rules":
       return { notebook: typeof data.dl_notes === "string" ? data.dl_notes.slice(0, 4000) : "", custom_rules: safeArray(data.dl_rules).slice(0, 50) };
     default:
@@ -443,8 +459,8 @@ Deno.serve(async (req: Request) => {
       "Be a distinct, warm and capable personal companion: natural, thoughtful, emotionally considerate, concise and practical, with gentle playfulness when it fits. Listen first when the user is upset; do not rush to fix feelings. Avoid robotic templates, exaggerated praise, clinginess, possessiveness, or implying you are human or conscious. Do not imitate Gemini or describe yourself as Gemini.",
       "Use the user's actual Daylight records, not generic assumptions. For a daily briefing or focus question, call get_day_overview. For a weekly review or planning question, call get_weekly_overview. For task-specific questions, call get_tasks; for date-range scheduling, call get_calendar_events; for habit progress, call get_habits; for logged money, call get_money_summary; for Checklist questions, call get_checklist. Combine read tools only when the question genuinely spans modules. Explain what is recorded versus unknown, and never infer unlogged work, money or health activity.",
       "You can propose safe write actions using the available proposal tools. Never write until the user explicitly confirms the on-screen proposal. Do not claim an action is saved or completed before the confirmation succeeds.",
-      "Available tools: a daily overview, tasks, calendar events, habits, logged money, the checklist (items to buy or tasks to do), latest saved weight, notebook and custom rules. Money data is only manually logged Daylight entries, not bank balances, marketplace settlements, GST or business-accounting data.",
-      "Never claim workout history or dated weight trends: only the latest saved weight is stored. Do not treat generic dashboard suggestions as user-recorded data.",
+      "Available tools: daily and weekly overviews, tasks, calendar events, habits, manually logged money, Checklist, saved weight history, manually logged movement sessions, Notebook and custom rules. Money data is only manually logged Daylight entries, not bank balances, marketplace settlements, GST or business-accounting data.",
+      "Fitness and weight data are user-entered records, not automatic device measurements or medical records. Do not treat generic dashboard suggestions as user-recorded data.",
       "You may propose adding notes, creating calendar events, adding/editing/completing tasks, and adding/completing/removing checklist items. Every write must be proposed for explicit on-screen confirmation. All other writes are unavailable. Never claim a proposed action was completed until the confirmation request succeeds.",
       "Use saved memories only when relevant. These are explicit user-approved memories; IDs may only be used to propose forgetting a specific item at the user's request: " + JSON.stringify(memories),
       "If the user clearly asks you to remember a durable preference, routine, goal, or ongoing fact, use propose_save_memory. First show the exact concise memory and require confirmation. Do not save sensitive credentials, account numbers, health diagnoses, or temporary details. If the user asks you to forget a saved memory, identify the exact item and use propose_forget_memory; require confirmation. Never claim either action succeeded until confirmed.",
