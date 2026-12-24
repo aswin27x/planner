@@ -1,11 +1,15 @@
-# Phase 3 QA
+# Phase 3 and companion QA
 
-The Phase 3 branch includes unit and browser regression coverage.
+Verified against commit a05e6af101400d0bf81f9a824ab06b61b99b963a on the Daylight V2 work branch.
 
-- Lint: passed in the previous CI run.
-- Unit tests: two test assertions were corrected after review; the implementation returned the mathematically correct category ranking and habit check-in total.
-- Production build: awaiting a fresh CI run after the test correction.
-- Playwright browser tests: awaiting a fresh CI run after the test correction.
-- Exact-head Vercel preview: pending; the free-plan deployment quota previously blocked preview builds.
+- Lint: passed.
+- Unit tests: passed.
+- Build: passed.
+- Playwright iPhone viewport browser suite: 48 passed (33.2 seconds).
+- Coverage includes all planner tabs, Money Insights, mobile money entry, responsive top navigation, and Phase 4 companion entry/exit.
+- The companion-specific responsive test passed on desktop and 390px mobile viewport.
+- No production deployment or database migration was performed.
 
-The pull request remains open and unmerged. This QA pass validates the current Phase 3 head against the repository's main-targeted CI workflow. No production deployment, database migration, or merge is part of Phase 3 development.
+GitHub Actions run: https://github.com/aswin27x/planner/actions/runs/51513839678
+
+The existing PR remains open for integration into the Phase 2 branch. No additional Vercel preview was created as part of this completion pass.
