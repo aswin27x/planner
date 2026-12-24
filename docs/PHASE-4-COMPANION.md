@@ -34,7 +34,9 @@
 - Richer custom animation, real-time audio conversation and custom voice services would require a separately reviewed architecture and any applicable provider costs.
 
 ## Verification
-- `npm run lint`
-- `npm test`
-- `npm run build`
-- `npm run test:e2e` — companion responsive layout, voice controls, reaction states and compact planner-context coverage.
+- `npm run lint` — passed.
+- `npm test` — passed, including weekly overview date-range, task-history and habit-consistency tests.
+- `npm run build` — passed.
+- `npm run test:e2e` — 50 passed (33.1 seconds), including responsive companion layout, voice controls, reaction states and the cloud-chat privacy boundary.
+
+GitHub Actions: https://github.com/aswin27x/planner/actions/runs/51520278104
