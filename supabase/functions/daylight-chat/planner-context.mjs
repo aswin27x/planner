@@ -19,7 +19,7 @@ function mondayOf(value) {
   return addPlannerDays(value, -(day + 6) % 7);
 }
 
-function completedTask(task, date, history) {
+export function isPlannerTaskCompleted(task, date, history) {
   if (task?.done === true) return true;
   const ids = history?.[date]?.tasks;
   return !!task?.id && Array.isArray(ids) && ids.includes(task.id);
@@ -27,6 +27,8 @@ function completedTask(task, date, history) {
 
 export function buildWeeklyOverview(data = {}, today, fromDate, toDate) {
   const anchor = validPlannerDate(today) || new Date().toISOString().slice(0, 10);
+  if (fromDate && !validPlannerDate(fromDate)) return { error: "from_date must be a valid YYYY-MM-DD date." };
+  if (toDate && !validPlannerDate(toDate)) return { error: "to_date must be a valid YYYY-MM-DD date." };
   const from = validPlannerDate(fromDate) || mondayOf(anchor);
   const to = validPlannerDate(toDate) || addPlannerDays(from, 6);
   if (to < from) return { error: "The end date must be on or after the start date." };
@@ -40,7 +42,7 @@ export function buildWeeklyOverview(data = {}, today, fromDate, toDate) {
   const history = data.dl_completion_by_date && typeof data.dl_completion_by_date === "object" ? data.dl_completion_by_date : {};
   const datedTasks = tasks.map(task => ({ task, date: taskDueDate(task) })).filter(x => x.date);
   const scheduled = datedTasks.filter(x => x.date >= from && x.date <= to);
-  const completed = scheduled.filter(x => completedTask(x.task, x.date, history));
+  const completed = scheduled.filter(x => isPlannerTaskCompleted(x.task, x.date, history));
   const open = scheduled.filter(x => !completedTask(x.task, x.date, history));
   const overdue = datedTasks.filter(x => x.date < anchor && !completedTask(x.task, x.date, history));
   const inRangeEvents = events.filter(event => {
@@ -65,7 +67,7 @@ export function buildWeeklyOverview(data = {}, today, fromDate, toDate) {
     date,
     category: String(task.cat || task.category || "Uncategorised").slice(0, 40),
     priority: String(task.priority || "normal").slice(0, 20),
-    status: completedTask(task, date, history) ? "completed" : "pending",
+    status: isPlannerTaskCompleted(task, date, history) ? "completed" : "pending",
   });
 
   return {
