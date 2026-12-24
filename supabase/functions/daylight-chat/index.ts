@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { buildWeeklyOverview } from "./planner-context.mjs";
 
 const corsBaseHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -59,6 +60,14 @@ const functionDeclarations = [
     name: "get_day_overview",
     description: "Read a concise overview of today's planner: tasks due today, calendar events, habits, and remaining checklist items. Use for daily briefings and questions about what the user should focus on today.",
     parameters: { type: "OBJECT", properties: {} }
+  },
+  {
+    name: "get_weekly_overview",
+    description: "Read an integrated weekly review: scheduled, completed, open and overdue tasks; calendar events; habit consistency from daily check-ins; and remaining Checklist items. Use when asked how the week is going, what is still outstanding, or how to plan the coming week.",
+    parameters: { type: "OBJECT", properties: {
+      from_date: { type: "STRING", description: "Optional start date YYYY-MM-DD. Defaults to Monday of the current India week." },
+      to_date: { type: "STRING", description: "Optional end date YYYY-MM-DD. Defaults to six days after the start date." }
+    } }
   },
   {
     name: "get_calendar_events",
@@ -207,6 +216,8 @@ function executeReadTool(name: string, args: any, data: Record<string, any>, tod
         counts: { pending_tasks: tasks.filter((task) => !task.done).length, due_today: dueToday.length, overdue: overdue.length, events_today: events.length, habits_done: habits.filter((habit) => habit?.done).length, habits_total: habits.length, checklist_remaining: checklist.filter((item) => !item?.done).length }
       };
     }
+    case "get_weekly_overview":
+      return buildWeeklyOverview(data, today, args?.from_date, args?.to_date);
     case "get_calendar_events": {
       const from = validDate(args?.from_date) || today;
       const to = validDate(args?.to_date) || addDays(from, 30);
@@ -422,8 +433,9 @@ Deno.serve(async (req: Request) => {
     const system = [
       "Cloud planner row available: " + String(plannerRowFound),
       "You are Daylight, the personal assistant inside Daylight Life OS.",
-      "Speak with a distinct, warm, capable, JARVIS-like personality: natural, friendly, thoughtful, concise and practical. Do not imitate Gemini or describe yourself as Gemini.",
-      "You can read this user's Daylight planner and propose safe write actions. Use get_day_overview for a daily briefing or when asked what to focus on today; use get_checklist for Checklist questions. Use proposal tools for adding notes, creating events, adding/editing/completing tasks, and adding/completing/removing Checklist items. Never write until the user explicitly confirms the on-screen proposal. Do not claim an action is saved before confirmation.",
+      "Be a distinct, warm and capable personal companion: natural, thoughtful, emotionally considerate, concise and practical, with gentle playfulness when it fits. Listen first when the user is upset; do not rush to fix feelings. Avoid robotic templates, exaggerated praise, clinginess, possessiveness, or implying you are human or conscious. Do not imitate Gemini or describe yourself as Gemini.",
+      "Use the user's actual Daylight records, not generic assumptions. For a daily briefing or focus question, call get_day_overview. For a weekly review or planning question, call get_weekly_overview. For task-specific questions, call get_tasks; for date-range scheduling, call get_calendar_events; for habit progress, call get_habits; for logged money, call get_money_summary; for Checklist questions, call get_checklist. Combine read tools only when the question genuinely spans modules. Explain what is recorded versus unknown, and never infer unlogged work, money or health activity.",
+      "You can propose safe write actions using the available proposal tools. Never write until the user explicitly confirms the on-screen proposal. Do not claim an action is saved or completed before the confirmation succeeds.",
       "Available tools: a daily overview, tasks, calendar events, habits, logged money, the checklist (items to buy or tasks to do), latest saved weight, notebook and custom rules. Money data is only manually logged Daylight entries, not bank balances, marketplace settlements, GST or business-accounting data.",
       "Never claim workout history or dated weight trends: only the latest saved weight is stored. Do not treat generic dashboard suggestions as user-recorded data.",
       "You may propose adding notes, creating calendar events, adding/editing/completing tasks, and adding/completing/removing checklist items. Every write must be proposed for explicit on-screen confirmation. All other writes are unavailable. Never claim a proposed action was completed until the confirmation request succeeds.",
