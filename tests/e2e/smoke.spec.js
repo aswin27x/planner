@@ -958,32 +958,33 @@ test('editing an existing Money transaction refreshes the body-level dialog with
 });
 
 
-test('Aira 3D viewer is lazy, uses the committed VRM asset, and fits the mobile companion layout',async({page})=>{
+test('Aira 3D avatar loads automatically, uses the committed VRM asset, and fits mobile',async({page})=>{
  const errors=await boot(page);
  await page.locator('#dl-chat-launcher').click();
+ const panel=page.locator('#dl-chat-panel');
  await page.getByRole('button',{name:'Meet companion'}).click();
- const toggle=page.getByRole('button',{name:'Load 3D Aira'});
+ await expect(panel).toHaveClass(/dl-companion-mode/);
+ const toggle=page.locator('#dl-3d-toggle');
  await expect(toggle).toBeVisible();
- await expect(toggle).toHaveAttribute('aria-pressed','false');
  const asset=await page.request.head('/public/models/Aira-Live-VRM0.vrm');
  expect(asset.ok()).toBeTruthy();
  expect(Number(asset.headers()['content-length']||0)).toBeGreaterThan(1024*1024);
+ await expect.poll(()=>toggle.textContent(),{timeout:30000}).toBe('Switch to 2D');
+ await expect(toggle).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('.dl-3d-view canvas')).toBeVisible();
  await page.setViewportSize({width:390,height:844});
- await page.evaluate(()=>{
-  document.querySelector('#dl-chat-panel').classList.add('dl-companion-3d-mode');
-  document.querySelector('.dl-companion-stage').classList.add('dl-showing-3d');
- });
  const layout=await page.evaluate(()=>{
   const panel=document.querySelector('#dl-chat-panel');
   const stage=document.querySelector('.dl-companion-stage');
   const view=document.querySelector('.dl-3d-view');
   const controls=document.querySelector('.dl-3d-controls');
+  const rect=view.getBoundingClientRect();
   return {
    viewport:innerWidth,
    scrollWidth:document.documentElement.scrollWidth,
    stageWidth:stage.getBoundingClientRect().width,
-   viewWidth:view.getBoundingClientRect().width,
-   viewHeight:view.getBoundingClientRect().height,
+   viewWidth:rect.width,
+   viewHeight:rect.height,
    controlsVisible:getComputedStyle(controls).display!=='none',
    panelRows:getComputedStyle(panel).gridTemplateRows
   };
@@ -991,7 +992,7 @@ test('Aira 3D viewer is lazy, uses the committed VRM asset, and fits the mobile 
  expect(layout.scrollWidth).toBeLessThanOrEqual(layout.viewport);
  expect(layout.stageWidth).toBeLessThanOrEqual(layout.viewport);
  expect(layout.viewWidth).toBeGreaterThanOrEqual(100);
- expect(layout.viewHeight).toBeGreaterThanOrEqual(130);
+ expect(layout.viewHeight).toBeGreaterThanOrEqual(190);
  expect(layout.controlsVisible).toBeTruthy();
  expect(errors).toEqual([]);
-});
+});;
