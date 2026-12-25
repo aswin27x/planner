@@ -63,7 +63,7 @@
   const reset = controls.querySelector('#dl-3d-reset');
   let THREE = null, VRMUtils = null;
   let renderer = null, scene = null, camera = null, avatar = null, clock = null;
-  let raf = 0, resizeObserver = null, loaded = false, loadingPromise = null;
+  let raf = 0, resizeObserver = null, loaded = false, loadingPromise = null, autoLoadStarted = false;
   let bounds = null, cameraDistance = 3.2, userZoom = 1, drag = null;
   let mood = stage.dataset.mood || 'idle', elapsed = 0, reducedMotion = !!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   let bones = null, expressions = null, expressionNames = [];
@@ -257,10 +257,12 @@
         bounds = null;
         expressions = null;
         expressionNames = [];
-        const isMissing = /404|not found|failed to fetch/i.test(message);
+        window.__daylightAiraError = message;
+        console.error('[Daylight Aira] 3D initialization failed:', error);
+        const isMissing = /404|not found/i.test(message);
         setStatus(isMissing
-          ? 'Aira’s model could not be reached. Check that /public/models/Aira-Live-VRM0.vrm is deployed.'
-          : '3D view could not load: ' + message + '. The 2D companion is still available.');
+          ? 'Aira’s model request failed at /models/Aira-Live-VRM0.vrm. Check the deployed asset response.'
+          : 'Aira 3D initialization failed: ' + message + '. Check the browser console for details.');
         throw error;
       } finally {
         toggle.disabled = false;
@@ -342,12 +344,25 @@
   });
   moodObserver.observe(stage, { attributes: true, attributeFilter: ['data-mood'] });
   const panelObserver = new MutationObserver(() => {
-    if (panel.classList.contains('dl-companion-mode') && stage.classList.contains('dl-showing-3d')) {
-      resize();
-      startLoop();
-    } else if (raf) {
-      cancelAnimationFrame(raf);
-      raf = 0;
+    if (panel.classList.contains('dl-companion-mode')) {
+      if (!autoLoadStarted && !loaded && !loadingPromise) {
+        autoLoadStarted = true;
+        show3D().catch(() => {
+          stage.classList.remove('dl-showing-3d');
+          panel.classList.remove('dl-companion-3d-mode');
+          toggle.setAttribute('aria-pressed', 'false');
+          toggle.textContent = 'Retry 3D Aira';
+        });
+      } else if (stage.classList.contains('dl-showing-3d')) {
+        resize();
+        startLoop();
+      }
+    } else {
+      autoLoadStarted = false;
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
     }
   });
   panelObserver.observe(panel, { attributes: true, attributeFilter: ['class'] });
