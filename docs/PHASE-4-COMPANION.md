@@ -11,6 +11,7 @@
 - Reuses browser speech recognition for English (India) voice input; the transcript is placed in the composer for review before sending.
 - Adds a companion shortcut to voice input, a voice-reply toggle and a device-voice selector.
 - Voice selection is stored locally per signed-in account and used for browser speech synthesis.
+- A user-selected VRM avatar is stored in browser-local IndexedDB under the signed-in account key. The model is not uploaded to Daylight or included in the public repository.
 - Browser voice availability and voice quality vary by operating system and browser. No voice cloning, paid TTS service or external audio upload is introduced.
 
 ## Planner awareness and privacy
@@ -28,10 +29,11 @@
 - It must not invent planner facts. The supplied context is a summary, not the complete planner.
 
 ## Limitations and next steps
-- The character is a lightweight inline SVG/CSS illustration, not a 3D avatar or live video character.
+- The companion can render a user-selected 3D VRM avatar; the inline SVG/CSS illustration remains as a fallback. It does not use the camera for face tracking.
 - Facial reactions are rule-based presentation cues, not facial/emotion recognition.
-- Speech is browser-native, not real-time streaming voice or lip-synced speech.
-- Richer custom animation, real-time audio conversation and custom voice services would require a separately reviewed architecture and any applicable provider costs.
+- Speech is browser-native, not real-time streaming voice. Mouth motion follows speech-boundary events when available and uses an approximate text-timing fallback; it is not waveform- or phoneme-level lip sync.
+- The 3D renderer loads Three.js and three-vrm from jsDelivr on first use. WebGL, CDN and local browser-storage availability vary by browser/device.
+- Real-time audio conversation and custom voice services would require a separately reviewed architecture and any applicable provider costs.
 
 ## Verification
 - `npm run lint` — passed.

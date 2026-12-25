@@ -31,7 +31,7 @@ The repository retains an experimental Windows local-agent worker (`daylight-loc
 
 ## Daylight Companion
 
-Daylight includes an immersive anime-inspired companion mode inside its authenticated AI chat, with responsive expression states, device voice selection, browser speech input/output, and server-side planner read tools. A weekly overview combines task progress, calendar events, habit consistency and remaining Checklist items. Planner changes remain behind explicit confirmation. The character uses lightweight SVG/CSS and browser-native speech rather than 3D animation or real-time lip-sync. See `docs/PHASE-4-COMPANION.md` for privacy details and limitations.
+Daylight includes an immersive anime-inspired companion mode inside its authenticated AI chat, with responsive expression states, device voice selection, browser speech input/output, and server-side planner read tools. A weekly overview combines task progress, calendar events, habit consistency and remaining Checklist items. Planner changes remain behind explicit confirmation. Companion mode can load a user-selected VRM avatar and animate it with idle, blink, mood and speech-boundary-driven mouth motion. The selected model stays in that browser's IndexedDB, keyed to its signed-in account; it is not uploaded to Daylight or included in this public repository. Three.js and three-vrm load from jsDelivr when Companion mode opens. The illustrated companion remains as a fallback if WebGL, the CDN or local avatar storage is unavailable. Speech mouth motion follows browser speech boundary events when provided, with a light text-timing fallback; it is not audio waveform or phoneme-level lip sync. See `docs/PHASE-4-COMPANION.md` for privacy details and limitations.
 
 ## Development checks
 
