@@ -959,7 +959,7 @@ test('Daylight core assistant has no avatar, model or companion runtime',async({
  await expect(panel).not.toContainText(/Aira|Meet companion/i);
  expect(await page.locator('#dl-companion-stage, #dl-3d-toggle, .dl-companion-art').count()).toBe(0);
  const resources=await page.evaluate(()=>performance.getEntriesByType('resource').map(x=>x.name));
- expect(resources.some(url=>/\\.vrm(?:$|\\?)/i.test(url))).toBeFalsy();
- expect(resources.some(url=>/esm\\.sh\\/(?:three|@pixiv\\/three-vrm)/i.test(url))).toBeFalsy();
+ expect(resources.some(url=>/\.vrm(?:$|\?)/i.test(url))).toBeFalsy();
+ expect(resources.some(url=>/esm\.sh\/(?:three|@pixiv\/three-vrm)/i.test(url))).toBeFalsy();
  expect(errors).toEqual([]);
 });
