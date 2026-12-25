@@ -40,3 +40,12 @@
 - `npm run test:e2e` — 50 passed (33.1 seconds), including responsive companion layout, voice controls, reaction states and the cloud-chat privacy boundary.
 
 GitHub Actions: https://github.com/aswin27x/planner/actions/runs/51520278104
+
+
+## Optional VRoid 3D viewer (integration pass)
+- Added `daylight-companion-3d.js`, a lazy-loaded Three.js + `@pixiv/three-vrm` viewer that can display the VRM 0 avatar inside the existing companion stage.
+- The viewer is opt-in via **Load 3D Aira**; the existing lightweight 2D companion remains the default and fallback.
+- Expected model path: `public/models/Aira-Live-VRM0.vrm`. A README in that directory documents the exact filename and why the licensed binary is not checked into Git.
+- The viewer loads its rendering libraries only when the user requests 3D. It uses a low-power WebGL renderer and caps device pixel ratio.
+- The actual VRM binary is not present in the repository attachment set yet. Until it is copied to the documented path, the 3D control reports that the model is missing and the 2D companion remains fully usable.
+- This pass does not claim webcam tracking, microphone lip-sync, or custom animation clips; those remain separate local-device/model validation steps.
