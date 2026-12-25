@@ -37,6 +37,16 @@
 - `npm run lint` — passed.
 - `npm test` — passed, including weekly overview date-range, task-history and habit-consistency tests.
 - `npm run build` — passed.
-- `npm run test:e2e` — 50 passed (33.1 seconds), including responsive companion layout, voice controls, reaction states and the cloud-chat privacy boundary.
+- `npm run test:e2e` — 51 passed (35.2 seconds), including responsive companion layout, voice controls, reaction states, the VRM static asset and mobile 3D layout.
 
-GitHub Actions: https://github.com/aswin27x/planner/actions/runs/51520278104
+GitHub Actions: https://github.com/aswin27x/planner/actions/runs/51821162180
+
+
+## Aira VRM 3D companion
+- The user's VRM 0 model is committed at `public/models/Aira-Live-VRM0.vrm` (16.84 MB) and is served by Vercel at `/public/models/Aira-Live-VRM0.vrm`.
+- `daylight-companion-3d.js` lazy-loads Three.js, GLTFLoader and `@pixiv/three-vrm` only when the user selects **Load 3D Aira**. The 2D character remains the default and fallback on devices without WebGL.
+- Camera framing is calculated from the loaded avatar's actual world-space bounding box and the current viewport aspect ratio, rather than a fixed camera distance. This corrects the previous legs-only crop and fits the full character on desktop and mobile.
+- The avatar supports drag-to-turn, wheel-to-zoom and reset-view controls. Rendering pauses when the companion is closed or the document is hidden.
+- The VRM humanoid head/neck/spine and supported expression channels respond to the existing companion's listening, thinking, speaking, curious, empathetic, happy and celebrating states. Speech mouth motion is a lightweight visual approximation driven by the speaking state; it is not phoneme-level audio lip-sync.
+- The renderer follows the lifecycle/state-channel separation used by OpenUltron Sentinel, without copying its character or connecting its computer-control permissions to Daylight.
+- Webcam tracking and real-device browser QA still require a visual check on the deployed preview; no camera/microphone permission is requested by this viewer.
