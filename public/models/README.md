@@ -1,5 +1,5 @@
 # Aira VRM asset
 
-Place the refined VRM 0 export here as `Aira-Live-VRM0.vrm` so the Daylight companion's optional 3D viewer can load it at `/public/models/Aira-Live-VRM0.vrm`.
+The licensed VRM 0 export is committed in this folder as `Aira-Live-VRM0.vrm`. With this repository's Vercel `outputDirectory` set to the project root (`.`), the deployed asset URL is `/public/models/Aira-Live-VRM0.vrm`.
 
-The binary model is intentionally not committed in this repository yet: the VRoid export currently remains on the creator's Windows machine and its creator-only/non-commercial license should be respected. Do not replace it with the older VRM 1.0 export. The existing 2D companion remains available until the model file is added.
+The model is creator-only/non-commercial. Keep that license in mind when sharing or distributing the deployed experience; do not use it commercially without permission. The 2D companion remains available as a fallback.
