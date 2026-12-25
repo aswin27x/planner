@@ -1,15 +1,10 @@
-# Phase 3 and companion QA
+# Phase 3 QA archive
 
-Verified against commit a05e6af101400d0bf81f9a824ab06b61b99b963a on the Daylight V2 work branch.
+This document records the original Phase 3 verification run.
 
-- Lint: passed.
-- Unit tests: passed.
-- Build: passed.
-- Playwright iPhone viewport browser suite: 48 passed (33.2 seconds).
-- Coverage includes all planner tabs, Money Insights, mobile money entry, responsive top navigation, and Phase 4 companion entry/exit.
-- The companion-specific responsive test passed on desktop and 390px mobile viewport.
-- No production deployment or database migration was performed.
+- Lint: passed at the time of the original run.
+- Unit tests: passed at the time of the original run.
+- Build: passed at the time of the original run.
+- The original browser coverage included planner tabs, Money Insights, mobile money entry, and responsive navigation.
 
-GitHub Actions run: https://github.com/aswin27x/planner/actions/runs/51513839678
-
-The existing PR remains open for integration into the Phase 2 branch. No additional Vercel preview was created as part of this completion pass.
+See `docs/FINAL-CORE-RESTORE-QA.md` for the current core-only release and responsive QA results.
