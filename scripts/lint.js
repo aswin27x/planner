@@ -2,7 +2,7 @@
 const fs=require('node:fs');
 const vm=require('node:vm');
 const {execFileSync}=require('node:child_process');
-const files=['daily-progress.js','money-core.js','daylight-upgrades.js','daylight-ai.js','daylight-phase3.js','daylight-v2-design.js','daylight-companion.js','daylight-companion-3d.js','supabase/functions/daylight-chat/planner-context.mjs','api/chat.js','playwright.config.js','tests/e2e/smoke.spec.js','scripts/build.js'];
+const files=['daily-progress.js','money-core.js','daylight-upgrades.js','daylight-ai.js','daylight-phase3.js','daylight-v2-design.js','supabase/functions/daylight-chat/planner-context.mjs','api/chat.js','playwright.config.js','tests/e2e/smoke.spec.js','scripts/build.js'];
 for(const file of files){
  if(file==='api/chat.js'){
   execFileSync(process.execPath,['--input-type=module','--check'],{input:fs.readFileSync(file,'utf8'),stdio:['pipe','inherit','inherit']});

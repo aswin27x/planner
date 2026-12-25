@@ -29,10 +29,6 @@ Configure secrets in the appropriate Supabase/Vercel environment. Never commit A
 
 The repository retains an experimental Windows local-agent worker (`daylight-local-agent.ps1`) and its Supabase job-queue integration. It is not currently exposed as a selectable engine in the Daylight chat UI. Do not run the worker or expose Ollama on a network unless you intentionally configure and understand that local setup. If reintroduced, keep it opt-in and restricted to the exact trusted browser origin.
 
-## Daylight Companion
-
-Daylight includes an immersive anime-inspired companion mode inside its authenticated AI chat, with responsive expression states, device voice selection, browser speech input/output, and server-side planner read tools. A weekly overview combines task progress, calendar events, habit consistency and remaining Checklist items. Planner changes remain behind explicit confirmation. The character uses lightweight SVG/CSS and browser-native speech rather than 3D animation or real-time lip-sync. See `docs/PHASE-4-COMPANION.md` for privacy details and limitations.
-
 ## Development checks
 
 - `npm run lint`

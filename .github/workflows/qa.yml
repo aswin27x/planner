@@ -1,7 +1,7 @@
 name: Daylight QA
 on:
   push:
-    branches: [feat/daylight-phase-2-ai, feat/daylight-phase-3-life-os, feat/daylight-final-design, feat/daylight-companion-evolution]
+    branches: [main, feat/daylight-phase-2-ai, feat/daylight-phase-3-life-os, feat/daylight-final-design]
   pull_request:
     branches: [main, fix/daylight-reliability-audit, feat/daylight-phase-2-ai]
 jobs:
