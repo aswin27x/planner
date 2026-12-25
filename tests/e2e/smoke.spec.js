@@ -972,6 +972,12 @@ test('Aira 3D avatar loads automatically, uses the committed VRM asset, and fits
  await expect.poll(()=>toggle.textContent(),{timeout:30000}).toBe('Switch to 2D');
  await expect(toggle).toHaveAttribute('aria-pressed','true');
  await expect(page.locator('.dl-3d-view canvas')).toBeVisible();
+ await expect(page.locator('.dl-companion-art')).toBeHidden();
+ await expect(page.locator('#dl-companion-status')).toContainText('Aira is here');
+ await page.setViewportSize({width:1440,height:900});
+ const desktop=await page.locator('.dl-3d-view').evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}));
+ expect(desktop.width).toBeGreaterThanOrEqual(300);
+ expect(desktop.height).toBeGreaterThanOrEqual(300);
  await page.setViewportSize({width:390,height:844});
  const layout=await page.evaluate(()=>{
   const panel=document.querySelector('#dl-chat-panel');
