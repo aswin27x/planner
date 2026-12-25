@@ -11,7 +11,7 @@ for(const file of files){
  }
 }
 const html=fs.readFileSync('index.html','utf8');
-const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(x=>x.trim());
+const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].filter(m=>!/type=["']importmap["']/i.test(m[0])).map(m=>m[1]).filter(x=>x.trim());
 if(!scripts.length)throw new Error('No inline application script found');
 scripts.forEach((source,index)=>new vm.Script(source,{filename:'index.html:inline-script-'+index}));
 console.log('Syntax lint passed for '+files.length+' JavaScript files and '+scripts.length+' inline script(s).');
