@@ -98,7 +98,7 @@
     const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * Math.max(camera.aspect, 0.2));
     const fitHeight = height / (2 * Math.tan(verticalFov / 2) * 0.88);
     const fitWidth = width / (2 * Math.tan(horizontalFov / 2) * 0.82);
-    cameraDistance = Math.max(fitHeight, fitWidth, height * 1.15);
+    cameraDistance = Math.max(fitHeight, fitWidth, height * 1.15) * 1.22;
     const distance = cameraDistance * userZoom;
     camera.position.set(center.x, center.y + height * 0.025, center.z + distance);
     camera.near = Math.max(0.01, height / 100);
