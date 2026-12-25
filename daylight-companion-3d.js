@@ -8,7 +8,7 @@
   if (window.__daylight3DCompanionInstalled) return;
   window.__daylight3DCompanionInstalled = true;
 
-  const MODEL_URL = window.DAYLIGHT_AIRA_VRM_URL || '/models/Aira-Live-VRM0.vrm';
+  const MODEL_URL = window.DAYLIGHT_AIRA_VRM_URL || '/public/public/models/Aira-Live-VRM0.vrm';
   const panel = document.getElementById('dl-chat-panel');
   const stage = panel?.querySelector('.dl-companion-stage');
   if (!panel || !stage) return;
@@ -259,7 +259,7 @@
         expressionNames = [];
         const isMissing = /404|not found|failed to fetch/i.test(message);
         setStatus(isMissing
-          ? 'Aira’s model could not be reached. Check that /models/Aira-Live-VRM0.vrm is deployed.'
+          ? 'Aira’s model could not be reached. Check that /public/models/Aira-Live-VRM0.vrm is deployed.'
           : '3D view could not load: ' + message + '. The 2D companion is still available.');
         throw error;
       } finally {
