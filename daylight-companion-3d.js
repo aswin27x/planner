@@ -193,7 +193,7 @@
       toggle.disabled = true;
       try {
         const [threeModule, loaderModule, vrmModule] = await Promise.all([
-          import('https://esm.sh/three@0.170.0'),
+          import('three'),
           import('https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js?external=three'),
           import('https://esm.sh/@pixiv/three-vrm@3.3.0?external=three')
         ]);
