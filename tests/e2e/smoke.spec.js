@@ -850,46 +850,6 @@ test('Daylight V2 shell keeps primary navigation above the workspace on desktop 
  expect(errors).toEqual([]);
 });
 
-test('Phase 4 companion opens as an immersive responsive experience and exits cleanly',async({page})=>{
- const errors=await boot(page);
- await page.locator('#dl-chat-launcher').click();
- const panel=page.locator('#dl-chat-panel');
- await expect(panel).toHaveClass(/open/);
- const toggle=page.getByRole('button',{name:'Meet companion'});
- await expect(toggle).toBeVisible();
- await toggle.click();
- await expect(panel).toHaveClass(/dl-companion-mode/);
- await expect(page.locator('.dl-companion-stage')).toBeVisible();
- await expect(page.locator('.dl-3d-view canvas')).toBeVisible();
- await expect(page.locator('.dl-companion-art')).toBeHidden();
- await page.setViewportSize({width:390,height:844});
- await expect(page.locator('.dl-companion-stage')).toBeVisible();
- const layout=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,stage:document.querySelector('.dl-companion-stage').getBoundingClientRect().width,mode:getComputedStyle(document.querySelector('#dl-chat-panel')).display}));
- expect(layout.width).toBeLessThanOrEqual(layout.viewport);
- expect(layout.stage).toBeLessThanOrEqual(layout.viewport);
- expect(layout.mode).toBe('grid');
- await page.keyboard.press('Escape');
- await expect(panel).not.toHaveClass(/dl-companion-mode/);
- expect(errors).toEqual([]);
-});
-
-test('companion exposes device voice controls and reacts empathetically to replies',async({page})=>{
- const errors=await boot(page);
- await page.locator('#dl-chat-launcher').click();
- await page.getByRole('button',{name:'Meet companion'}).click();
- await expect(page.locator('#dl-companion-voice-select')).toBeVisible();
- await expect(page.locator('#dl-companion-mic')).toBeVisible();
- await expect(page.locator('#dl-companion-voice-toggle')).toBeVisible();
- await page.evaluate(()=>{
-  const row=document.createElement('div');row.className='dl-chat-row assistant';
-  const bubble=document.createElement('div');bubble.className='dl-chat-msg assistant';bubble.textContent='I hear you. That sounds hard. Take your time.';
-  row.appendChild(bubble);document.getElementById('dl-chat-messages').appendChild(row);
- });
- await expect(page.locator('.dl-companion-stage')).toHaveAttribute('data-mood','empathetic');
- await expect(page.locator('#dl-companion-greeting')).toHaveText("I'm with you.");
- expect(errors).toEqual([]);
-});
-
 test('Daylight chat does not upload a duplicate local planner snapshot',async({page})=>{
  const errors=await boot(page);
  await page.evaluate(()=>{
@@ -959,47 +919,47 @@ test('editing an existing Money transaction refreshes the body-level dialog with
 });
 
 
-test('Aira 3D avatar loads automatically, uses the committed VRM asset, and fits mobile',async({page})=>{
+
+
+test('core planner layouts stay inside the viewport across mobile, tablet and desktop widths',async({page})=>{
  const errors=await boot(page);
+ const widths=[320,360,390,430,768,1024,1280,1440];
+ const tabs=['Today','Week','Work','Calendar','Checklist','Self-care','Fitness','Notebook','Notes','Money','Rules'];
+ for(const width of widths){
+  await page.setViewportSize({width,height:900});
+  for(const tab of tabs){
+   await page.getByRole('button',{name:tab,exact:true}).click();
+   await expect(page.locator('#view')).toBeVisible();
+   const layout=await page.evaluate(()=>{
+    const shell=document.querySelector('#appShell .app');
+    const view=document.querySelector('#appShell #view');
+    const nav=document.querySelector('#appShell #nav');
+    const box=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}};
+    return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,shell:box(shell),view:box(view),nav:box(nav),navOverflow:getComputedStyle(nav).overflowX};
+   });
+   expect(layout.documentWidth,`${tab} document overflow at ${width}px: ${JSON.stringify(layout)}`).toBeLessThanOrEqual(width+1);
+   expect(layout.bodyWidth,`${tab} body overflow at ${width}px: ${JSON.stringify(layout)}`).toBeLessThanOrEqual(width+1);
+   expect(layout.shell.left,`${tab} app begins off-screen at ${width}px`).toBeGreaterThanOrEqual(-1);
+   expect(layout.shell.right,`${tab} app ends off-screen at ${width}px`).toBeLessThanOrEqual(width+1);
+   expect(layout.view.right,`${tab} workspace ends off-screen at ${width}px`).toBeLessThanOrEqual(width+1);
+   expect(layout.view.width,`${tab} workspace has no width at ${width}px`).toBeGreaterThan(0);
+   if(width<=780)expect(['auto','scroll','hidden']).toContain(layout.navOverflow);
+  }
+ }
+ expect(errors).toEqual([]);
+});
+
+test('Daylight core assistant has no avatar, model or companion runtime',async({page})=>{
+ const errors=await boot(page);
+ expect(await page.locator('script[src*="companion"]').count()).toBe(0);
+ expect(await page.locator('script[type="importmap"]').count()).toBe(0);
  await page.locator('#dl-chat-launcher').click();
  const panel=page.locator('#dl-chat-panel');
- await page.getByRole('button',{name:'Meet companion'}).click();
- await expect(panel).toHaveClass(/dl-companion-mode/);
- const toggle=page.locator('#dl-3d-toggle');
- await expect(toggle).toBeVisible();
- const asset=await page.request.head('/public/models/Aira-Live-VRM0.vrm');
- expect(asset.ok()).toBeTruthy();
- expect(Number(asset.headers()['content-length']||0)).toBeGreaterThan(1024*1024);
- await expect.poll(()=>toggle.textContent(),{timeout:30000}).toBe('Switch to 2D');
- await expect(toggle).toHaveAttribute('aria-pressed','true');
- await expect(page.locator('.dl-3d-view canvas')).toBeVisible();
- await expect(page.locator('.dl-companion-art')).toBeHidden();
- await expect(page.locator('.dl-3d-status')).toContainText('Aira is here');
- await page.setViewportSize({width:1440,height:900});
- const desktop=await page.locator('.dl-3d-view').evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}));
- expect(desktop.width).toBeGreaterThanOrEqual(300);
- expect(desktop.height).toBeGreaterThanOrEqual(300);
- await page.setViewportSize({width:390,height:844});
- const layout=await page.evaluate(()=>{
-  const panel=document.querySelector('#dl-chat-panel');
-  const stage=document.querySelector('.dl-companion-stage');
-  const view=document.querySelector('.dl-3d-view');
-  const controls=document.querySelector('.dl-3d-controls');
-  const rect=view.getBoundingClientRect();
-  return {
-   viewport:innerWidth,
-   scrollWidth:document.documentElement.scrollWidth,
-   stageWidth:stage.getBoundingClientRect().width,
-   viewWidth:rect.width,
-   viewHeight:rect.height,
-   controlsVisible:getComputedStyle(controls).display!=='none',
-   panelRows:getComputedStyle(panel).gridTemplateRows
-  };
- });
- expect(layout.scrollWidth).toBeLessThanOrEqual(layout.viewport);
- expect(layout.stageWidth).toBeLessThanOrEqual(layout.viewport);
- expect(layout.viewWidth).toBeGreaterThanOrEqual(100);
- expect(layout.viewHeight).toBeGreaterThanOrEqual(190);
- expect(layout.controlsVisible).toBeTruthy();
+ await expect(panel).toHaveClass(/open/);
+ await expect(panel).not.toContainText(/Aira|Meet companion/i);
+ expect(await page.locator('#dl-companion-stage, #dl-3d-toggle, .dl-companion-art').count()).toBe(0);
+ const resources=await page.evaluate(()=>performance.getEntriesByType('resource').map(x=>x.name));
+ expect(resources.some(url=>/\\.vrm(?:$|\\?)/i.test(url))).toBeFalsy();
+ expect(resources.some(url=>/esm\\.sh\\/(?:three|@pixiv\\/three-vrm)/i.test(url))).toBeFalsy();
  expect(errors).toEqual([]);
-});;
+});
