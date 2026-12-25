@@ -965,7 +965,7 @@ test('Aira 3D viewer is lazy, uses the committed VRM asset, and fits the mobile 
  const toggle=page.getByRole('button',{name:'Load 3D Aira'});
  await expect(toggle).toBeVisible();
  await expect(toggle).toHaveAttribute('aria-pressed','false');
- const asset=await page.request.head('/public/models/Aira-Live-VRM0.vrm');
+ const asset=await page.request.head('/models/Aira-Live-VRM0.vrm');
  expect(asset.ok()).toBeTruthy();
  expect(Number(asset.headers()['content-length']||0)).toBeGreaterThan(1024*1024);
  await page.setViewportSize({width:390,height:844});
