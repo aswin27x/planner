@@ -368,9 +368,11 @@
     const indian=voices.find(voice=>String(voice.lang||'').toLowerCase()==='en-in');
     if(selected)utterance.voice=selected;else if(indian)utterance.voice=indian;
     utterance.rate=.94;utterance.pitch=1.02;
-    utterance.onstart=()=>{setStatus('Speaking…');setOrbState('speaking')};
-    utterance.onend=()=>{setStatus('Ready');setOrbState('idle')};
-    utterance.onerror=()=>{setStatus('Voice playback is unavailable in this browser.');setOrbState('idle')};
+    const companionSpeech=(type,detail={})=>window.dispatchEvent(new CustomEvent('daylight:companion-speech',{detail:{type,...detail}}));
+    utterance.onstart=()=>{companionSpeech('start',{text:spoken});setStatus('Speaking…');setOrbState('speaking')};
+    utterance.onboundary=event=>companionSpeech('boundary',{charIndex:event.charIndex,elapsedTime:event.elapsedTime,name:event.name});
+    utterance.onend=()=>{companionSpeech('end');setStatus('Ready');setOrbState('idle')};
+    utterance.onerror=()=>{companionSpeech('end');setStatus('Voice playback is unavailable in this browser.');setOrbState('idle')};
     window.speechSynthesis.speak(utterance);
   }
   const orbNodes=()=>document.querySelectorAll('#dl-chat-launcher .dl-orb,.dl-chat-head .dl-orb');
