@@ -48,7 +48,7 @@
   stage.insertBefore(status, voice || null);
 
   const toggle = controls.querySelector('#dl-3d-toggle');
-  let renderer, scene, camera, avatar, raf = 0, resizeObserver, loaded = false, loadingPromise;
+  let renderer, scene, camera, avatar, clock, raf = 0, resizeObserver, loaded = false, loadingPromise;
   let THREE, VRMUtils;
   const setStatus = message => { status.textContent = message; loading.textContent = message; };
   function resetCamera() {
@@ -70,7 +70,7 @@
   function animate() {
     if (!renderer || !scene || !camera || !panel.classList.contains('dl-companion-mode') || !stage.classList.contains('dl-showing-3d')) { raf = 0; return; }
     raf = requestAnimationFrame(animate);
-    const delta = Math.min(renderer.info.render.frame ? 1 / 30 : 1 / 60, 1 / 30);
+    const delta = Math.min(clock?.getDelta?.() || 1 / 60, 1 / 30);
     if (avatar) avatar.update(delta);
     renderer.render(scene, camera);
   }
@@ -89,6 +89,7 @@
         const { GLTFLoader } = loaderModule;
         VRMUtils = vrmModule.VRMUtils;
         scene = new THREE.Scene();
+        clock = new THREE.Clock();
         scene.background = new THREE.Color(0xeee9f4);
         camera = new THREE.PerspectiveCamera(28, 1, 0.1, 30);
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' });
