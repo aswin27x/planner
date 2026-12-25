@@ -37,9 +37,9 @@
 - `npm run lint` — passed.
 - `npm test` — passed, including weekly overview date-range, task-history and habit-consistency tests.
 - `npm run build` — passed.
-- `npm run test:e2e` — 50 passed (33.1 seconds), including responsive companion layout, voice controls, reaction states and the cloud-chat privacy boundary.
+- `npm run test:e2e` — 51 passed (35.2 seconds), including responsive companion layout, voice controls, reaction states, the VRM static asset and mobile 3D layout.
 
-GitHub Actions: https://github.com/aswin27x/planner/actions/runs/51520278104
+GitHub Actions: https://github.com/aswin27x/planner/actions/runs/51821162180
 
 
 ## Aira VRM 3D companion
