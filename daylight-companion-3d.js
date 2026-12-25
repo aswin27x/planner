@@ -30,6 +30,7 @@
     '.dl-companion-stage.dl-showing-3d .dl-companion-art{display:none}',
     '.dl-companion-stage.dl-showing-3d .dl-3d-view{display:block}',
     '.dl-companion-stage.dl-showing-3d .dl-3d-status{color:#746978}',
+    '@media(max-width:700px){#dl-chat-panel.dl-companion-mode.dl-companion-3d-mode{grid-template-rows:auto 188px minmax(0,1fr) auto}.dl-companion-stage.dl-showing-3d{grid-template-rows:minmax(0,1fr) auto auto}.dl-companion-stage.dl-showing-3d .dl-companion-voice{grid-column:2;grid-row:3;width:100%;gap:4px;grid-template-columns:minmax(0,1fr) auto auto}.dl-companion-stage.dl-showing-3d .dl-companion-voice small{display:none}}',
     '@media(max-width:700px){.dl-3d-view{width:124px;height:148px;min-height:148px;max-height:148px;grid-column:1;grid-row:1/3}.dl-companion-stage.dl-showing-3d .dl-companion-art{display:none}.dl-companion-stage.dl-showing-3d .dl-companion-copy{grid-column:2;grid-row:1}.dl-companion-stage.dl-showing-3d .dl-3d-controls{grid-column:2;grid-row:2;justify-content:flex-start;align-self:start}.dl-companion-stage.dl-showing-3d .dl-3d-status{display:none}}',
     '@media(max-width:380px){.dl-3d-view{width:108px;height:140px;min-height:140px;max-height:140px}.dl-companion-stage.dl-showing-3d .dl-companion-art{display:none}}',
     '@media(prefers-reduced-motion:reduce){.dl-3d-view canvas{scroll-behavior:auto}}'
@@ -64,7 +65,7 @@
   let renderer = null, scene = null, camera = null, avatar = null, clock = null;
   let raf = 0, resizeObserver = null, loaded = false, loadingPromise = null;
   let bounds = null, cameraDistance = 3.2, userZoom = 1, drag = null;
-  let mood = stage.dataset.mood || 'idle', elapsed = 0, reducedMotion = false;
+  let mood = stage.dataset.mood || 'idle', elapsed = 0, reducedMotion = !!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   let bones = null, expressions = null, expressionNames = [];
   const expressionTargets = { idle: {}, listening: { relaxed: 0.08 }, thinking: { relaxed: 0.14 }, speaking: {}, happy: { happy: 0.42 }, celebrating: { happy: 0.68 }, empathetic: { sad: 0.2, relaxed: 0.12 }, curious: { surprised: 0.22 } };
   const baseRotations = new Map();
@@ -271,6 +272,7 @@
 
   function show2D() {
     stage.classList.remove('dl-showing-3d');
+    panel.classList.remove('dl-companion-3d-mode');
     toggle.textContent = loaded ? 'Switch to 3D' : 'Load 3D Aira';
     toggle.setAttribute('aria-pressed', 'false');
     if (raf) cancelAnimationFrame(raf);
@@ -279,6 +281,7 @@
 
   function show3D() {
     stage.classList.add('dl-showing-3d');
+    panel.classList.add('dl-companion-3d-mode');
     if (loaded) {
       toggle.textContent = 'Switch to 2D';
       toggle.setAttribute('aria-pressed', 'true');
@@ -303,6 +306,7 @@
       await show3D();
     } catch (_) {
       stage.classList.remove('dl-showing-3d');
+      panel.classList.remove('dl-companion-3d-mode');
       toggle.setAttribute('aria-pressed', 'false');
       toggle.textContent = 'Retry 3D Aira';
     }
