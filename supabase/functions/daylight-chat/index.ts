@@ -347,7 +347,7 @@ Deno.serve(async (req: Request) => {
       if (!Array.isArray(rows) || !rows.length) return respond(409, { error: "Your cloud planner is not initialised yet. Open the planner, wait for sync, then try again." });
       const current = rows[0];
       const data = current.data && typeof current.data === "object" ? current.data : {};
-      const clean = (v, max=240) => typeof v === "string" ? v.trim().slice(0,max) : "";
+
       let summary = "";
       if (action.type === "add_note") {
         const note = clean(action.text, 1500);
