@@ -860,7 +860,8 @@ test('Phase 4 companion opens as an immersive responsive experience and exits cl
  await toggle.click();
  await expect(panel).toHaveClass(/dl-companion-mode/);
  await expect(page.locator('.dl-companion-stage')).toBeVisible();
- await expect(page.locator('.dl-companion-art')).toBeVisible();
+ await expect(page.locator('.dl-3d-view canvas')).toBeVisible();
+ await expect(page.locator('.dl-companion-art')).toBeHidden();
  await page.setViewportSize({width:390,height:844});
  await expect(page.locator('.dl-companion-stage')).toBeVisible();
  const layout=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,stage:document.querySelector('.dl-companion-stage').getBoundingClientRect().width,mode:getComputedStyle(document.querySelector('#dl-chat-panel')).display}));
@@ -973,7 +974,7 @@ test('Aira 3D avatar loads automatically, uses the committed VRM asset, and fits
  await expect(toggle).toHaveAttribute('aria-pressed','true');
  await expect(page.locator('.dl-3d-view canvas')).toBeVisible();
  await expect(page.locator('.dl-companion-art')).toBeHidden();
- await expect(page.locator('#dl-companion-status')).toContainText('Aira is here');
+ await expect(page.locator('.dl-3d-status')).toContainText('Aira is here');
  await page.setViewportSize({width:1440,height:900});
  const desktop=await page.locator('.dl-3d-view').evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}));
  expect(desktop.width).toBeGreaterThanOrEqual(300);
