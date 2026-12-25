@@ -42,10 +42,11 @@
 GitHub Actions: https://github.com/aswin27x/planner/actions/runs/51520278104
 
 
-## Optional VRoid 3D viewer (integration pass)
-- Added `daylight-companion-3d.js`, a lazy-loaded Three.js + `@pixiv/three-vrm` viewer that can display the VRM 0 avatar inside the existing companion stage.
-- The viewer is opt-in via **Load 3D Aira**; the existing lightweight 2D companion remains the default and fallback.
-- Expected model path: `public/models/Aira-Live-VRM0.vrm (served by Vercel at /models/Aira-Live-VRM0.vrm)`. A README in that directory documents the exact filename and why the licensed binary is not checked into Git.
-- The viewer loads its rendering libraries only when the user requests 3D. It uses a low-power WebGL renderer and caps device pixel ratio.
-- The actual VRM binary is not present in the repository attachment set yet. Until it is copied to the documented path, the 3D control reports that the model is missing and the 2D companion remains fully usable.
-- This pass does not claim webcam tracking, microphone lip-sync, or custom animation clips; those remain separate local-device/model validation steps.
+## Aira VRM 3D companion
+- The user's VRM 0 model is committed at `public/models/Aira-Live-VRM0.vrm` (16.84 MB) and is served by Vercel at `/models/Aira-Live-VRM0.vrm`.
+- `daylight-companion-3d.js` lazy-loads Three.js, GLTFLoader and `@pixiv/three-vrm` only when the user selects **Load 3D Aira**. The 2D character remains the default and fallback on devices without WebGL.
+- Camera framing is calculated from the loaded avatar's actual world-space bounding box and the current viewport aspect ratio, rather than a fixed camera distance. This corrects the previous legs-only crop and fits the full character on desktop and mobile.
+- The avatar supports drag-to-turn, wheel-to-zoom and reset-view controls. Rendering pauses when the companion is closed or the document is hidden.
+- The VRM humanoid head/neck/spine and supported expression channels respond to the existing companion's listening, thinking, speaking, curious, empathetic, happy and celebrating states. Speech mouth motion is a lightweight visual approximation driven by the speaking state; it is not phoneme-level audio lip-sync.
+- The renderer follows the lifecycle/state-channel separation used by OpenUltron Sentinel, without copying its character or connecting its computer-control permissions to Daylight.
+- Webcam tracking and real-device browser QA still require a visual check on the deployed preview; no camera/microphone permission is requested by this viewer.
