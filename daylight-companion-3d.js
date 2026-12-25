@@ -1,12 +1,12 @@
 /* Optional VRoid/VRM 3D layer for the existing Daylight companion.
  * The 2D companion remains the safe fallback. Place the user's licensed
- * VRM 0 export at /public/models/Aira-Live-VRM0.vrm (or override the URL below).
+ * VRM 0 export at public/models/Aira-Live-VRM0.vrm (served at /models/Aira-Live-VRM0.vrm) (or override the URL below).
  */
 (() => {
   if (window.__daylight3DCompanionInstalled) return;
   window.__daylight3DCompanionInstalled = true;
 
-  const MODEL_URL = window.DAYLIGHT_AIRA_VRM_URL || '/public/models/Aira-Live-VRM0.vrm';
+  const MODEL_URL = window.DAYLIGHT_AIRA_VRM_URL || '/models/Aira-Live-VRM0.vrm';
   const panel = document.getElementById('dl-chat-panel');
   const stage = panel?.querySelector('.dl-companion-stage');
   if (!panel || !stage) return;
