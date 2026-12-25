@@ -43,7 +43,7 @@ GitHub Actions: https://github.com/aswin27x/planner/actions/runs/51520278104
 
 
 ## Aira VRM 3D companion
-- The user's VRM 0 model is committed at `public/models/Aira-Live-VRM0.vrm` (16.84 MB) and is served by Vercel at `/models/Aira-Live-VRM0.vrm`.
+- The user's VRM 0 model is committed at `public/models/Aira-Live-VRM0.vrm` (16.84 MB) and is served by Vercel at `/public/models/Aira-Live-VRM0.vrm`.
 - `daylight-companion-3d.js` lazy-loads Three.js, GLTFLoader and `@pixiv/three-vrm` only when the user selects **Load 3D Aira**. The 2D character remains the default and fallback on devices without WebGL.
 - Camera framing is calculated from the loaded avatar's actual world-space bounding box and the current viewport aspect ratio, rather than a fixed camera distance. This corrects the previous legs-only crop and fits the full character on desktop and mobile.
 - The avatar supports drag-to-turn, wheel-to-zoom and reset-view controls. Rendering pauses when the companion is closed or the document is hidden.
