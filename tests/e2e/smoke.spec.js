@@ -956,3 +956,42 @@ test('editing an existing Money transaction refreshes the body-level dialog with
  await expect(portal.locator('.money-note')).toHaveValue('Lunch');
  expect(errors).toEqual([]);
 });
+
+
+test('Aira 3D viewer is lazy, uses the committed VRM asset, and fits the mobile companion layout',async({page})=>{
+ const errors=await boot(page);
+ await page.locator('#dl-chat-launcher').click();
+ await page.getByRole('button',{name:'Meet companion'}).click();
+ const toggle=page.getByRole('button',{name:'Load 3D Aira'});
+ await expect(toggle).toBeVisible();
+ await expect(toggle).toHaveAttribute('aria-pressed','false');
+ const asset=await page.request.head('/models/Aira-Live-VRM0.vrm');
+ expect(asset.ok()).toBeTruthy();
+ expect(Number(asset.headers()['content-length']||0)).toBeGreaterThan(1024*1024);
+ await page.setViewportSize({width:390,height:844});
+ await page.evaluate(()=>{
+  document.querySelector('#dl-chat-panel').classList.add('dl-companion-3d-mode');
+  document.querySelector('.dl-companion-stage').classList.add('dl-showing-3d');
+ });
+ const layout=await page.evaluate(()=>{
+  const panel=document.querySelector('#dl-chat-panel');
+  const stage=document.querySelector('.dl-companion-stage');
+  const view=document.querySelector('.dl-3d-view');
+  const controls=document.querySelector('.dl-3d-controls');
+  return {
+   viewport:innerWidth,
+   scrollWidth:document.documentElement.scrollWidth,
+   stageWidth:stage.getBoundingClientRect().width,
+   viewWidth:view.getBoundingClientRect().width,
+   viewHeight:view.getBoundingClientRect().height,
+   controlsVisible:getComputedStyle(controls).display!=='none',
+   panelRows:getComputedStyle(panel).gridTemplateRows
+  };
+ });
+ expect(layout.scrollWidth).toBeLessThanOrEqual(layout.viewport);
+ expect(layout.stageWidth).toBeLessThanOrEqual(layout.viewport);
+ expect(layout.viewWidth).toBeGreaterThanOrEqual(100);
+ expect(layout.viewHeight).toBeGreaterThanOrEqual(130);
+ expect(layout.controlsVisible).toBeTruthy();
+ expect(errors).toEqual([]);
+});
