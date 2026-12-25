@@ -366,6 +366,25 @@
     }
   });
   panelObserver.observe(panel, { attributes: true, attributeFilter: ['class'] });
+  // Entering companion mode should bring up the real VRM avatar automatically.
+  // Keep a single attempt per visit so a failed load never creates a retry loop.
+  const companionObserver = new MutationObserver(() => {
+    if (panel.classList.contains('dl-companion-mode')) {
+      if (!autoAttempted && !stage.classList.contains('dl-showing-3d')) {
+        autoAttempted = true;
+        show3D().catch(() => {
+          stage.classList.remove('dl-showing-3d');
+          panel.classList.remove('dl-companion-3d-mode');
+          toggle.setAttribute('aria-pressed', 'false');
+          toggle.textContent = 'Retry 3D Aira';
+        });
+      }
+    } else {
+      autoAttempted = false;
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    }
+  });
+  companionObserver.observe(panel, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && raf) {
       cancelAnimationFrame(raf);
@@ -377,6 +396,7 @@
     if (raf) cancelAnimationFrame(raf);
     moodObserver.disconnect();
     panelObserver.disconnect();
+    companionObserver.disconnect();
     resizeObserver?.disconnect();
     renderer?.dispose?.();
     renderer?.forceContextLoss?.();
