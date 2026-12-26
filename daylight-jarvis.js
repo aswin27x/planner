@@ -15,7 +15,9 @@
   document.body.append(ui);
   const canvas=ui.querySelector('canvas'),g=canvas.getContext('2d');
   let rec=null,busy=false,mode='idle',armedUntil=0,pauseUntil=0,blocked=false,pulse=0,level=0,analyser=null,samples=null,frame=0;
-  let hands=localStorage.getItem('dlj_hands')==='1';
+  // Hands-free wake-word listening is enabled by default across the dashboard.
+  // Users can explicitly turn it off from the Jarvis controls.
+  let hands=localStorage.getItem('dlj_hands')!=='0';
   const shown=()=>ui.classList.contains('on');
   const talking=()=>!!window.speechSynthesis?.speaking;
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
