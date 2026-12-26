@@ -237,9 +237,9 @@
   document.body.append(launcher,panel);
 
   const $=id=>document.getElementById(id);
-  let pendingProposal=null, minimized=false, activeConversationId=null, activeUserId=null, voiceOutputEnabled=false;
+  let pendingProposal=null, minimized=false, activeConversationId=null, activeUserId=null, voiceOutputEnabled=false, chatSessionActive=false;
   window.DaylightAIContext={getUserId:()=>activeUserId};
-  const close=()=>{panel.classList.remove('open');launcher.setAttribute('aria-expanded','false');minimized=false;window.speechSynthesis?.cancel();launcher.style.display=window.cloudClient?'grid':'none'};
+  const close=()=>{panel.classList.remove('open');launcher.setAttribute('aria-expanded','false');minimized=false;window.speechSynthesis?.cancel();launcher.style.display=chatSessionActive?'grid':'none'};
   const minimize=()=>{minimized=true;panel.classList.remove('open');launcher.setAttribute('aria-expanded','false');launcher.style.display='grid'};
   const open=()=>{panel.classList.add('open');launcher.setAttribute('aria-expanded','true');launcher.style.display='none';if(!minimized)renderHistory();minimized=false};
   launcher.setAttribute('aria-expanded','false');
@@ -615,7 +615,7 @@
   });
   window.addEventListener('storage',e=>{if(e.key&&e.key.startsWith('dl_ai_chat_')&&panel.classList.contains('open'))renderHistory()});
   if(typeof cloudClient!=='undefined'){
-    cloudClient.auth.getSession().then(({data})=>{launcher.style.display=data.session?'grid':'none'});
-    cloudClient.auth.onAuthStateChange((_event,session)=>{launcher.style.display=session?'grid':'none';if(!session)close()});
+    cloudClient.auth.getSession().then(({data})=>{chatSessionActive=!!data.session;launcher.style.display=chatSessionActive?'grid':'none'});
+    cloudClient.auth.onAuthStateChange((_event,session)=>{chatSessionActive=!!session;launcher.style.display=chatSessionActive?'grid':'none';if(!session)close()});
   } else { launcher.style.display='none'; }
 })();
