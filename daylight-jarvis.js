@@ -49,7 +49,13 @@
       ctx.createMediaStreamSource(stream).connect(analyser);ctx.resume();
     }catch{}
   }
-  function show(){ui.classList.add('on');blocked=false;caption('');rest();meter();if(!frame)frame=requestAnimationFrame(draw)}
+  function show(){
+    // Jarvis is a full-screen voice workspace. Close the floating chat first
+    // so the two interfaces never render on top of one another.
+    document.querySelector('#dl-chat-panel.open .dl-chat-close')?.click();
+    ui.classList.add('on');blocked=false;caption('');rest();meter();
+    if(!frame)frame=requestAnimationFrame(draw);
+  }
   function hide(){ui.classList.remove('on');armedUntil=0;window.speechSynthesis?.cancel();if(!hands)stopRec()}
   function stopRec(){if(rec){const r=rec;rec=null;r.onresult=r.onend=null;r.abort()}}
   function say(text){
