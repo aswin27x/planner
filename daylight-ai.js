@@ -170,6 +170,54 @@
     #dl-chat-launcher,#dl-chat-panel.open,.dl-chat-row,#dl-chat-panel button{animation:none!important;transition:none!important}
     #dl-chat-launcher:hover,#dl-chat-launcher:active,#dl-chat-panel button:active{transform:none!important}
   }
+
+  /* Restored original Daylight cyan glass orb and roomy floating assistant panel. */
+  #dl-chat-panel{
+    right:24px;bottom:24px;width:min(548px,calc(100vw - 32px));
+    height:min(690px,calc(100dvh - 48px));border-radius:26px;
+    box-shadow:0 22px 76px rgba(28,35,44,.20);background:#fffefa;
+  }
+  .dl-chat-head{min-width:0;gap:10px;padding:16px 18px;flex-wrap:nowrap;background:#fffefa}
+  .dl-chat-brand{flex:1 1 110px;min-width:90px}
+  .dl-chat-head strong{font-size:21px}
+  .dl-chat-head small{font-size:12px;white-space:normal}
+  .dl-chat-head #dl-chat-new,.dl-chat-head #dl-chat-history{flex:0 0 auto;padding:8px 11px;font-size:12px}
+  .dl-chat-minimize,.dl-chat-close{flex:0 0 auto}
+  .dl-chat-orb{--orb-size:38px}
+  .dl-chat-orb-stage{height:270px;flex:0 0 270px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,#f5fbfa 0%,#fffefa 56%,#fffefa 100%);border-bottom:1px solid #f0eee8}
+  .dl-chat-orb-stage:before,.dl-chat-orb-stage:after{content:"";position:absolute;width:300px;height:112px;border:1px solid #8bd9d855;border-radius:50%;transform:rotate(-12deg);pointer-events:none}
+  .dl-chat-orb-stage:after{width:320px;height:126px;border-color:#d7b7a655;transform:rotate(12deg)}
+  .dl-chat-orb-core{--orb-size:218px;overflow:visible!important;border:0!important;border-radius:50%!important;
+    background:radial-gradient(circle at 32% 28%,#e8ffff 0 7%,#a9f5f5 13%,#39c6d0 30%,#087f91 61%,#063b4c 84%,#031d2b 100%)!important;
+    box-shadow:inset -18px -22px 35px #001c2c88,inset 12px 10px 24px #eaffff99,0 20px 45px #0a617033,0 0 0 1px #b6eff0aa!important;
+    animation:dl-cyan-orb-float 5s ease-in-out infinite!important}
+  .dl-chat-orb-core:before{display:none!important}
+  .dl-chat-orb-core:after{content:""!important;position:absolute!important;left:25%;top:18%;width:25%;height:25%;inset:auto!important;border:0!important;border-radius:50%!important;
+    background:radial-gradient(circle at 42% 42%,#fff 0%,#e8ffff 42%,#b9faffaa 68%,transparent 100%)!important;
+    box-shadow:0 0 24px #d5ffffaa!important;opacity:.98}
+  .dl-chat-orb-core .dl-orb-cloud{display:none!important}
+  .dl-chat-orb-core .dl-orb-eyes{left:auto;top:auto;right:31%;bottom:34%;width:0;height:0;transform:none!important}
+  .dl-chat-orb-core .dl-eye{position:absolute;width:16px;height:16px;border:0!important;border-radius:50%!important;background:#efffff!important;box-shadow:0 0 14px #dfffff!important;animation:none!important}
+  .dl-chat-orb-core .dl-eye:first-child{display:none}
+  .dl-chat-orb-core .dl-eye:last-child{position:relative;width:15px;height:15px}
+  .dl-chat-orb-core .dl-orb-mouth{display:none!important}
+  .dl-chat-orb-core .dl-orb-listener{inset:-13%!important;border:1px solid #75d9df55!important;border-radius:50%!important}
+  .dl-state-listening.dl-chat-orb-core{box-shadow:0 0 0 12px #55d9e022,inset -18px -22px 35px #001c2c88!important}
+  @keyframes dl-cyan-orb-float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.012)}}
+  .dl-chat-messages{background:#fffefa;padding:14px 18px}
+  .dl-chat-compose{padding:12px 16px;background:#fffefa}
+  @media(max-width:600px){
+    #dl-chat-panel{right:8px;left:8px;bottom:8px;width:auto;height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);border-radius:21px}
+    .dl-chat-head{gap:6px;padding:12px 10px}
+    .dl-chat-head strong{font-size:18px}
+    .dl-chat-head small{display:none}
+    .dl-chat-head #dl-chat-new,.dl-chat-head #dl-chat-history{font-size:10px;padding:7px 6px}
+    .dl-chat-orb-stage{height:190px;flex-basis:190px}
+    .dl-chat-orb-core{--orb-size:min(148px,42vw)}
+    .dl-chat-messages{padding:11px}
+    .dl-chat-compose{padding:10px}
+  }
+  @media(prefers-reduced-motion:reduce){.dl-chat-orb-core{animation:none!important}}
   `;
   const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
 
@@ -177,7 +225,8 @@
   launcher.id='dl-chat-launcher';launcher.type='button';launcher.setAttribute('aria-label','Open Daylight assistant');launcher.innerHTML='<span class="dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-mouth"></span><span class="dl-orb-listener"></span></span>';
   const panel=document.createElement('section');panel.id='dl-chat-panel';panel.setAttribute('aria-label','Daylight assistant chat');
   panel.innerHTML=`
-    <header class="dl-chat-head"><div class="dl-chat-orb dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-listener"></span></div><div class="dl-chat-brand"><strong>Daylight</strong><small>Friendly · thoughtful · here to help</small></div><button id="dl-chat-new" type="button">New chat</button><button id="dl-chat-history" type="button" aria-label="Conversation history">History</button><button class="dl-chat-minimize" type="button" aria-label="Minimize chat" title="Minimize">−</button><button class="dl-chat-close" type="button" aria-label="Close chat">×</button></header>
+    <header class="dl-chat-head"><div class="dl-chat-brand"><strong>Daylight</strong><small>Friendly · thoughtful · here to help</small></div><button id="dl-chat-new" type="button">New chat</button><button id="dl-chat-history" type="button" aria-label="Conversation history">History</button><button class="dl-chat-minimize" type="button" aria-label="Minimize chat" title="Minimize">−</button><button class="dl-chat-close" type="button" aria-label="Close chat">×</button></header>
+    <div class="dl-chat-orb-stage" aria-hidden="true"><div class="dl-chat-orb-core dl-orb dl-state-idle"><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-listener"></span></div></div>
     <div class="dl-chat-messages" id="dl-chat-messages" aria-live="polite"></div>
     <div class="dl-chat-compose"><textarea id="dl-chat-input" rows="2" placeholder="Message Daylight…"></textarea><div class="dl-chat-actions"><label class="dl-chat-provider">AI <select id="dl-ai-provider" aria-label="AI provider"><option value="gemini">Gemini Cloud</option><option value="local">Local Ollama · read-only</option></select></label><button id="dl-chat-mic" type="button" aria-label="Use voice input">🎙 Speak</button><button id="dl-chat-voice" type="button" aria-label="Enable voice replies" aria-pressed="false">🔈 Voice off</button><button id="dl-chat-send" class="primary" type="button">Send</button></div><div id="dl-chat-status" class="dl-chat-status">Ready when you are</div></div>`;
   document.body.append(launcher,panel);
@@ -373,7 +422,7 @@
     utterance.onerror=()=>{setStatus('Voice playback is unavailable in this browser.');setOrbState('idle')};
     window.speechSynthesis.speak(utterance);
   }
-  const orbNodes=()=>document.querySelectorAll('#dl-chat-launcher .dl-orb,.dl-chat-head .dl-orb');
+  const orbNodes=()=>document.querySelectorAll('#dl-chat-launcher .dl-orb,.dl-chat-head .dl-orb,.dl-chat-orb-stage .dl-orb');
   function setExpression(expression){orbNodes().forEach(el=>{el.classList.remove('dl-expr-sleep','dl-expr-look','dl-expr-smile','dl-expr-laugh','dl-expr-think','dl-expr-surprise','dl-expr-shy','dl-expr-happy','dl-expr-annoyed');if(expression)el.classList.add('dl-expr-'+expression)})}
   function setOrbState(state){
     orbNodes().forEach(el=>{
