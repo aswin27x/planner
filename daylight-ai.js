@@ -419,9 +419,21 @@
     const userId=activeUserId||window.cloudUser?.id||'guest';
     const preferred=localStorage.getItem('dl_ai_voice_choice_'+userId)||'';
     const selected=voices.find(voice=>voice.voiceURI===preferred);
-    const indian=voices.find(voice=>String(voice.lang||'').toLowerCase()==='en-in');
-    if(selected)utterance.voice=selected;else if(indian)utterance.voice=indian;
-    utterance.rate=.94;utterance.pitch=1.02;
+    // Prefer a natural-sounding feminine English voice, prioritising Indian English
+    // when the browser/operating system provides one. Voice inventories vary by device.
+    const femaleHint=/female|woman|zira|samantha|aria|jenny|sonia|heera|priya|neerja|raveena|veena|kajal|google uk english female/i;
+    const feminine=voices.filter(voice=>femaleHint.test(voice.name||''));
+    const rank=voice=>{
+      const lang=String(voice.lang||'').toLowerCase();
+      return (lang==='en-in'?0:lang.startsWith('en-gb')?1:lang.startsWith('en-us')?2:lang.startsWith('en')?3:9)
+        +(voice.localService?0:0.2);
+    };
+    const female=feminine.sort((a,b)=>rank(a)-rank(b))[0];
+    const english=voices.find(voice=>/^en(-|_)/i.test(voice.lang||''));
+    if(selected)utterance.voice=selected;
+    else if(female)utterance.voice=female;
+    else if(english)utterance.voice=english;
+    utterance.rate=.94;utterance.pitch=1.08;
     utterance.onstart=()=>{setStatus('Speaking…');setOrbState('speaking')};
     utterance.onend=()=>{setStatus('Ready');setOrbState('idle')};
     utterance.onerror=()=>{setStatus('Voice playback is unavailable in this browser.');setOrbState('idle')};
