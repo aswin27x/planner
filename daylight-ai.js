@@ -171,7 +171,7 @@
     #dl-chat-launcher:hover,#dl-chat-launcher:active,#dl-chat-panel button:active{transform:none!important}
   }
 
-  /* Restored original Daylight cyan glass orb and roomy floating assistant panel. */
+  /* Daylight's warm particle-sphere identity — no blue glass orb. */
   #dl-chat-panel{
     right:24px;bottom:24px;width:min(548px,calc(100vw - 32px));
     height:min(690px,calc(100dvh - 48px));border-radius:26px;
@@ -184,26 +184,31 @@
   .dl-chat-head #dl-chat-new,.dl-chat-head #dl-chat-history{flex:0 0 auto;padding:8px 11px;font-size:12px}
   .dl-chat-minimize,.dl-chat-close{flex:0 0 auto}
   .dl-chat-orb{--orb-size:38px}
-  .dl-chat-orb-stage{height:270px;flex:0 0 270px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,#f5fbfa 0%,#fffefa 56%,#fffefa 100%);border-bottom:1px solid #f0eee8}
-  .dl-chat-orb-stage:before,.dl-chat-orb-stage:after{content:"";position:absolute;width:300px;height:112px;border:1px solid #8bd9d855;border-radius:50%;transform:rotate(-12deg);pointer-events:none}
-  .dl-chat-orb-stage:after{width:320px;height:126px;border-color:#d7b7a655;transform:rotate(12deg)}
-  .dl-chat-orb-core{--orb-size:218px;overflow:visible!important;border:0!important;border-radius:50%!important;
-    background:radial-gradient(circle at 32% 28%,#e8ffff 0 7%,#a9f5f5 13%,#39c6d0 30%,#087f91 61%,#063b4c 84%,#031d2b 100%)!important;
-    box-shadow:inset -18px -22px 35px #001c2c88,inset 12px 10px 24px #eaffff99,0 20px 45px #0a617033,0 0 0 1px #b6eff0aa!important;
-    animation:dl-cyan-orb-float 5s ease-in-out infinite!important}
+  .dl-chat-orb-stage{height:270px;flex:0 0 270px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#f5f0e6 0%,#fffefa 58%,#fffefa 100%);border-bottom:1px solid #f0eee8}
+  .dl-chat-orb-stage:before,.dl-chat-orb-stage:after{content:"";position:absolute;width:300px;height:112px;border:1px solid #b9aa8b55;border-radius:50%;transform:rotate(-12deg);pointer-events:none}
+  .dl-chat-orb-stage:after{width:320px;height:126px;border-color:#c9bba455;transform:rotate(12deg)}
+  .dl-chat-orb-core{
+    --orb-size:218px;position:relative;overflow:visible!important;border:0!important;border-radius:50%!important;
+    background-color:transparent!important;
+    background-image:
+      radial-gradient(circle,#766a55 1.35px,transparent 1.8px),
+      radial-gradient(circle,#b7a98c 1.05px,transparent 1.55px),
+      radial-gradient(circle,#e0d3b8 1.2px,transparent 1.7px)!important;
+    background-size:13px 13px,17px 17px,23px 23px!important;
+    background-position:0 0,5px 4px,11px 8px!important;
+    -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0 68%,transparent 69%)!important;
+    mask-image:radial-gradient(circle at 50% 50%,#000 0 68%,transparent 69%)!important;
+    box-shadow:none!important;filter:drop-shadow(0 9px 13px #8b7d6240);
+    animation:dl-particle-orb-float 6s ease-in-out infinite!important;
+  }
   .dl-chat-orb-core:before{display:none!important}
-  .dl-chat-orb-core:after{content:""!important;position:absolute!important;left:25%;top:18%;width:25%;height:25%;inset:auto!important;border:0!important;border-radius:50%!important;
-    background:radial-gradient(circle at 42% 42%,#fff 0%,#e8ffff 42%,#b9faffaa 68%,transparent 100%)!important;
-    box-shadow:0 0 24px #d5ffffaa!important;opacity:.98}
-  .dl-chat-orb-core .dl-orb-cloud{display:none!important}
-  .dl-chat-orb-core .dl-orb-eyes{left:auto;top:auto;right:31%;bottom:34%;width:0;height:0;transform:none!important}
-  .dl-chat-orb-core .dl-eye{position:absolute;width:16px;height:16px;border:0!important;border-radius:50%!important;background:#efffff!important;box-shadow:0 0 14px #dfffff!important;animation:none!important}
-  .dl-chat-orb-core .dl-eye:first-child{display:none}
-  .dl-chat-orb-core .dl-eye:last-child{position:relative;width:15px;height:15px}
-  .dl-chat-orb-core .dl-orb-mouth{display:none!important}
-  .dl-chat-orb-core .dl-orb-listener{inset:-13%!important;border:1px solid #75d9df55!important;border-radius:50%!important}
-  .dl-state-listening.dl-chat-orb-core{box-shadow:0 0 0 12px #55d9e022,inset -18px -22px 35px #001c2c88!important}
-  @keyframes dl-cyan-orb-float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.012)}}
+  .dl-chat-orb-core:after{content:""!important;position:absolute!important;inset:0!important;border:0!important;border-radius:50%!important;
+    background:radial-gradient(circle at 32% 27%,#fff8e755 0%,transparent 42%),radial-gradient(circle at 68% 76%,#5d513522 0%,transparent 54%)!important;
+    box-shadow:none!important;opacity:1}
+  .dl-chat-orb-core .dl-orb-cloud,.dl-chat-orb-core .dl-orb-eyes,.dl-chat-orb-core .dl-orb-mouth{display:none!important}
+  .dl-chat-orb-core .dl-orb-listener{inset:-12%!important;border:1px solid #b7a98c66!important;border-radius:50%!important}
+  .dl-state-listening.dl-chat-orb-core{filter:drop-shadow(0 0 12px #b9a77b88)!important}
+  @keyframes dl-particle-orb-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
   .dl-chat-messages{background:#fffefa;padding:14px 18px}
   .dl-chat-compose{padding:12px 16px;background:#fffefa}
   @media(max-width:600px){
