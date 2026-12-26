@@ -12,7 +12,7 @@
  }
  html{background:var(--bg);scroll-behavior:smooth}
  body{background:radial-gradient(ellipse at 88% 0%,rgba(218,211,198,.25),transparent 32%),var(--bg);color:var(--ink);letter-spacing:-.006em}
- #appShell .app{width:min(100%,1600px);max-width:1600px;margin:0 auto;padding:25px 42px 54px 252px}
+ #appShell .app{width:min(100%,1600px);max-width:1600px;margin:0 auto;padding:25px 96px 54px}
  #appShell .top{min-height:48px;margin:0 0 22px;position:relative}
  #appShell .brand{font-size:20px;letter-spacing:-.055em;gap:11px}
  #appShell .brand>span{font-size:11px!important;letter-spacing:.11em;text-transform:uppercase;color:#928a7d!important}
@@ -67,7 +67,7 @@
  #appShell .money-insight-card{border-radius:18px}
  #appShell button:focus-visible,#appShell a:focus-visible{outline:3px solid #b58e72;outline-offset:3px}
  @media(max-width:1050px){
-  #appShell .app{padding-left:224px;padding-right:25px}
+  #appShell .app{padding-left:84px;padding-right:84px}
   #appShell nav{width:174px}
  }
  @media(max-width:780px){
