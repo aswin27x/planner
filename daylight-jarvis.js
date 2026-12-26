@@ -15,7 +15,9 @@
   document.body.append(ui);
   const canvas=ui.querySelector('canvas'),g=canvas.getContext('2d');
   let rec=null,busy=false,mode='idle',armedUntil=0,pauseUntil=0,blocked=false,pulse=0,level=0,analyser=null,samples=null,frame=0;
-  let hands=localStorage.getItem('dlj_hands')==='1';
+  // Hands-free wake-word listening is enabled by default across the dashboard.
+  // Users can explicitly turn it off from the Jarvis controls.
+  let hands=localStorage.getItem('dlj_hands')!=='0';
   const shown=()=>ui.classList.contains('on');
   const talking=()=>!!window.speechSynthesis?.speaking;
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -49,7 +51,13 @@
       ctx.createMediaStreamSource(stream).connect(analyser);ctx.resume();
     }catch{}
   }
-  function show(){ui.classList.add('on');blocked=false;caption('');rest();meter();if(!frame)frame=requestAnimationFrame(draw)}
+  function show(){
+    // Jarvis is a full-screen voice workspace. Close the floating chat first
+    // so the two interfaces never render on top of one another.
+    document.querySelector('#dl-chat-panel.open .dl-chat-close')?.click();
+    ui.classList.add('on');blocked=false;caption('');rest();meter();
+    if(!frame)frame=requestAnimationFrame(draw);
+  }
   function hide(){ui.classList.remove('on');armedUntil=0;window.speechSynthesis?.cancel();if(!hands)stopRec()}
   function stopRec(){if(rec){const r=rec;rec=null;r.onresult=r.onend=null;r.abort()}}
   function say(text){
@@ -72,8 +80,24 @@
       if(!text){arm();say('Yes, Aswin. Tell me.');return}
       handle(text);
     };
-    r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){blocked=true;state('idle','Allow the microphone, then tap the orb')}};
-    r.onend=()=>{if(rec===r)rec=null};
+    r.onerror=e=>{
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+        blocked=true;state('idle','Microphone permission needed');
+        caption('Allow microphone access for this site, then press Jarvis again.');
+      }else if(e.error==='audio-capture'){
+        state('idle','Microphone not found');caption('Check that your microphone is connected and not being used exclusively by another app.');
+      }else if(e.error==='network'){
+        state('idle','Voice recognition network unavailable');caption('Browser speech recognition needs an internet connection. It will retry when available.');
+      }
+    };
+    r.onend=()=>{
+      if(rec===r)rec=null;
+      // Chrome/Edge end recognition after silence or a short utterance. The
+      // dashboard poll below restarts it while hands-free mode remains enabled.
+      if(hands&&!blocked&&!document.hidden&&!busy&&!talking()&&Date.now()>=pauseUntil){
+        setTimeout(()=>{if(!rec)listen()},500);
+      }
+    };
     rec=r;try{r.start()}catch{rec=null}
   }
   const card=()=>$('dl-chat-messages').querySelector('.dl-chat-proposal');
@@ -154,12 +178,42 @@
   }
   const hand=()=>{$('dlj-hands').textContent=hands?'Hands-free: on':'Hands-free: off'};
   $('dlj-hands').addEventListener('click',()=>{hands=!hands;localStorage.setItem('dlj_hands',hands?'1':'0');hand();if(mode==='idle')rest()});
-  open.addEventListener('click',()=>{show();arm()});
+  async function enableHandsFreeFromGesture(){
+    if(!Speech){
+      show();state('idle','This browser does not support continuous voice recognition. Use Chrome or Edge.');
+      caption('Voice wake-word listening needs the browser SpeechRecognition API.');
+      return;
+    }
+    hands=true;localStorage.setItem('dlj_hands','1');hand();
+    show();arm();
+    // Ask for microphone permission from this explicit user gesture. Browsers
+    // otherwise may silently reject background SpeechRecognition.start().
+    if(navigator.mediaDevices?.getUserMedia){
+      try{
+        const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        stream.getTracks().forEach(track=>track.stop());
+      }catch(error){
+        blocked=true;
+        state('idle',error?.name==='NotAllowedError'?'Microphone permission is blocked':'Microphone is unavailable');
+        caption('Allow microphone access for this site in the browser address-bar permissions, then press Jarvis again.');
+        return;
+      }
+    }
+    blocked=false;pauseUntil=0;stopRec();listen();
+    if(!rec)state('idle','Starting microphone…');
+  }
+  open.addEventListener('click',enableHandsFreeFromGesture);
   canvas.addEventListener('click',()=>{window.speechSynthesis?.cancel();blocked=false;pauseUntil=0;if(!busy)arm()});
   $('dlj-close').addEventListener('click',hide);
   $('dlj-brief').addEventListener('click',()=>handle('Give me a short spoken briefing for today: my tasks, anything overdue, my schedule, and what to do first.'));
   mic.addEventListener('click',()=>{pauseUntil=Date.now()+10000;stopRec()},true);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopRec();else if(shown()&&!frame)frame=requestAnimationFrame(draw)});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)stopRec();
+    else{
+      if(shown()&&!frame)frame=requestAnimationFrame(draw);
+      if(hands&&!blocked)setTimeout(()=>listen(),350);
+    }
+  });
   setInterval(()=>{
     checkReminders();
     if(talking())stopRec();else listen();
