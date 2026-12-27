@@ -170,6 +170,36 @@
     #dl-chat-launcher,#dl-chat-panel.open,.dl-chat-row,#dl-chat-panel button{animation:none!important;transition:none!important}
     #dl-chat-launcher:hover,#dl-chat-launcher:active,#dl-chat-panel button:active{transform:none!important}
   }
+
+  /* Daylight's warm particle-sphere identity — no blue glass orb. */
+  #dl-chat-panel{
+    right:24px;bottom:24px;width:min(548px,calc(100vw - 32px));
+    height:min(690px,calc(100dvh - 48px));border-radius:26px;
+    box-shadow:0 22px 76px rgba(28,35,44,.20);background:#fffefa;
+  }
+  .dl-chat-head{min-width:0;gap:10px;padding:16px 18px;flex-wrap:nowrap;background:#fffefa}
+  .dl-chat-brand{flex:1 1 110px;min-width:90px}
+  .dl-chat-head strong{font-size:21px}
+  .dl-chat-head small{font-size:12px;white-space:normal}
+  .dl-chat-head #dl-chat-new,.dl-chat-head #dl-chat-history{flex:0 0 auto;padding:8px 11px;font-size:12px}
+  .dl-chat-minimize,.dl-chat-close{flex:0 0 auto}
+  .dl-chat-orb{--orb-size:38px}
+  /* Keep the conversation visible; the launcher orb lives outside the chat panel. */
+  #dl-chat-panel{display:none;flex-direction:column}
+  #dl-chat-panel.open{display:flex}
+  .dl-chat-messages{flex:1 1 auto;min-height:120px;overflow:auto}
+  .dl-chat-messages{background:#fffefa;padding:14px 18px}
+  .dl-chat-compose{padding:12px 16px;background:#fffefa}
+  @media(max-width:600px){
+    #dl-chat-panel{right:8px;left:8px;bottom:8px;width:auto;height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);border-radius:21px}
+    .dl-chat-head{gap:6px;padding:12px 10px}
+    .dl-chat-head strong{font-size:18px}
+    .dl-chat-head small{display:none}
+    .dl-chat-head #dl-chat-new,.dl-chat-head #dl-chat-history{font-size:10px;padding:7px 6px}
+    .dl-chat-messages{padding:11px}
+    .dl-chat-compose{padding:10px}
+  }
+
   `;
   const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
 
@@ -177,15 +207,15 @@
   launcher.id='dl-chat-launcher';launcher.type='button';launcher.setAttribute('aria-label','Open Daylight assistant');launcher.innerHTML='<span class="dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-mouth"></span><span class="dl-orb-listener"></span></span>';
   const panel=document.createElement('section');panel.id='dl-chat-panel';panel.setAttribute('aria-label','Daylight assistant chat');
   panel.innerHTML=`
-    <header class="dl-chat-head"><div class="dl-chat-orb dl-orb dl-state-idle" aria-hidden="true"><span class="dl-orb-cloud"></span><span class="dl-orb-eyes"><i class="dl-eye"></i><i class="dl-eye"></i></span><span class="dl-orb-listener"></span></div><div class="dl-chat-brand"><strong>Daylight</strong><small>Friendly · thoughtful · here to help</small></div><button id="dl-chat-new" type="button">New chat</button><button id="dl-chat-history" type="button" aria-label="Conversation history">History</button><button class="dl-chat-minimize" type="button" aria-label="Minimize chat" title="Minimize">−</button><button class="dl-chat-close" type="button" aria-label="Close chat">×</button></header>
+    <header class="dl-chat-head"><div class="dl-chat-brand"><strong>Daylight</strong><small>Friendly · thoughtful · here to help</small></div><button id="dl-chat-new" type="button">New chat</button><button id="dl-chat-history" type="button" aria-label="Conversation history">History</button><button class="dl-chat-minimize" type="button" aria-label="Minimize chat" title="Minimize">−</button><button class="dl-chat-close" type="button" aria-label="Close chat">×</button></header>
     <div class="dl-chat-messages" id="dl-chat-messages" aria-live="polite"></div>
     <div class="dl-chat-compose"><textarea id="dl-chat-input" rows="2" placeholder="Message Daylight…"></textarea><div class="dl-chat-actions"><label class="dl-chat-provider">AI <select id="dl-ai-provider" aria-label="AI provider"><option value="gemini">Gemini Cloud</option><option value="local">Local Ollama · read-only</option></select></label><button id="dl-chat-mic" type="button" aria-label="Use voice input">🎙 Speak</button><button id="dl-chat-voice" type="button" aria-label="Enable voice replies" aria-pressed="false">🔈 Voice off</button><button id="dl-chat-send" class="primary" type="button">Send</button></div><div id="dl-chat-status" class="dl-chat-status">Ready when you are</div></div>`;
   document.body.append(launcher,panel);
 
   const $=id=>document.getElementById(id);
-  let pendingProposal=null, minimized=false, activeConversationId=null, activeUserId=null, voiceOutputEnabled=false;
+  let pendingProposal=null, minimized=false, activeConversationId=null, activeUserId=null, voiceOutputEnabled=false, chatSessionActive=false;
   window.DaylightAIContext={getUserId:()=>activeUserId};
-  const close=()=>{panel.classList.remove('open');launcher.setAttribute('aria-expanded','false');minimized=false;window.speechSynthesis?.cancel();launcher.style.display=window.cloudClient?'grid':'none'};
+  const close=()=>{panel.classList.remove('open');launcher.setAttribute('aria-expanded','false');minimized=false;window.speechSynthesis?.cancel();launcher.style.display=chatSessionActive?'grid':'none'};
   const minimize=()=>{minimized=true;panel.classList.remove('open');launcher.setAttribute('aria-expanded','false');launcher.style.display='grid'};
   const open=()=>{panel.classList.add('open');launcher.setAttribute('aria-expanded','true');launcher.style.display='none';if(!minimized)renderHistory();minimized=false};
   launcher.setAttribute('aria-expanded','false');
@@ -365,9 +395,22 @@
     const userId=activeUserId||window.cloudUser?.id||'guest';
     const preferred=localStorage.getItem('dl_ai_voice_choice_'+userId)||'';
     const selected=voices.find(voice=>voice.voiceURI===preferred);
-    const indian=voices.find(voice=>String(voice.lang||'').toLowerCase()==='en-in');
-    if(selected)utterance.voice=selected;else if(indian)utterance.voice=indian;
-    utterance.rate=.94;utterance.pitch=1.02;
+    // Prefer a natural-sounding feminine English voice, prioritising Indian English
+    // when the browser/operating system provides one. Voice inventories vary by device.
+    const femaleHint=/female|woman|zira|samantha|aria|jenny|sonia|heera|priya|neerja|raveena|veena|kajal|ava|emma|libby|hazel|amy|michelle|tessa|karen|moira|fiona|natasha|google uk english female/i;
+    const feminine=voices.filter(voice=>femaleHint.test(voice.name||''));
+    const rank=voice=>{
+      const lang=String(voice.lang||'').toLowerCase(),name=String(voice.name||'').toLowerCase();
+      return (name.includes('natural')||name.includes('online')?0:1)
+        +(lang==='en-in'?0:lang.startsWith('en-gb')?1:lang.startsWith('en-us')?2:lang.startsWith('en')?3:9)
+        +(voice.localService?0:0.15);
+    };
+    const female=feminine.sort((a,b)=>rank(a)-rank(b))[0];
+    const english=voices.filter(voice=>/^en(-|_)/i.test(voice.lang||'')).sort((a,b)=>rank(a)-rank(b))[0];
+    if(selected)utterance.voice=selected;
+    else if(female)utterance.voice=female;
+    else if(english)utterance.voice=english;
+    utterance.rate=.90;utterance.pitch=1.12;
     utterance.onstart=()=>{setStatus('Speaking…');setOrbState('speaking')};
     utterance.onend=()=>{setStatus('Ready');setOrbState('idle')};
     utterance.onerror=()=>{setStatus('Voice playback is unavailable in this browser.');setOrbState('idle')};
@@ -561,7 +604,7 @@
   });
   window.addEventListener('storage',e=>{if(e.key&&e.key.startsWith('dl_ai_chat_')&&panel.classList.contains('open'))renderHistory()});
   if(typeof cloudClient!=='undefined'){
-    cloudClient.auth.getSession().then(({data})=>{launcher.style.display=data.session?'grid':'none'});
-    cloudClient.auth.onAuthStateChange((_event,session)=>{launcher.style.display=session?'grid':'none';if(!session)close()});
+    cloudClient.auth.getSession().then(({data})=>{chatSessionActive=!!data.session;launcher.style.display=chatSessionActive?'grid':'none'});
+    cloudClient.auth.onAuthStateChange((_event,session)=>{chatSessionActive=!!session;launcher.style.display=chatSessionActive?'grid':'none';if(!session)close()});
   } else { launcher.style.display='none'; }
 })();
